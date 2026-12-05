@@ -47,10 +47,58 @@ function saveJSON(key, value) {
 }
 
 
+// ===== Theme: đổi giao diện sáng / tối =====
+// Giao diện được áp sẵn bởi đoạn script nhỏ trong <head> (tránh nháy khi tải trang).
+// Chưa bấm nút lần nào -> đi theo cài đặt sáng/tối của máy, và tự đổi khi máy đổi.
+
+const THEME_KEY = "veltra-theme";
+const themeButton = document.getElementById("theme-button");
+const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+function isDark() {
+  return document.documentElement.dataset.theme === "dark";
+}
+
+function savedTheme() {
+  try {
+    const t = localStorage.getItem(THEME_KEY);
+    return t === "dark" || t === "light" ? t : null;
+  } catch {
+    return null;
+  }
+}
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  const dark = theme === "dark";
+  themeButton.setAttribute("aria-pressed", String(dark));
+  themeButton.title = dark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối";
+  themeColorMeta.content = dark ? "#03211A" : "#0B7352"; // màu thanh trình duyệt trên điện thoại
+}
+
+themeButton.addEventListener("click", () => {
+  const next = isDark() ? "light" : "dark";
+  applyTheme(next);
+  try {
+    localStorage.setItem(THEME_KEY, next);
+  } catch {
+    // trình duyệt chặn lưu: vẫn đổi được trong lần xem này
+  }
+});
+
+systemDark.addEventListener("change", (event) => {
+  if (!savedTheme()) applyTheme(event.matches ? "dark" : "light");
+});
+
+applyTheme(isDark() ? "dark" : "light");
+
+
 // ===== Sparkle: ngôi sao lấp lánh theo chuột (màu thương hiệu) =====
 
 const SPARKLE_SHAPES = ["✦", "✧", "★"];
 const SPARKLE_COLORS = ["#0B7352", "#0A4A37", "#053A2B", "#B9D9A0"];
+const SPARKLE_COLORS_DARK = ["#E5FCC2", "#B9D9A0", "#7DD3A8", "#0B7352"]; // nền tối: dùng màu sáng
 const SPARKLE_DELAY = 40;
 let lastSparkle = 0;
 
@@ -60,7 +108,7 @@ function createSparkle(x, y) {
   sparkle.textContent = pickRandom(SPARKLE_SHAPES);
   sparkle.style.left = x + "px";
   sparkle.style.top = y + "px";
-  sparkle.style.color = pickRandom(SPARKLE_COLORS);
+  sparkle.style.color = pickRandom(isDark() ? SPARKLE_COLORS_DARK : SPARKLE_COLORS);
   sparkle.style.fontSize = 10 + Math.random() * 14 + "px";
   sparkle.style.setProperty("--dx", (Math.random() - 0.5) * 80 + "px");
   document.body.appendChild(sparkle);

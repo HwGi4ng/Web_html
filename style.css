@@ -22,6 +22,63 @@
   --radius-md: 10px;   /* nút, menu */
   --gap: 24px;
   --tap: 44px;         /* vùng bấm tối thiểu */
+
+  /* Màu theo vai trò – giao diện SÁNG (mặc định).
+     CSS bên dưới chỉ dùng các biến này, nên đổi giao diện = đổi giá trị biến. */
+  color-scheme: light;
+  --bg: var(--veltra-lime);              /* nền trang, hero, footer */
+  --text: var(--veltra-forest);          /* chữ chính */
+  --muted: #5b6b63;                      /* chữ gợi ý trong ô nhập */
+  --surface: var(--veltra-gray);         /* panel, thanh trên, mục menu */
+  --surface-2: var(--veltra-white);      /* ô nhập, chip, thẻ nhỏ trong panel, nút phụ */
+  --surface-2-hover: var(--veltra-lime);
+  --control: var(--veltra-gray);         /* nút vuông nhỏ (✕, −, +) */
+  --control-hover: var(--veltra-white);
+  --dialog: var(--veltra-lime);          /* nền cửa sổ bật lên */
+  --sidebar: var(--veltra-green);
+  --card: var(--veltra-forest);          /* thẻ sản phẩm, ô ảnh, khối tối */
+  --card-hover: var(--veltra-forest-2);
+  --deco: var(--veltra-forest);          /* 2 vòng tròn trang trí */
+  --strong: var(--veltra-forest);        /* nút giỏ hàng, nút đổi sáng/tối */
+  --strong-hover: var(--veltra-forest-2);
+  --strong-text: var(--veltra-lime);
+  --primary-hover: var(--veltra-forest);
+  --accent: var(--veltra-green);         /* link, giá, viền ô đang nhập, viền focus */
+  --line: var(--veltra-gray);            /* đường kẻ, viền ô nhập */
+  --line-soft: rgba(5, 58, 43, 0.2);
+  --swatch-border: rgba(5, 58, 43, 0.4);
+  --error: #b42318;
+  --shadow: 5, 58, 43;                   /* dùng: rgba(var(--shadow), 0.3) */
+  --backdrop: rgba(5, 58, 43, 0.5);
+}
+
+/* Giao diện TỐI: nền Forest rất đậm, chữ Lime; giữ màu Green cho nút chính */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #03211A;
+  --text: var(--veltra-lime);
+  --muted: #9DB8A5;
+  --surface: #0C3328;
+  --surface-2: #134A3A;
+  --surface-2-hover: #1B5A47;
+  --control: #134A3A;
+  --control-hover: #1B5A47;
+  --dialog: #0C3328;
+  --sidebar: #0B6045;
+  --card: #062A20;
+  --card-hover: #0A3A2D;
+  --deco: #0A3A2D;
+  --strong: var(--veltra-green);
+  --strong-hover: #0E8A63;
+  --strong-text: var(--veltra-white);
+  --primary-hover: #0E8A63;
+  --accent: #7DD3A8;
+  --line: #1F5545;
+  --line-soft: rgba(229, 252, 194, 0.18);
+  --swatch-border: rgba(229, 252, 194, 0.5);
+  --error: #FF9B8F;
+  --shadow: 0, 0, 0;
+  --backdrop: rgba(0, 0, 0, 0.6);
 }
 
 * {
@@ -32,13 +89,14 @@ body {
   margin: 0;
   min-height: 100vh;
   overflow-x: hidden;
-  background: var(--veltra-lime);
-  color: var(--veltra-forest);
+  background: var(--bg);
+  color: var(--text);
   font-family: var(--font-body);
+  transition: background-color 0.3s, color 0.3s;
 }
 
 h1, h2, h3 {
-  color: var(--veltra-forest);
+  color: var(--text);
 }
 
 /* Hai vòng tròn Forest trang trí: góc trên trái (sau sidebar) và góc dưới phải */
@@ -48,7 +106,7 @@ body::after {
   position: fixed;
   z-index: -1;
   border-radius: 50%;
-  background-color: var(--veltra-forest);
+  background-color: var(--deco);
 }
 
 body::before {
@@ -84,16 +142,16 @@ body::after {
 }
 
 .btn-primary:hover {
-  background-color: var(--veltra-forest);
+  background-color: var(--primary-hover);
 }
 
 .btn-secondary {
-  color: var(--veltra-forest);
-  background-color: var(--veltra-white);
+  color: var(--text);
+  background-color: var(--surface-2);
 }
 
 .btn-secondary:hover {
-  background-color: var(--veltra-lime);
+  background-color: var(--surface-2-hover);
 }
 
 .btn-primary:active,
@@ -102,12 +160,12 @@ body::after {
 }
 
 :focus-visible {
-  outline: 3px solid var(--veltra-green);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
 .panel {
-  background-color: var(--veltra-gray);
+  background-color: var(--surface);
   border-radius: var(--radius-lg);
 }
 
@@ -132,7 +190,7 @@ body::after {
   align-items: center;
   gap: 20px;
   padding: 20px 0 24px;
-  background-color: var(--veltra-green);
+  background-color: var(--sidebar);
   border-radius: var(--radius-lg);
 }
 
@@ -204,7 +262,7 @@ button.avatar:focus-visible {
   font-size: 15px;
   color: var(--veltra-forest);
   background-color: var(--veltra-lime);
-  border: 3px solid var(--veltra-green);
+  border: 3px solid var(--sidebar);
   border-radius: 50%;
 }
 
@@ -232,8 +290,8 @@ button.avatar:focus-visible {
   padding: 8px 16px;
   margin-right: 14px;
   border-radius: var(--radius-md);
-  background-color: var(--veltra-gray);
-  color: var(--veltra-forest);
+  background-color: var(--surface);
+  color: var(--text);
   font-weight: 600;
   text-decoration: none;
   transition: transform 0.2s;
@@ -249,10 +307,11 @@ button.avatar:focus-visible {
 
 /* Mục đang chọn: nền Lime, "lòi" ra mép phải sidebar */
 .nav a[aria-current="page"] {
+  color: var(--veltra-forest); /* nền Lime ở cả 2 giao diện -> chữ luôn Forest */
   background-color: var(--veltra-lime);
   margin-right: -10px;
   border-radius: var(--radius-md);
-  box-shadow: 0 4px 10px rgba(5, 58, 43, 0.25);
+  box-shadow: 0 4px 10px rgba(var(--shadow), 0.25);
 }
 
 /* ===== Cột nội dung ===== */
@@ -269,24 +328,25 @@ button.avatar:focus-visible {
   align-items: center;
   gap: 12px;
   padding: 10px;
-  background-color: var(--veltra-gray);
+  background-color: var(--surface);
   border-radius: var(--radius-lg);
 }
 
 .search {
   flex: 1;
+  min-width: 0; /* cho phép ô tìm kiếm co lại để 2 nút bên phải luôn vừa trên điện thoại */
   display: flex;
   align-items: center;
   gap: 10px;
   min-height: var(--tap);
   padding: 0 14px;
-  background-color: var(--veltra-white);
+  background-color: var(--surface-2);
   border-radius: var(--radius-md);
-  color: var(--veltra-forest);
+  color: var(--text);
 }
 
 .search:focus-within {
-  outline: 3px solid var(--veltra-green);
+  outline: 3px solid var(--accent);
 }
 
 .search input {
@@ -294,32 +354,52 @@ button.avatar:focus-visible {
   min-width: 0;
   min-height: var(--tap);
   font: inherit;
-  color: var(--veltra-forest);
+  color: var(--text);
   background: transparent;
   border: none;
   outline: none;
 }
 
 .search input::placeholder {
-  color: #5b6b63;
+  color: var(--muted);
 }
 
-.cart-button {
+.cart-button,
+.theme-button {
   position: relative;
   flex: none;
   width: var(--tap);
   height: var(--tap);
   display: grid;
   place-items: center;
-  color: var(--veltra-lime);
-  background-color: var(--veltra-forest);
+  color: var(--strong-text);
+  background-color: var(--strong);
   border: none;
   border-radius: var(--radius-md);
   cursor: pointer;
 }
 
-.cart-button:hover {
-  background-color: var(--veltra-forest-2);
+.cart-button:hover,
+.theme-button:hover {
+  background-color: var(--strong-hover);
+}
+
+/* Nút đổi sáng/tối: giao diện sáng hiện mặt trăng, giao diện tối hiện mặt trời */
+.theme-button .icon-sun,
+:root[data-theme="dark"] .theme-button .icon-moon {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-button .icon-sun {
+  display: block;
+}
+
+.theme-button svg {
+  transition: transform 0.4s;
+}
+
+.theme-button:active svg {
+  transform: rotate(-30deg);
 }
 
 .cart-count {
@@ -335,7 +415,7 @@ button.avatar:focus-visible {
   font-weight: 700;
   color: var(--veltra-white);
   background-color: var(--veltra-green);
-  border: 2px solid var(--veltra-gray);
+  border: 2px solid var(--surface);
   border-radius: 999px;
 }
 
@@ -394,7 +474,7 @@ button.avatar:focus-visible {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background-color: var(--veltra-forest);
+  background-color: var(--card);
   border: 3px solid transparent;
   border-radius: var(--radius-lg);
   transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
@@ -402,7 +482,7 @@ button.avatar:focus-visible {
 
 .product-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 10px 20px rgba(5, 58, 43, 0.3);
+  box-shadow: 0 10px 20px rgba(var(--shadow), 0.3);
 }
 
 .product-body {
@@ -535,8 +615,8 @@ button.avatar:focus-visible {
   justify-content: center;
   font-size: 14px;
   font-weight: 600;
-  color: var(--veltra-forest);
-  background-color: var(--veltra-white);
+  color: var(--text);
+  background-color: var(--surface-2);
   border: 2px solid transparent;
   border-radius: var(--radius-md);
   cursor: pointer;
@@ -549,7 +629,7 @@ button.avatar:focus-visible {
 }
 
 .chip input:focus-visible + span {
-  outline: 3px solid var(--veltra-green);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -557,7 +637,7 @@ button.avatar:focus-visible {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  border: 1px solid rgba(5, 58, 43, 0.4);
+  border: 1px solid var(--swatch-border);
 }
 
 .filter-actions {
@@ -610,7 +690,7 @@ button.avatar:focus-visible {
 
 .policy-card {
   padding: 16px 20px;
-  background-color: var(--veltra-white);
+  background-color: var(--surface-2);
   border-radius: var(--radius-md);
 }
 
@@ -632,7 +712,7 @@ button.avatar:focus-visible {
 }
 
 .faq details {
-  background-color: var(--veltra-white);
+  background-color: var(--surface-2);
   border-radius: var(--radius-md);
 }
 
@@ -679,7 +759,7 @@ button.avatar:focus-visible {
 /* Bảng size */
 .table-wrap {
   overflow-x: auto; /* bảng rộng thì vuốt ngang trên điện thoại */
-  background-color: var(--veltra-white);
+  background-color: var(--surface-2);
   border-radius: var(--radius-md);
 }
 
@@ -694,7 +774,7 @@ button.avatar:focus-visible {
 .size-table th,
 .size-table td {
   padding: 10px 14px;
-  border-bottom: 1px solid var(--veltra-gray);
+  border-bottom: 1px solid var(--line);
 }
 
 .size-table thead th {
@@ -743,7 +823,7 @@ button.avatar:focus-visible {
   gap: 8px;
   padding: 40px 28px;
   text-align: center;
-  background-color: var(--veltra-forest);
+  background-color: var(--card);
   overflow: hidden;
 }
 
@@ -756,7 +836,7 @@ button.avatar:focus-visible {
   right: -110px;
   bottom: -120px;
   border-radius: 50%;
-  background-color: var(--veltra-forest-2);
+  background-color: var(--card-hover);
 }
 
 .auth-brand > * {
@@ -797,7 +877,7 @@ button.avatar:focus-visible {
   grid-template-columns: 1fr 1fr;
   gap: 4px;
   padding: 4px;
-  background-color: var(--veltra-white);
+  background-color: var(--surface-2);
   border-radius: var(--radius-md);
 }
 
@@ -805,7 +885,7 @@ button.avatar:focus-visible {
   min-height: var(--tap);
   font: inherit;
   font-weight: 600;
-  color: var(--veltra-forest);
+  color: var(--text);
   background: transparent;
   border: none;
   border-radius: 8px;
@@ -814,7 +894,7 @@ button.avatar:focus-visible {
 }
 
 .auth-switch-btn:hover {
-  background-color: var(--veltra-lime);
+  background-color: var(--surface-2-hover);
 }
 
 .auth-switch-btn[aria-pressed="true"] {
@@ -861,7 +941,7 @@ button.avatar:focus-visible {
   font: inherit;
   font-size: 13px;
   font-weight: 600;
-  color: var(--veltra-green);
+  color: var(--accent);
   background: transparent;
   border: none;
   border-radius: 0 var(--radius-md) var(--radius-md) 0;
@@ -903,7 +983,7 @@ button.avatar:focus-visible {
   font: inherit;
   font-size: 14px;
   font-weight: 600;
-  color: var(--veltra-green);
+  color: var(--accent);
   background: none;
   border: none;
   text-decoration: underline;
@@ -912,7 +992,7 @@ button.avatar:focus-visible {
 }
 
 .link-button:hover {
-  color: var(--veltra-forest);
+  color: var(--text);
 }
 
 .auth-note {
@@ -920,7 +1000,7 @@ button.avatar:focus-visible {
   padding: 10px 14px;
   font-size: 14px;
   line-height: 1.6;
-  background-color: var(--veltra-white);
+  background-color: var(--surface-2);
   border-radius: var(--radius-md);
 }
 
@@ -1021,7 +1101,7 @@ a.product-body:focus-visible {
   grid-area: back;
   justify-self: start;
   margin-bottom: calc(var(--gap) * -0.5); /* đứng sát ô ảnh hơn */
-  box-shadow: 0 2px 6px rgba(5, 58, 43, 0.15);
+  box-shadow: 0 2px 6px rgba(var(--shadow), 0.15);
 }
 
 .detail-media {
@@ -1035,7 +1115,7 @@ a.product-body:focus-visible {
   justify-content: center;
   height: clamp(300px, 52vh, 520px);
   overflow: hidden;
-  background-color: var(--veltra-forest);
+  background-color: var(--card);
   border-radius: var(--radius-lg);
 }
 
@@ -1057,7 +1137,7 @@ a.product-body:focus-visible {
   margin: 0;
   font-size: 30px;
   font-weight: 700;
-  color: var(--veltra-forest);
+  color: var(--text);
 }
 
 .detail-name {
@@ -1088,7 +1168,7 @@ a.product-body:focus-visible {
   gap: 6px 16px;
   margin: 0;
   padding-top: 14px;
-  border-top: 1px solid rgba(5, 58, 43, 0.2);
+  border-top: 1px solid var(--line-soft);
   font-size: 15px;
 }
 
@@ -1107,7 +1187,7 @@ a.product-body:focus-visible {
   gap: 16px;
   margin-top: 18px;
   padding-top: 18px;
-  border-top: 1px solid rgba(5, 58, 43, 0.2);
+  border-top: 1px solid var(--line-soft);
 }
 
 .buy-field {
@@ -1135,7 +1215,7 @@ a.product-body:focus-visible {
 }
 
 .buy-box.need-size .chip span {
-  border-color: #b42318;
+  border-color: var(--error);
 }
 
 .stepper {
@@ -1144,7 +1224,7 @@ a.product-body:focus-visible {
   gap: 6px;
   align-self: flex-start;
   padding: 4px;
-  background-color: var(--veltra-white);
+  background-color: var(--surface-2);
   border-radius: var(--radius-md);
 }
 
@@ -1159,7 +1239,7 @@ a.product-body:focus-visible {
   margin: 0;
   font-size: 14px;
   font-weight: 600;
-  color: #b42318; /* đỏ đậm, đủ tương phản trên nền xám/lime */
+  color: var(--error); /* đỏ đậm (sáng) / đỏ hồng (tối), đủ tương phản */
 }
 
 .form-error[hidden] {
@@ -1181,7 +1261,7 @@ a.product-body:focus-visible {
   align-self: flex-start;
   font-size: 14px;
   font-weight: 600;
-  color: var(--veltra-green);
+  color: var(--accent);
   text-underline-offset: 3px;
 }
 
@@ -1217,14 +1297,14 @@ a.product-body:focus-visible {
   padding: 8px;
   color: var(--veltra-white);
   text-decoration: none;
-  background-color: var(--veltra-forest);
+  background-color: var(--card);
   border-radius: var(--radius-md);
   transition: transform 0.2s, background-color 0.2s;
 }
 
 .suggest-item:hover {
   transform: translateX(-4px);
-  background-color: var(--veltra-forest-2);
+  background-color: var(--card-hover);
 }
 
 .suggest-item:focus-visible {
@@ -1288,7 +1368,7 @@ a.product-body:focus-visible {
   font-weight: 400;
   font-size: clamp(52px, 8vw, 96px); /* Pinyon Script luôn ≥ 48px */
   line-height: 1.15;
-  color: var(--veltra-forest);
+  color: var(--text);
 }
 
 /* Phần mở đầu: tiêu đề + giới thiệu (không có ảnh) */
@@ -1298,7 +1378,7 @@ a.product-body:focus-visible {
   padding: 0 16px 8px;
   text-align: center;
   /* nền Lime để chữ không chìm vào vòng tròn Forest */
-  background-color: var(--veltra-lime);
+  background-color: var(--bg);
   border-radius: var(--radius-lg);
   animation: fade-up 0.8s ease-out both;
 }
@@ -1380,7 +1460,7 @@ a.product-body:focus-visible {
 .outfit-comment {
   margin: 0;
   font-weight: 600;
-  color: var(--veltra-forest);
+  color: var(--text);
 }
 
 .outfit-buy {
@@ -1415,13 +1495,13 @@ a.product-body:focus-visible {
   padding: 8px 16px;
   font-size: 14px;
   text-align: center;
-  background-color: var(--veltra-lime);
+  background-color: var(--bg);
   border-radius: 999px;
 }
 
 .heart {
   display: inline-block;
-  color: var(--veltra-green);
+  color: var(--accent);
   animation: heartbeat 1.4s ease-in-out infinite;
 }
 
@@ -1437,11 +1517,11 @@ a.product-body:focus-visible {
   width: min(420px, calc(100vw - 32px));
   max-height: calc(100vh - 64px);
   padding: 20px;
-  color: var(--veltra-forest);
-  background-color: var(--veltra-lime);
+  color: var(--text);
+  background-color: var(--dialog);
   border: none;
   border-radius: var(--radius-lg);
-  box-shadow: 0 20px 50px rgba(5, 58, 43, 0.35);
+  box-shadow: 0 20px 50px rgba(var(--shadow), 0.35);
 }
 
 .dialog {
@@ -1460,14 +1540,14 @@ a.product-body:focus-visible {
   padding: 0 8px;
   font: inherit;
   font-size: 13px;
-  color: var(--veltra-forest);
-  background-color: var(--veltra-white);
-  border: 2px solid var(--veltra-gray);
+  color: var(--text);
+  background-color: var(--surface-2);
+  border: 2px solid var(--line);
   border-radius: 8px;
 }
 
 .size-select.missing {
-  border-color: #b42318;
+  border-color: var(--error);
 }
 
 .item-size {
@@ -1487,7 +1567,7 @@ a.product-body:focus-visible {
   gap: 12px;
   padding: 8px 0;
   font-size: 14px;
-  border-bottom: 1px solid var(--veltra-gray);
+  border-bottom: 1px solid var(--line);
 }
 
 .order-items li strong {
@@ -1505,15 +1585,15 @@ a.product-body:focus-visible {
   padding: 10px 14px;
   font: inherit;
   font-weight: 400;
-  color: var(--veltra-forest);
-  background-color: var(--veltra-white);
-  border: 2px solid var(--veltra-gray);
+  color: var(--text);
+  background-color: var(--surface-2);
+  border: 2px solid var(--line);
   border-radius: var(--radius-md);
   resize: vertical;
 }
 
 .field textarea:focus {
-  border-color: var(--veltra-green);
+  border-color: var(--accent);
   outline: none;
 }
 
@@ -1569,7 +1649,7 @@ a.product-body:focus-visible {
   padding: 12px;
   text-align: left;
   font-size: 14px;
-  background-color: var(--veltra-white);
+  background-color: var(--surface-2);
   border-radius: var(--radius-md);
 }
 
@@ -1578,7 +1658,7 @@ a.product-body:focus-visible {
 }
 
 .dialog::backdrop {
-  background: rgba(5, 58, 43, 0.5);
+  background: var(--backdrop);
 }
 
 .dialog-header {
@@ -1626,7 +1706,7 @@ a.product-body:focus-visible {
 }
 
 .file-button:focus-within {
-  outline: 3px solid var(--veltra-green);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -1642,14 +1722,14 @@ a.product-body:focus-visible {
   padding: 0 14px;
   font: inherit;
   font-weight: 400;
-  color: var(--veltra-forest);
-  background-color: var(--veltra-white);
-  border: 2px solid var(--veltra-gray);
+  color: var(--text);
+  background-color: var(--surface-2);
+  border: 2px solid var(--line);
   border-radius: var(--radius-md);
 }
 
 .field input:focus {
-  border-color: var(--veltra-green);
+  border-color: var(--accent);
   outline: none;
 }
 
@@ -1663,15 +1743,15 @@ a.product-body:focus-visible {
   height: var(--tap);
   font: inherit;
   font-size: 18px;
-  color: var(--veltra-forest);
-  background-color: var(--veltra-gray);
+  color: var(--text);
+  background-color: var(--control);
   border: none;
   border-radius: var(--radius-md);
   cursor: pointer;
 }
 
 .icon-button:hover {
-  background-color: var(--veltra-white);
+  background-color: var(--control-hover);
 }
 
 .cart-items {
@@ -1686,7 +1766,7 @@ a.product-body:focus-visible {
   gap: 12px;
   align-items: center;
   padding: 12px 0;
-  border-bottom: 1px solid var(--veltra-gray);
+  border-bottom: 1px solid var(--line);
 }
 
 .cart-item img {
@@ -1703,7 +1783,7 @@ a.product-body:focus-visible {
 
 .cart-item .item-price {
   font-size: 14px;
-  color: var(--veltra-green);
+  color: var(--accent);
   font-weight: 600;
 }
 
@@ -1731,7 +1811,7 @@ a.product-body:focus-visible {
   margin-top: 16px;
   padding-top: 12px;
   font-size: 18px;
-  border-top: 2px solid var(--veltra-forest);
+  border-top: 2px solid var(--text);
 }
 
 /* ===== Ngôi sao lấp lánh theo chuột (màu thương hiệu) ===== */
@@ -1852,8 +1932,12 @@ a.product-body:focus-visible {
   }
   .product-card:hover,
   .nav a:hover,
-  .add-to-cart:hover {
+  .add-to-cart:hover,
+  .theme-button:active svg {
     transform: none;
+  }
+  body {
+    transition: none;
   }
   .sparkle {
     display: none;
