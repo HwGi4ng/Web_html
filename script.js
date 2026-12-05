@@ -1,7 +1,7 @@
 // =========================================================
 // Veltra Atelier – script.js
 // Các "component": Sparkle, Outfit, Router, Shop (ProductCard,
-// SearchBar, FilterPanel), Cart, Profile.
+// SearchBar, FilterPanel), Cart, Profile, Account.
 // =========================================================
 
 
@@ -213,9 +213,11 @@ const viewHome = document.getElementById("view-home");
 const viewShop = document.getElementById("view-shop");
 const viewDetail = document.getElementById("view-detail");
 const viewSupport = document.getElementById("view-support");
+const viewAccount = document.getElementById("view-account");
 let currentCategory = null;
 
 // Địa chỉ trang:
+//   #tai-khoan            -> Tài khoản (đăng nhập / đăng ký)
 //   #ho-tro               -> Hỗ trợ (#ho-tro/bang-size: cuộn tới bảng size)
 //   #trang-chu            -> Trang chủ
 //   #quan-ao, #nhieu-hon... -> trang danh mục
@@ -226,14 +228,20 @@ function showView() {
   const category = CATEGORIES[hash] ? hash : null;
   // #ho-tro hoặc #ho-tro/bang-size (mở Hỗ trợ và cuộn tới bảng size)
   const support = hash === "ho-tro" || hash.startsWith("ho-tro/");
+  const account = hash === "tai-khoan";
   // menu sáng ở danh mục của sản phẩm khi đang xem chi tiết
-  const current = product ? product.category : category || (support ? "ho-tro" : "trang-chu");
+  const current = product
+    ? product.category
+    : category || (support ? "ho-tro" : account ? "tai-khoan" : "trang-chu");
 
-  viewHome.hidden = Boolean(category || product || support);
+  viewHome.hidden = Boolean(category || product || support || account);
   viewShop.hidden = !category;
   viewDetail.hidden = !product;
   viewSupport.hidden = !support;
-  document.title = product ? `${product.name} – Veltra Atelier` : "Veltra Atelier";
+  viewAccount.hidden = !account;
+  document.title = product
+    ? `${product.name} – Veltra Atelier`
+    : account ? "Tài khoản – Veltra Atelier" : "Veltra Atelier";
 
   document.querySelectorAll(".nav a").forEach((link) => {
     if (link.dataset.view === current) {
@@ -709,7 +717,9 @@ function openCheckout(lines, source) {
   checkoutTotal.textContent = formatPrice(lines.reduce((sum, l) => sum + l.product.price * l.qty, 0));
 
   checkoutForm.reset();
-  checkoutForm.elements.name.value = profile.name || ""; // điền sẵn tên từ hồ sơ
+  // điền sẵn tên từ hồ sơ / tài khoản, số điện thoại nếu đăng nhập bằng số điện thoại
+  checkoutForm.elements.name.value = displayName();
+  checkoutForm.elements.phone.value = session && isPhone(session.id) ? session.id : "";
   checkoutStep.hidden = false;
   checkoutDone.hidden = true;
   checkoutDialog.showModal();
@@ -872,10 +882,16 @@ function showPhoto(img, fallback, photo) {
   }
 }
 
+// Tên hiển thị: tên trong hồ sơ, nếu chưa đặt thì lấy tên tài khoản đang đăng nhập
+function displayName() {
+  return profile.name || session?.name || "";
+}
+
 function renderProfile() {
   showPhoto(avatarImg, avatarDefault, profile.photo);
-  greetingName.textContent = profile.name || "bạn";
-  profileButton.setAttribute("aria-label", profile.name ? `Hồ sơ của ${profile.name}` : "Hồ sơ của bạn");
+  const name = displayName();
+  greetingName.textContent = name || "bạn";
+  profileButton.setAttribute("aria-label", name ? `Hồ sơ của ${name}` : "Hồ sơ của bạn");
 }
 
 profileButton.addEventListener("click", () => {
@@ -924,8 +940,195 @@ profileForm.addEventListener("submit", (event) => {
 });
 
 
+// ===== Account: đăng nhập / đăng ký (bản thử nghiệm, lưu trong trình duyệt) =====
+// Tài khoản: { "<email hoặc sđt>": { name, salt, hash, created } }
+// Mật khẩu không lưu dạng chữ thường mà lưu mã băm SHA-256 (kèm salt ngẫu nhiên).
+// Phiên đăng nhập: localStorage nếu "Ghi nhớ đăng nhập", không thì sessionStorage (đóng tab là thoát).
+
+const ACCOUNTS_KEY = "veltra-accounts";
+const SESSION_KEY = "veltra-session";
+const authForms = document.getElementById("auth-forms");
+const loginForm = document.getElementById("login-form");
+const registerForm = document.getElementById("register-form");
+const accountInfo = document.getElementById("account-info");
+const forgotNote = document.getElementById("forgot-note");
+
+let accounts = loadJSON(ACCOUNTS_KEY, {});
+if (typeof accounts !== "object" || Array.isArray(accounts)) accounts = {};
+
+function loadSession() {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
+    const s = JSON.parse(raw);
+    return s && accounts[s.id] ? s : null; // tài khoản đã bị xoá -> coi như chưa đăng nhập
+  } catch {
+    return null;
+  }
+}
+
+function saveSession(value, remember) {
+  try {
+    localStorage.removeItem(SESSION_KEY);
+    sessionStorage.removeItem(SESSION_KEY);
+    if (value) (remember ? localStorage : sessionStorage).setItem(SESSION_KEY, JSON.stringify(value));
+  } catch {
+    // trình duyệt chặn lưu trữ: vẫn đăng nhập trong lần xem này
+  }
+}
+
+let session = loadSession();
+
+const isPhone = (id) => /^0\d{9}$/.test(id);
+const isEmail = (id) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id);
+// "0912 345 678" -> "0912345678"; email: chỉ bỏ khoảng trắng 2 đầu, viết thường
+function cleanId(text) {
+  const id = text.trim().toLowerCase();
+  const digits = id.replace(/[\s.-]/g, "");
+  return /^\d+$/.test(digits) ? digits : id;
+}
+
+function toHex(bytes) {
+  return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// crypto.subtle chỉ có khi trang chạy qua https hoặc localhost
+const CRYPTO_ERROR = "Trình duyệt chưa hỗ trợ mã hoá mật khẩu. Hãy mở trang qua https hoặc localhost.";
+
+async function hashPassword(password, salt) {
+  if (!window.crypto?.subtle) throw new Error(CRYPTO_ERROR);
+  const data = new TextEncoder().encode(salt + password);
+  return toHex(await crypto.subtle.digest("SHA-256", data));
+}
+
+function showAuthError(form, message) {
+  const error = form.querySelector(".form-error");
+  error.textContent = message;
+  error.hidden = !message;
+}
+
+// Chuyển giữa thẻ Đăng nhập và Đăng ký
+function switchAuth(mode) {
+  loginForm.hidden = mode !== "login";
+  registerForm.hidden = mode !== "register";
+  document.querySelectorAll(".auth-switch-btn").forEach((btn) =>
+    btn.setAttribute("aria-pressed", String(btn.dataset.auth === mode))
+  );
+  showAuthError(loginForm, "");
+  showAuthError(registerForm, "");
+  forgotNote.hidden = true;
+  (mode === "login" ? loginForm : registerForm).querySelector("input").focus({ preventScroll: true });
+}
+
+authForms.addEventListener("click", (event) => {
+  const target = event.target.closest("[data-auth]");
+  if (target) switchAuth(target.dataset.auth);
+});
+
+// Nút "Hiện / Ẩn" mật khẩu
+viewAccount.addEventListener("click", (event) => {
+  const toggle = event.target.closest(".password-toggle");
+  if (!toggle) return;
+  const input = toggle.previousElementSibling;
+  const show = input.type === "password";
+  input.type = show ? "text" : "password";
+  toggle.textContent = show ? "Ẩn" : "Hiện";
+  toggle.setAttribute("aria-pressed", String(show));
+  toggle.setAttribute("aria-label", show ? "Ẩn mật khẩu" : "Hiện mật khẩu");
+});
+
+document.getElementById("forgot-button").addEventListener("click", () => {
+  forgotNote.hidden = !forgotNote.hidden;
+});
+
+function renderAccount() {
+  authForms.hidden = Boolean(session);
+  accountInfo.hidden = !session;
+  if (session) {
+    const acc = accounts[session.id];
+    document.getElementById("account-name").textContent = acc.name;
+    document.getElementById("account-id").textContent = session.id;
+    document.getElementById("account-since").textContent = new Date(acc.created).toLocaleDateString("vi-VN");
+  }
+  renderProfile();
+}
+
+function logIn(id, remember) {
+  session = { id, name: accounts[id].name };
+  saveSession(session, remember);
+  loginForm.reset();
+  registerForm.reset();
+  renderAccount();
+}
+
+loginForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const data = new FormData(loginForm);
+  const id = cleanId(data.get("id"));
+  const password = data.get("password");
+
+  if (!id || !password) {
+    showAuthError(loginForm, "Vui lòng nhập email/số điện thoại và mật khẩu.");
+    return;
+  }
+  const acc = accounts[id];
+  try {
+    if (!acc || (await hashPassword(password, acc.salt)) !== acc.hash) {
+      showAuthError(loginForm, "Email/số điện thoại hoặc mật khẩu không đúng.");
+      return;
+    }
+  } catch {
+    showAuthError(loginForm, CRYPTO_ERROR);
+    return;
+  }
+  logIn(id, data.get("remember") === "on");
+});
+
+registerForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const data = new FormData(registerForm);
+  const name = data.get("name").trim();
+  const id = cleanId(data.get("id"));
+  const password = data.get("password");
+
+  let error = "";
+  if (!name) error = "Vui lòng nhập họ và tên.";
+  else if (!isEmail(id) && !isPhone(id)) error = "Email chưa đúng, hoặc số điện thoại chưa đủ 10 chữ số (bắt đầu bằng 0).";
+  else if (accounts[id]) error = "Email/số điện thoại này đã có tài khoản. Bạn hãy đăng nhập.";
+  else if (password.length < 6) error = "Mật khẩu cần ít nhất 6 ký tự.";
+  else if (password !== data.get("confirm")) error = "Mật khẩu nhập lại không khớp.";
+  if (error) {
+    showAuthError(registerForm, error);
+    return;
+  }
+
+  const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
+  let hash;
+  try {
+    hash = await hashPassword(password, salt);
+  } catch {
+    showAuthError(registerForm, CRYPTO_ERROR);
+    return;
+  }
+  accounts[id] = { name, salt, hash, created: Date.now() };
+  if (!saveJSON(ACCOUNTS_KEY, accounts)) {
+    delete accounts[id];
+    showAuthError(registerForm, "Trình duyệt đang chặn lưu dữ liệu (ví dụ tab ẩn danh), chưa tạo được tài khoản.");
+    return;
+  }
+  logIn(id, true);
+});
+
+document.getElementById("logout-button").addEventListener("click", () => {
+  session = null;
+  saveSession(null);
+  renderAccount();
+  switchAuth("login");
+});
+
+
 // ===== Khởi động =====
 window.addEventListener("hashchange", showView);
+renderAccount();
 renderProfile();
 renderCart();
 renderNewArrivals();

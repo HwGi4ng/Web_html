@@ -49,6 +49,7 @@
       <a href="#giay-dep" data-view="giay-dep">Giày dép</a>
       <a href="#nhieu-hon" data-view="nhieu-hon">Nhiều hơn thế</a>
       <a href="#ho-tro" data-view="ho-tro" class="nav-support">Hỗ trợ</a>
+      <a href="#tai-khoan" data-view="tai-khoan">Tài khoản</a>
     </nav>
   </aside>
 
@@ -272,6 +273,100 @@
           </table>
         </div>
         <p class="size-tip">Cách đo chân: đặt bàn chân lên tờ giấy, đánh dấu điểm gót và đầu ngón dài nhất rồi đo khoảng cách giữa hai điểm.</p>
+      </section>
+    </main>
+
+    <!-- ===== Tài khoản: đăng nhập / đăng ký / đã đăng nhập ===== -->
+    <main id="view-account" class="view account" hidden>
+      <section class="panel auth-card" aria-labelledby="auth-title">
+
+        <!-- Cột trái: lời chào thương hiệu (ẩn trên điện thoại) -->
+        <div class="auth-brand" aria-hidden="true">
+          <img src="assets/logo/veltra-wordmark-light.svg" alt="" width="180" height="70">
+          <p class="auth-script">Welcome</p>
+          <p class="auth-tagline">Mỗi bộ trang phục là một buổi trình diễn của riêng bạn.</p>
+        </div>
+
+        <div class="auth-main">
+          <h1 id="auth-title" class="shop-title">Tài khoản</h1>
+
+          <!-- Chưa đăng nhập: 2 nút chuyển giữa Đăng nhập và Đăng ký -->
+          <div id="auth-forms">
+            <div class="auth-switch" role="group" aria-label="Chọn đăng nhập hoặc đăng ký">
+              <button type="button" class="auth-switch-btn" data-auth="login" aria-pressed="true">Đăng nhập</button>
+              <button type="button" class="auth-switch-btn" data-auth="register" aria-pressed="false">Đăng ký</button>
+            </div>
+
+            <!-- Đăng nhập -->
+            <form id="login-form" class="auth-form" novalidate>
+              <label class="field">
+                <span>Email hoặc số điện thoại</span>
+                <input name="id" type="text" required autocomplete="username" placeholder="Ví dụ: lananh@gmail.com">
+              </label>
+              <label class="field">
+                <span>Mật khẩu</span>
+                <span class="password-box">
+                  <input name="password" type="password" required autocomplete="current-password">
+                  <button type="button" class="password-toggle" aria-pressed="false" aria-label="Hiện mật khẩu">Hiện</button>
+                </span>
+              </label>
+              <div class="auth-row">
+                <label class="check">
+                  <input name="remember" type="checkbox" checked> Ghi nhớ đăng nhập
+                </label>
+                <button type="button" id="forgot-button" class="link-button">Quên mật khẩu?</button>
+              </div>
+              <p id="forgot-note" class="auth-note" hidden>Bản thử nghiệm chưa gửi được email đặt lại mật khẩu.
+                Bạn có thể tạo tài khoản mới ở thẻ <strong>Đăng ký</strong>.</p>
+              <p class="form-error" role="alert" hidden></p>
+              <button type="submit" class="btn-primary auth-submit">Đăng nhập</button>
+              <p class="auth-alt">Chưa có tài khoản? <button type="button" class="link-button" data-auth="register">Đăng ký ngay</button></p>
+            </form>
+
+            <!-- Đăng ký -->
+            <form id="register-form" class="auth-form" novalidate hidden>
+              <label class="field">
+                <span>Họ và tên</span>
+                <input name="name" type="text" required maxlength="30" autocomplete="name" placeholder="Ví dụ: Lan Anh">
+              </label>
+              <label class="field">
+                <span>Email hoặc số điện thoại</span>
+                <input name="id" type="text" required autocomplete="username" placeholder="Ví dụ: 0912345678">
+              </label>
+              <label class="field">
+                <span>Mật khẩu <small>(ít nhất 6 ký tự)</small></span>
+                <span class="password-box">
+                  <input name="password" type="password" required minlength="6" autocomplete="new-password">
+                  <button type="button" class="password-toggle" aria-pressed="false" aria-label="Hiện mật khẩu">Hiện</button>
+                </span>
+              </label>
+              <label class="field">
+                <span>Nhập lại mật khẩu</span>
+                <input name="confirm" type="password" required autocomplete="new-password">
+              </label>
+              <p class="form-error" role="alert" hidden></p>
+              <button type="submit" class="btn-primary auth-submit">Tạo tài khoản</button>
+              <p class="auth-alt">Đã có tài khoản? <button type="button" class="link-button" data-auth="login">Đăng nhập</button></p>
+            </form>
+          </div>
+
+          <!-- Đã đăng nhập -->
+          <div id="account-info" class="account-info" hidden>
+            <div class="done-icon" aria-hidden="true">✓</div>
+            <p class="account-hello">Xin chào, <strong id="account-name"></strong>!</p>
+            <dl class="detail-specs">
+              <dt>Đăng nhập bằng</dt><dd id="account-id"></dd>
+              <dt>Thành viên từ</dt><dd id="account-since"></dd>
+            </dl>
+            <div class="account-actions">
+              <a href="#trang-chu" class="btn-primary">Tiếp tục mua sắm</a>
+              <button type="button" id="logout-button" class="btn-secondary">Đăng xuất</button>
+            </div>
+          </div>
+
+          <p class="profile-note">Bản thử nghiệm: tài khoản chỉ được lưu trên trình duyệt này, mật khẩu được mã hoá
+          (băm) trước khi lưu và không gửi đi đâu cả.</p>
+        </div>
       </section>
     </main>
 
