@@ -1,8 +1,19 @@
 // =========================================================
 // Veltra Atelier – script.js
 // Các "component": Sparkle, Outfit, Router, Shop (ProductCard,
-// SearchBar, FilterPanel), Cart, Profile, Account.
+// SearchBar, FilterPanel), Cart, Profile, Account, Chat.
 // =========================================================
+
+
+// ===== LIÊN HỆ CỦA SHOP: ĐIỀN VÀO ĐÂY =====
+// zalo:      số điện thoại đăng ký Zalo, ví dụ "0912345678"    -> mở https://zalo.me/0912345678
+// messenger: tên trang Facebook (phần sau facebook.com/), ví dụ "veltra.atelier"
+//            -> mở https://m.me/veltra.atelier (dán cả link facebook.com/... cũng được)
+// Để trống "" thì nút tương ứng tự ẩn. Trống cả 2 thì ẩn luôn nút chat nổi và khung chat ở trang Hỗ trợ.
+const SHOP_CONTACT = {
+  zalo: "",
+  messenger: "",
+};
 
 
 // ===== Tiện ích dùng chung =====
@@ -1174,8 +1185,108 @@ document.getElementById("logout-button").addEventListener("click", () => {
 });
 
 
+// ===== Chat: nút chat nổi + khung "Chat với shop" ở trang Hỗ trợ =====
+// Link lấy từ SHOP_CONTACT (đầu file). Giá trị sai định dạng thì bỏ qua, không tạo link hỏng.
+
+const CHAT_CHANNELS = [
+  {
+    key: "zalo",
+    name: "Zalo",
+    color: "#0068FF",
+    clean: (v) => v.replace(/[\s.-]/g, ""),
+    valid: /^\d{9,20}$/,
+    url: (id) => `https://zalo.me/${id}`,
+    note: (id) => id,
+  },
+  {
+    key: "messenger",
+    name: "Messenger",
+    color: "#0084FF",
+    // chấp nhận cả link dán vào: facebook.com/abc, https://m.me/abc/ ...
+    clean: (v) => v.trim().replace(/^(https?:\/\/)?(www\.|m\.)?(facebook\.com|fb\.com|m\.me)\//i, "").replace(/\/+$/, ""),
+    valid: /^[A-Za-z0-9.]{3,50}$/,
+    url: (id) => `https://m.me/${id}`,
+    note: (id) => `m.me/${id}`,
+  },
+];
+
+const chatWidget = document.getElementById("chat-widget");
+const chatToggle = document.getElementById("chat-toggle");
+const chatPanel = document.getElementById("chat-panel");
+const supportChat = document.getElementById("lien-he");
+
+const CHAT_ICON = `
+  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+    <path d="M12 3.5c-4.7 0-8.5 3.4-8.5 7.6 0 2.4 1.2 4.5 3.1 5.9V20l3-1.7c.8.2 1.6.3 2.4.3 4.7 0 8.5-3.4 8.5-7.5S16.7 3.5 12 3.5Z" fill="currentColor"/>
+  </svg>`;
+
+function contactLinks() {
+  return CHAT_CHANNELS.map((ch) => {
+    const raw = String(SHOP_CONTACT[ch.key] || "");
+    const id = ch.clean(raw);
+    if (!id) return null;
+    if (!ch.valid.test(id)) {
+      console.warn(`SHOP_CONTACT.${ch.key} = "${raw}" chưa đúng định dạng, nút ${ch.name} được ẩn.`);
+      return null;
+    }
+    return { ...ch, id };
+  }).filter(Boolean);
+}
+
+function setChatOpen(open) {
+  chatPanel.hidden = !open;
+  chatToggle.setAttribute("aria-expanded", String(open));
+  chatToggle.setAttribute("aria-label", open ? "Đóng khung chat" : "Chat với shop");
+  chatToggle.title = open ? "Đóng khung chat" : "Chat với shop";
+}
+
+function renderContact() {
+  const links = contactLinks();
+  const html = links
+    .map(
+      (ch) => `
+      <a class="chat-link" href="${ch.url(ch.id)}" target="_blank" rel="noopener">
+        <span class="chat-icon" style="background:${ch.color}">${CHAT_ICON}</span>
+        <span class="chat-link-text">
+          <strong>Chat qua ${ch.name}</strong>
+          <small>${escapeHTML(ch.note(ch.id))}</small>
+        </span>
+        <span class="chat-arrow" aria-hidden="true">↗</span>
+        <span class="visually-hidden">(mở trong tab mới)</span>
+      </a>`
+    )
+    .join("");
+
+  document.querySelectorAll("[data-chat-links]").forEach((box) => (box.innerHTML = html));
+  const on = links.length > 0;
+  chatWidget.hidden = !on;
+  supportChat.hidden = !on;
+  document.body.classList.toggle("has-chat", on);
+  if (!on) setChatOpen(false);
+}
+
+chatToggle.addEventListener("click", () => {
+  const open = chatPanel.hidden;
+  setChatOpen(open);
+  if (open) chatPanel.querySelector("a")?.focus({ preventScroll: true });
+});
+
+// Esc hoặc bấm ra ngoài: đóng khung chat
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !chatPanel.hidden) {
+    setChatOpen(false);
+    chatToggle.focus();
+  }
+});
+
+document.addEventListener("click", (event) => {
+  if (!chatPanel.hidden && !chatWidget.contains(event.target)) setChatOpen(false);
+});
+
+
 // ===== Khởi động =====
 window.addEventListener("hashchange", showView);
+renderContact();
 renderAccount();
 renderProfile();
 renderCart();
