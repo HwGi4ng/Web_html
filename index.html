@@ -18,20 +18,29 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-<!-- Áp giao diện sáng/tối TRƯỚC khi vẽ trang, để không bị nháy màu sáng khi tải.
-     Thứ tự ưu tiên: lựa chọn đã lưu -> cài đặt sáng/tối của máy. -->
+<!-- Áp giao diện sáng/tối và ngôn ngữ TRƯỚC khi vẽ trang, để không bị nháy khi tải.
+     Sáng/tối: lựa chọn đã lưu -> cài đặt của máy.
+     Ngôn ngữ: khách đã chọn tiếng Anh / Trung thì tạm ẩn trang tới khi dịch xong
+     (tự hiện lại sau 3 giây nếu script lỗi). -->
 <script>
   (function () {
-    var theme = null;
-    try { theme = localStorage.getItem("veltra-theme"); } catch (e) {}
+    var root = document.documentElement;
+    var theme = null, lang = null;
+    try { theme = localStorage.getItem("veltra-theme"); lang = localStorage.getItem("veltra-lang"); } catch (e) {}
     if (theme !== "dark" && theme !== "light") {
       theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     }
-    document.documentElement.setAttribute("data-theme", theme);
+    root.setAttribute("data-theme", theme);
+    if (lang === "en" || lang === "zh") {
+      root.lang = lang === "zh" ? "zh-Hans" : "en";
+      root.classList.add("i18n-pending");
+      setTimeout(function () { root.classList.remove("i18n-pending"); }, 3000);
+    }
   })();
 </script>
 
 <link rel="stylesheet" href="style.css">
+<script src="i18n.js" defer></script>
 <script src="script.js" defer></script>
 </head>
 <body>
@@ -53,32 +62,52 @@
       </svg>
       <span class="avatar-edit" aria-hidden="true">✎</span>
     </button>
-    <p class="greeting">Xin chào, <strong id="greeting-name">bạn</strong></p>
+    <p class="greeting"><span data-i18n="greeting.hello">Xin chào, </span><strong id="greeting-name">bạn</strong></p>
 
-    <nav class="nav" aria-label="Menu chính">
-      <a href="#trang-chu" data-view="trang-chu">Trang chủ</a>
-      <a href="#quan-ao" data-view="quan-ao">Quần áo</a>
-      <a href="#phu-kien" data-view="phu-kien">Phụ kiện</a>
-      <a href="#giay-dep" data-view="giay-dep">Giày dép</a>
-      <a href="#nhieu-hon" data-view="nhieu-hon">Nhiều hơn thế</a>
-      <a href="#ho-tro" data-view="ho-tro" class="nav-support">Hỗ trợ</a>
-      <a href="#tai-khoan" data-view="tai-khoan">Tài khoản</a>
+    <nav class="nav" aria-label="Menu chính" data-i18n-attr="aria-label:nav.aria">
+      <a href="#trang-chu" data-view="trang-chu" data-i18n="nav.home">Trang chủ</a>
+      <a href="#quan-ao" data-view="quan-ao" data-i18n="cat.quan-ao">Quần áo</a>
+      <a href="#phu-kien" data-view="phu-kien" data-i18n="cat.phu-kien">Phụ kiện</a>
+      <a href="#giay-dep" data-view="giay-dep" data-i18n="cat.giay-dep">Giày dép</a>
+      <a href="#nhieu-hon" data-view="nhieu-hon" data-i18n="cat.nhieu-hon">Nhiều hơn thế</a>
+      <a href="#ho-tro" data-view="ho-tro" class="nav-support" data-i18n="nav.support">Hỗ trợ</a>
+      <a href="#tai-khoan" data-view="tai-khoan" data-i18n="nav.account">Tài khoản</a>
     </nav>
   </aside>
 
   <div class="content">
 
-    <!-- ===== Thanh trên: tìm kiếm + giỏ hàng ===== -->
+    <!-- ===== Thanh trên: tìm kiếm + ngôn ngữ + sáng/tối + giỏ hàng ===== -->
     <header class="topbar">
       <label class="search">
         <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
           <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/>
           <line x1="16.5" y1="16.5" x2="21" y2="21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
         </svg>
-        <input id="search" type="search" placeholder="Tìm trong tất cả sản phẩm... (ví dụ: túi, giày)" aria-label="Tìm sản phẩm">
+        <input id="search" type="search" placeholder="Tìm trong tất cả sản phẩm... (ví dụ: túi, giày)" aria-label="Tìm sản phẩm"
+               data-i18n-attr="placeholder:search.placeholder; aria-label:search.aria">
       </label>
+
+      <!-- Chọn ngôn ngữ: tên mỗi ngôn ngữ viết bằng chính ngôn ngữ đó -->
+      <div class="lang-switch">
+        <button id="lang-button" class="lang-button" aria-expanded="false" aria-controls="lang-menu">
+          <svg class="lang-globe" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
+            <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+          <span class="visually-hidden" data-i18n="lang.label">Ngôn ngữ:</span>
+          <span id="lang-current">VI</span>
+        </button>
+        <ul id="lang-menu" class="lang-menu" aria-label="Chọn ngôn ngữ" data-i18n-attr="aria-label:lang.menu" hidden>
+          <li><button type="button" data-lang="vi" lang="vi">Tiếng Việt</button></li>
+          <li><button type="button" data-lang="en" lang="en">English</button></li>
+          <li><button type="button" data-lang="zh" lang="zh-Hans">简体中文</button></li>
+        </ul>
+      </div>
+
       <!-- Đổi giao diện sáng / tối -->
-      <button id="theme-button" class="theme-button" aria-label="Giao diện tối" aria-pressed="false" title="Chuyển sang giao diện tối">
+      <button id="theme-button" class="theme-button" aria-label="Giao diện tối" aria-pressed="false" title="Chuyển sang giao diện tối"
+              data-i18n-attr="aria-label:theme.aria">
         <svg class="icon-moon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
           <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
         </svg>
@@ -99,8 +128,9 @@
     <!-- ===== Trang chủ ===== -->
     <main id="view-home" class="view home">
       <section class="hero">
+        <!-- Tiêu đề thương hiệu viết tay: giữ tiếng Anh ở mọi ngôn ngữ -->
         <h1 class="site-title">Today your fashion show</h1>
-        <p class="hero-text">Chào mừng bạn đến với <strong>Veltra Atelier</strong> – nơi mỗi bộ trang phục là
+        <p class="hero-text" data-i18n-html="home.intro">Chào mừng bạn đến với <strong>Veltra Atelier</strong> – nơi mỗi bộ trang phục là
         một buổi trình diễn của riêng bạn. Quần áo, giày dép, phụ kiện và nhiều món đồ xinh xắn khác được
         chọn lọc để bạn đẹp mỗi ngày mà vẫn luôn thoải mái.</p>
       </section>
@@ -108,7 +138,7 @@
       <!-- Hàng mới về -->
       <section class="panel home-section" aria-labelledby="new-title">
         <div class="shop-heading">
-          <h2 id="new-title" class="shop-title">Hàng mới về</h2>
+          <h2 id="new-title" class="shop-title" data-i18n="home.new">Hàng mới về</h2>
         </div>
         <div id="new-grid" class="product-grid"></div>
       </section>
@@ -117,8 +147,8 @@
       <section class="panel home-section outfit" aria-labelledby="outfit-title">
         <div class="outfit-head">
           <div>
-            <h2 id="outfit-title" class="shop-title">Hôm nay mặc gì?</h2>
-            <p>Bấm nút để Veltra phối cho bạn một bộ đồ từ các món đang bán.</p>
+            <h2 id="outfit-title" class="shop-title" data-i18n="outfit.title">Hôm nay mặc gì?</h2>
+            <p data-i18n="outfit.desc">Bấm nút để Veltra phối cho bạn một bộ đồ từ các món đang bán.</p>
           </div>
           <button id="outfit-button" class="btn-primary">✦ Gợi ý outfit</button>
         </div>
@@ -134,17 +164,17 @@
           <span id="shop-count" class="shop-count"></span>
         </div>
         <div id="product-grid" class="product-grid"></div>
-        <p id="no-result" class="no-result" hidden>Không tìm thấy sản phẩm phù hợp.</p>
+        <p id="no-result" class="no-result" hidden data-i18n="shop.noResult">Không tìm thấy sản phẩm phù hợp.</p>
       </section>
 
       <div class="side-column">
         <!-- Bộ lọc: các nhóm lọc thay đổi theo danh mục -->
-        <form id="filter-form" class="panel filter-panel" aria-label="Bộ lọc">
-          <h2>Bộ lọc</h2>
+        <form id="filter-form" class="panel filter-panel" aria-label="Bộ lọc" data-i18n-attr="aria-label:filter.title">
+          <h2 data-i18n="filter.title">Bộ lọc</h2>
           <div id="filter-groups"></div>
           <div class="filter-actions">
-            <button type="submit" class="btn-primary">Áp dụng</button>
-            <button type="reset" class="btn-secondary">Xóa lọc</button>
+            <button type="submit" class="btn-primary" data-i18n="filter.apply">Áp dụng</button>
+            <button type="reset" class="btn-secondary" data-i18n="filter.reset">Xóa lọc</button>
           </div>
         </form>
       </div>
@@ -152,7 +182,7 @@
 
     <!-- ===== Chi tiết sản phẩm ===== -->
     <main id="view-detail" class="view detail" hidden>
-      <button id="detail-back" class="btn-secondary detail-back">← Quay lại</button>
+      <button id="detail-back" class="btn-secondary detail-back" data-i18n="detail.back">← Quay lại</button>
 
       <!-- Ảnh sản phẩm -->
       <section class="panel detail-media">
@@ -171,32 +201,32 @@
         <!-- Mục mua: size, số lượng, thêm giỏ / mua ngay -->
         <form id="buy-form" class="buy-box" novalidate>
           <fieldset id="buy-sizes" class="buy-field">
-            <legend class="buy-label">Chọn size</legend>
+            <legend class="buy-label" data-i18n="buy.chooseSize">Chọn size</legend>
             <div id="buy-size-options" class="chips"></div>
-            <a class="size-guide-link" href="#ho-tro/bang-size">Không chắc size? Xem bảng size</a>
+            <a class="size-guide-link" href="#ho-tro/bang-size" data-i18n="buy.sizeGuide">Không chắc size? Xem bảng size</a>
           </fieldset>
 
           <div class="buy-field">
-            <span id="qty-label" class="buy-label">Số lượng</span>
+            <span id="qty-label" class="buy-label" data-i18n="buy.qty">Số lượng</span>
             <div class="stepper" role="group" aria-labelledby="qty-label">
-              <button type="button" class="icon-button" data-step="-1" aria-label="Giảm số lượng">−</button>
+              <button type="button" class="icon-button" data-step="-1" aria-label="Giảm số lượng" data-i18n-attr="aria-label:buy.less">−</button>
               <output id="buy-qty" aria-live="polite">1</output>
-              <button type="button" class="icon-button" data-step="1" aria-label="Tăng số lượng">+</button>
+              <button type="button" class="icon-button" data-step="1" aria-label="Tăng số lượng" data-i18n-attr="aria-label:buy.more">+</button>
             </div>
           </div>
 
           <p id="buy-error" class="form-error" role="alert" hidden></p>
 
           <div class="buy-actions">
-            <button type="submit" value="cart" class="btn-secondary">Thêm vào giỏ</button>
-            <button type="submit" value="buy" class="btn-primary">Mua ngay</button>
+            <button type="submit" value="cart" class="btn-secondary" data-i18n="buy.addCart">Thêm vào giỏ</button>
+            <button type="submit" value="buy" class="btn-primary" data-i18n="buy.now">Mua ngay</button>
           </div>
         </form>
       </section>
 
       <!-- Sản phẩm gợi ý -->
       <aside class="panel detail-side" aria-labelledby="suggest-title">
-        <h2 id="suggest-title">Gợi ý cho bạn</h2>
+        <h2 id="suggest-title" data-i18n="detail.suggest">Gợi ý cho bạn</h2>
         <ul id="suggest-list" class="suggest-list"></ul>
       </aside>
     </main>
@@ -204,30 +234,30 @@
     <!-- ===== Hỗ trợ ===== -->
     <main id="view-support" class="view support" hidden>
       <section class="panel support-intro">
-        <h1 class="shop-title">Hỗ trợ</h1>
-        <p>Thông tin giao hàng, đổi trả, câu hỏi thường gặp và bảng size của Veltra Atelier.</p>
+        <h1 class="shop-title" data-i18n="nav.support">Hỗ trợ</h1>
+        <p data-i18n="support.intro">Thông tin giao hàng, đổi trả, câu hỏi thường gặp và bảng size của Veltra Atelier.</p>
       </section>
 
       <!-- Giao hàng & đổi trả -->
       <section id="giao-hang" class="panel support-section" aria-labelledby="ship-title">
-        <h2 id="ship-title">Chính sách giao hàng &amp; đổi trả</h2>
+        <h2 id="ship-title" data-i18n="ship.title">Chính sách giao hàng &amp; đổi trả</h2>
         <div class="policy-grid">
           <div class="policy-card">
-            <h3>🚚 Giao hàng</h3>
+            <h3 data-i18n="ship.delivery">🚚 Giao hàng</h3>
             <ul>
-              <li><strong>Miễn phí giao hàng</strong> cho đơn từ 500.000đ. Đơn dưới 500.000đ phí 30.000đ.</li>
-              <li>Nội thành: nhận hàng trong <strong>1–2 ngày</strong>.</li>
-              <li>Các tỉnh khác: nhận hàng trong <strong>3–5 ngày</strong>.</li>
-              <li>Được kiểm tra hàng trước khi thanh toán (COD).</li>
+              <li data-i18n-html="ship.d1"><strong>Miễn phí giao hàng</strong> cho đơn từ 500.000đ. Đơn dưới 500.000đ phí 30.000đ.</li>
+              <li data-i18n-html="ship.d2">Nội thành: nhận hàng trong <strong>1–2 ngày</strong>.</li>
+              <li data-i18n-html="ship.d3">Các tỉnh khác: nhận hàng trong <strong>3–5 ngày</strong>.</li>
+              <li data-i18n="ship.d4">Được kiểm tra hàng trước khi thanh toán (COD).</li>
             </ul>
           </div>
           <div class="policy-card">
-            <h3>↺ Đổi trả</h3>
+            <h3 data-i18n="ship.returns">↺ Đổi trả</h3>
             <ul>
-              <li>Đổi hoặc trả trong <strong>7 ngày</strong> kể từ khi nhận hàng.</li>
-              <li>Sản phẩm còn nguyên tem mác, chưa qua sử dụng hay giặt.</li>
-              <li><strong>Đổi size miễn phí 1 lần</strong> cho mỗi đơn.</li>
-              <li>Không áp dụng đổi trả với tất và hàng giảm giá trên 50%.</li>
+              <li data-i18n-html="ship.r1">Đổi hoặc trả trong <strong>7 ngày</strong> kể từ khi nhận hàng.</li>
+              <li data-i18n="ship.r2">Sản phẩm còn nguyên tem mác, chưa qua sử dụng hay giặt.</li>
+              <li data-i18n-html="ship.r3"><strong>Đổi size miễn phí 1 lần</strong> cho mỗi đơn.</li>
+              <li data-i18n="ship.r4">Không áp dụng đổi trả với tất và hàng giảm giá trên 50%.</li>
             </ul>
           </div>
         </div>
@@ -235,40 +265,40 @@
 
       <!-- Câu hỏi thường gặp -->
       <section id="cau-hoi" class="panel support-section" aria-labelledby="faq-title">
-        <h2 id="faq-title">Câu hỏi thường gặp</h2>
+        <h2 id="faq-title" data-i18n="faq.title">Câu hỏi thường gặp</h2>
         <div class="faq">
           <details>
-            <summary>Làm sao để đặt hàng?</summary>
-            <p>Bấm vào sản phẩm bạn thích, chọn size và số lượng rồi bấm <strong>Mua ngay</strong>.
+            <summary data-i18n="faq.q1">Làm sao để đặt hàng?</summary>
+            <p data-i18n-html="faq.a1">Bấm vào sản phẩm bạn thích, chọn size và số lượng rồi bấm <strong>Mua ngay</strong>.
             Hoặc bấm <strong>Thêm vào giỏ</strong> để mua nhiều món cùng lúc, sau đó mở giỏ hàng và bấm <strong>Đặt hàng</strong>.</p>
           </details>
           <details>
-            <summary>Tôi nên chọn size nào?</summary>
-            <p>Bạn xem <strong>bảng size</strong> ngay bên dưới. Nếu số đo nằm giữa hai size, hãy chọn size lớn hơn để mặc thoải mái.</p>
+            <summary data-i18n="faq.q2">Tôi nên chọn size nào?</summary>
+            <p data-i18n-html="faq.a2">Bạn xem <strong>bảng size</strong> ngay bên dưới. Nếu số đo nằm giữa hai size, hãy chọn size lớn hơn để mặc thoải mái.</p>
           </details>
           <details>
-            <summary>Bao lâu thì tôi nhận được hàng?</summary>
-            <p>Nội thành 1–2 ngày, các tỉnh khác 3–5 ngày kể từ khi đơn được xác nhận.</p>
+            <summary data-i18n="faq.q3">Bao lâu thì tôi nhận được hàng?</summary>
+            <p data-i18n="faq.a3">Nội thành 1–2 ngày, các tỉnh khác 3–5 ngày kể từ khi đơn được xác nhận.</p>
           </details>
           <details>
-            <summary>Tôi có được kiểm tra hàng trước khi trả tiền không?</summary>
-            <p>Có. Với đơn thanh toán khi nhận hàng (COD), bạn được mở hộp kiểm tra trước khi thanh toán.</p>
+            <summary data-i18n="faq.q4">Tôi có được kiểm tra hàng trước khi trả tiền không?</summary>
+            <p data-i18n="faq.a4">Có. Với đơn thanh toán khi nhận hàng (COD), bạn được mở hộp kiểm tra trước khi thanh toán.</p>
           </details>
           <details>
-            <summary>Tôi muốn hủy hoặc sửa đơn hàng thì làm thế nào?</summary>
-            <p>Bạn liên hệ với shop trong vòng 24 giờ sau khi đặt, kèm mã đơn hàng (ví dụ VLT-090DRG) để được hỗ trợ.</p>
+            <summary data-i18n="faq.q5">Tôi muốn hủy hoặc sửa đơn hàng thì làm thế nào?</summary>
+            <p data-i18n="faq.a5">Bạn liên hệ với shop trong vòng 24 giờ sau khi đặt, kèm mã đơn hàng (ví dụ VLT-090DRG) để được hỗ trợ.</p>
           </details>
           <details>
-            <summary>Tắt trang thì giỏ hàng có bị mất không?</summary>
-            <p>Không. Giỏ hàng được lưu trên trình duyệt của bạn, mở lại trang vẫn còn. Nếu bạn dùng tab ẩn danh hoặc đổi máy thì giỏ sẽ trống.</p>
+            <summary data-i18n="faq.q6">Tắt trang thì giỏ hàng có bị mất không?</summary>
+            <p data-i18n="faq.a6">Không. Giỏ hàng được lưu trên trình duyệt của bạn, mở lại trang vẫn còn. Nếu bạn dùng tab ẩn danh hoặc đổi máy thì giỏ sẽ trống.</p>
           </details>
         </div>
       </section>
 
       <!-- Chat với shop (tự ẩn khi chưa điền SHOP_FANPAGE ở đầu script.js) -->
       <section id="lien-he" class="panel support-section support-chat" aria-labelledby="chat-section-title" hidden>
-        <h2 id="chat-section-title">Chat với shop</h2>
-        <p>Không tìm thấy câu trả lời? Nhắn tin cho fanpage của Veltra trên Facebook nhé.</p>
+        <h2 id="chat-section-title" data-i18n="chat.title">Chat với shop</h2>
+        <p data-i18n="chat.desc">Không tìm thấy câu trả lời? Nhắn tin cho fanpage của Veltra trên Facebook nhé.</p>
         <a id="support-chat-link" class="chat-link" target="_blank" rel="noopener">
           <span class="chat-icon">
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
@@ -276,23 +306,29 @@
             </svg>
           </span>
           <span class="chat-link-text">
-            <strong>Nhắn tin qua Messenger</strong>
-            <small>Fanpage của shop trên Facebook</small>
+            <strong data-i18n="chat.messenger">Nhắn tin qua Messenger</strong>
+            <small data-i18n="chat.page">Fanpage của shop trên Facebook</small>
           </span>
           <span class="chat-arrow" aria-hidden="true">↗</span>
-          <span class="visually-hidden">(mở trong tab mới)</span>
+          <span class="visually-hidden" data-i18n="common.newTab">(mở trong tab mới)</span>
         </a>
       </section>
 
       <!-- Bảng size -->
       <section id="bang-size" class="panel support-section" aria-labelledby="size-title">
-        <h2 id="size-title">Bảng size</h2>
+        <h2 id="size-title" data-i18n="size.title">Bảng size</h2>
 
-        <h3>Quần áo</h3>
+        <h3 data-i18n="cat.quan-ao">Quần áo</h3>
         <div class="table-wrap">
           <table class="size-table">
             <thead>
-              <tr><th scope="col">Size</th><th scope="col">Chiều cao (cm)</th><th scope="col">Cân nặng (kg)</th><th scope="col">Vòng ngực (cm)</th><th scope="col">Vòng eo (cm)</th></tr>
+              <tr>
+                <th scope="col" data-i18n="size.size">Size</th>
+                <th scope="col" data-i18n="size.height">Chiều cao (cm)</th>
+                <th scope="col" data-i18n="size.weight">Cân nặng (kg)</th>
+                <th scope="col" data-i18n="size.chest">Vòng ngực (cm)</th>
+                <th scope="col" data-i18n="size.waist">Vòng eo (cm)</th>
+              </tr>
             </thead>
             <tbody>
               <tr><th scope="row">S</th><td>150–160</td><td>45–52</td><td>80–84</td><td>62–66</td></tr>
@@ -303,18 +339,18 @@
           </table>
         </div>
 
-        <h3>Giày dép</h3>
+        <h3 data-i18n="cat.giay-dep">Giày dép</h3>
         <div class="table-wrap">
           <table class="size-table">
             <thead>
-              <tr><th scope="col">Size</th><th>35</th><th>36</th><th>37</th><th>38</th><th>39</th><th>40</th><th>41</th><th>42</th><th>43</th></tr>
+              <tr><th scope="col" data-i18n="size.size">Size</th><th>35</th><th>36</th><th>37</th><th>38</th><th>39</th><th>40</th><th>41</th><th>42</th><th>43</th></tr>
             </thead>
             <tbody>
-              <tr><th scope="row">Dài bàn chân (cm)</th><td>22,0</td><td>22,5</td><td>23,5</td><td>24,0</td><td>24,5</td><td>25,5</td><td>26,0</td><td>26,5</td><td>27,5</td></tr>
+              <tr data-i18n-html="size.footRow"><th scope="row">Dài bàn chân (cm)</th><td>22,0</td><td>22,5</td><td>23,5</td><td>24,0</td><td>24,5</td><td>25,5</td><td>26,0</td><td>26,5</td><td>27,5</td></tr>
             </tbody>
           </table>
         </div>
-        <p class="size-tip">Cách đo chân: đặt bàn chân lên tờ giấy, đánh dấu điểm gót và đầu ngón dài nhất rồi đo khoảng cách giữa hai điểm.</p>
+        <p class="size-tip" data-i18n="size.tip">Cách đo chân: đặt bàn chân lên tờ giấy, đánh dấu điểm gót và đầu ngón dài nhất rồi đo khoảng cách giữa hai điểm.</p>
       </section>
     </main>
 
@@ -325,28 +361,30 @@
         <!-- Cột trái: lời chào thương hiệu (ẩn trên điện thoại) -->
         <div class="auth-brand" aria-hidden="true">
           <img src="assets/logo/veltra-wordmark-light.svg" alt="" width="180" height="70">
+          <!-- Chữ viết tay thương hiệu: giữ tiếng Anh ở mọi ngôn ngữ -->
           <p class="auth-script">Welcome</p>
-          <p class="auth-tagline">Mỗi bộ trang phục là một buổi trình diễn của riêng bạn.</p>
+          <p class="auth-tagline" data-i18n="auth.tagline">Mỗi bộ trang phục là một buổi trình diễn của riêng bạn.</p>
         </div>
 
         <div class="auth-main">
-          <h1 id="auth-title" class="shop-title">Tài khoản</h1>
+          <h1 id="auth-title" class="shop-title" data-i18n="nav.account">Tài khoản</h1>
 
           <!-- Chưa đăng nhập: 2 nút chuyển giữa Đăng nhập và Đăng ký -->
           <div id="auth-forms">
-            <div class="auth-switch" role="group" aria-label="Chọn đăng nhập hoặc đăng ký">
-              <button type="button" class="auth-switch-btn" data-auth="login" aria-pressed="true">Đăng nhập</button>
-              <button type="button" class="auth-switch-btn" data-auth="register" aria-pressed="false">Đăng ký</button>
+            <div class="auth-switch" role="group" aria-label="Chọn đăng nhập hoặc đăng ký" data-i18n-attr="aria-label:auth.switch">
+              <button type="button" class="auth-switch-btn" data-auth="login" aria-pressed="true" data-i18n="auth.login">Đăng nhập</button>
+              <button type="button" class="auth-switch-btn" data-auth="register" aria-pressed="false" data-i18n="auth.register">Đăng ký</button>
             </div>
 
             <!-- Đăng nhập -->
             <form id="login-form" class="auth-form" novalidate>
               <label class="field">
-                <span>Email hoặc số điện thoại</span>
-                <input name="id" type="text" required autocomplete="username" placeholder="Ví dụ: lananh@gmail.com">
+                <span data-i18n="auth.id">Email hoặc số điện thoại</span>
+                <input name="id" type="text" required autocomplete="username" placeholder="Ví dụ: lananh@gmail.com"
+                       data-i18n-attr="placeholder:auth.idExample">
               </label>
               <label class="field">
-                <span>Mật khẩu</span>
+                <span data-i18n="auth.password">Mật khẩu</span>
                 <span class="password-box">
                   <input name="password" type="password" required autocomplete="current-password">
                   <button type="button" class="password-toggle" aria-pressed="false" aria-label="Hiện mật khẩu">Hiện</button>
@@ -354,66 +392,71 @@
               </label>
               <div class="auth-row">
                 <label class="check">
-                  <input name="remember" type="checkbox" checked> Ghi nhớ đăng nhập
+                  <input name="remember" type="checkbox" checked> <span data-i18n="auth.remember">Ghi nhớ đăng nhập</span>
                 </label>
-                <button type="button" id="forgot-button" class="link-button">Quên mật khẩu?</button>
+                <button type="button" id="forgot-button" class="link-button" data-i18n="auth.forgot">Quên mật khẩu?</button>
               </div>
-              <p id="forgot-note" class="auth-note" hidden>Bản thử nghiệm chưa gửi được email đặt lại mật khẩu.
+              <p id="forgot-note" class="auth-note" hidden data-i18n-html="auth.forgotNote">Bản thử nghiệm chưa gửi được email đặt lại mật khẩu.
                 Bạn có thể tạo tài khoản mới ở thẻ <strong>Đăng ký</strong>.</p>
               <p class="form-error" role="alert" hidden></p>
-              <button type="submit" class="btn-primary auth-submit">Đăng nhập</button>
-              <p class="auth-alt">Chưa có tài khoản? <button type="button" class="link-button" data-auth="register">Đăng ký ngay</button></p>
+              <button type="submit" class="btn-primary auth-submit" data-i18n="auth.login">Đăng nhập</button>
+              <p class="auth-alt"><span data-i18n="auth.noAccount">Chưa có tài khoản?</span>
+                <button type="button" class="link-button" data-auth="register" data-i18n="auth.registerNow">Đăng ký ngay</button></p>
             </form>
 
             <!-- Đăng ký -->
             <form id="register-form" class="auth-form" novalidate hidden>
               <label class="field">
-                <span>Họ và tên</span>
-                <input name="name" type="text" required maxlength="30" autocomplete="name" placeholder="Ví dụ: Lan Anh">
+                <span data-i18n="auth.name">Họ và tên</span>
+                <input name="name" type="text" required maxlength="30" autocomplete="name" placeholder="Ví dụ: Lan Anh"
+                       data-i18n-attr="placeholder:auth.nameExample">
               </label>
               <label class="field">
-                <span>Email hoặc số điện thoại</span>
-                <input name="id" type="text" required autocomplete="username" placeholder="Ví dụ: 0912345678">
+                <span data-i18n="auth.id">Email hoặc số điện thoại</span>
+                <input name="id" type="text" required autocomplete="username" placeholder="Ví dụ: 0912345678"
+                       data-i18n-attr="placeholder:auth.phoneExample">
               </label>
               <label class="field">
-                <span>Mật khẩu <small>(ít nhất 6 ký tự)</small></span>
+                <span data-i18n-html="auth.passwordHint">Mật khẩu <small>(ít nhất 6 ký tự)</small></span>
                 <span class="password-box">
                   <input name="password" type="password" required minlength="6" autocomplete="new-password">
                   <button type="button" class="password-toggle" aria-pressed="false" aria-label="Hiện mật khẩu">Hiện</button>
                 </span>
               </label>
               <label class="field">
-                <span>Nhập lại mật khẩu</span>
+                <span data-i18n="auth.confirm">Nhập lại mật khẩu</span>
                 <input name="confirm" type="password" required autocomplete="new-password">
               </label>
               <p class="form-error" role="alert" hidden></p>
-              <button type="submit" class="btn-primary auth-submit">Tạo tài khoản</button>
-              <p class="auth-alt">Đã có tài khoản? <button type="button" class="link-button" data-auth="login">Đăng nhập</button></p>
+              <button type="submit" class="btn-primary auth-submit" data-i18n="auth.create">Tạo tài khoản</button>
+              <p class="auth-alt"><span data-i18n="auth.haveAccount">Đã có tài khoản?</span>
+                <button type="button" class="link-button" data-auth="login" data-i18n="auth.login">Đăng nhập</button></p>
             </form>
           </div>
 
           <!-- Đã đăng nhập -->
           <div id="account-info" class="account-info" hidden>
             <div class="done-icon" aria-hidden="true">✓</div>
-            <p class="account-hello">Xin chào, <strong id="account-name"></strong>!</p>
+            <p class="account-hello"><span data-i18n="greeting.hello">Xin chào, </span><strong id="account-name"></strong><span data-i18n="account.helloEnd">!</span></p>
             <dl class="detail-specs">
-              <dt>Đăng nhập bằng</dt><dd id="account-id"></dd>
-              <dt>Thành viên từ</dt><dd id="account-since"></dd>
+              <dt data-i18n="account.via">Đăng nhập bằng</dt><dd id="account-id"></dd>
+              <dt data-i18n="account.since">Thành viên từ</dt><dd id="account-since"></dd>
             </dl>
             <div class="account-actions">
-              <a href="#trang-chu" class="btn-primary">Tiếp tục mua sắm</a>
-              <button type="button" id="logout-button" class="btn-secondary">Đăng xuất</button>
+              <a href="#trang-chu" class="btn-primary" data-i18n="common.continue">Tiếp tục mua sắm</a>
+              <button type="button" id="logout-button" class="btn-secondary" data-i18n="account.logout">Đăng xuất</button>
             </div>
           </div>
 
-          <p class="profile-note">Bản thử nghiệm: tài khoản chỉ được lưu trên trình duyệt này, mật khẩu được mã hoá
+          <p class="profile-note" data-i18n="account.note">Bản thử nghiệm: tài khoản chỉ được lưu trên trình duyệt này, mật khẩu được mã hoá
           (băm) trước khi lưu và không gửi đi đâu cả.</p>
         </div>
       </section>
     </main>
 
     <footer class="footer">
-      Made with <span class="heart" aria-label="yêu thương">♥</span> by Veltra Atelier · © 2026 · Ảnh: Unsplash
+      Made with <span class="heart" aria-label="yêu thương" data-i18n-attr="aria-label:footer.love">♥</span> by Veltra Atelier · © 2026 ·
+      <span data-i18n="footer.photos">Ảnh:</span> Unsplash
     </footer>
   </div>
 </div>
@@ -421,96 +464,98 @@
 <!-- ===== Nút chat nổi góc phải: bấm là mở Messenger với fanpage =====
      Tự ẩn khi chưa điền SHOP_FANPAGE ở đầu script.js -->
 <a id="chat-button" class="chat-button" target="_blank" rel="noopener" hidden
-   aria-label="Chat với shop qua Messenger (mở trong tab mới)">
+   aria-label="Chat với shop qua Messenger (mở trong tab mới)" data-i18n-attr="aria-label:chat.button">
   <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
     <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6a.5.5 0 0 1-.8-.4V16h0A2.5 2.5 0 0 1 4 13.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
     <circle cx="8.5" cy="9.5" r="1.2" fill="currentColor"/>
     <circle cx="12" cy="9.5" r="1.2" fill="currentColor"/>
     <circle cx="15.5" cy="9.5" r="1.2" fill="currentColor"/>
   </svg>
-  <span class="chat-tip" aria-hidden="true">Chat với shop</span>
+  <span class="chat-tip" aria-hidden="true" data-i18n="chat.title">Chat với shop</span>
 </a>
 
 <!-- ===== Giỏ hàng (cửa sổ bật lên) ===== -->
 <dialog id="cart-dialog" class="dialog" aria-labelledby="cart-title">
   <div class="dialog-header">
-    <h2 id="cart-title">Giỏ hàng</h2>
-    <button class="icon-button" data-close aria-label="Đóng giỏ hàng">✕</button>
+    <h2 id="cart-title" data-i18n="cart.title">Giỏ hàng</h2>
+    <button class="icon-button" data-close aria-label="Đóng giỏ hàng" data-i18n-attr="aria-label:cart.close">✕</button>
   </div>
   <ul id="cart-items" class="cart-items"></ul>
-  <p id="cart-empty" class="cart-empty">Giỏ hàng đang trống.</p>
+  <p id="cart-empty" class="cart-empty" data-i18n="cart.empty">Giỏ hàng đang trống.</p>
   <div class="cart-total">
-    <span>Tổng cộng</span>
+    <span data-i18n="common.total">Tổng cộng</span>
     <strong id="cart-total">0đ</strong>
   </div>
   <p id="cart-error" class="form-error" role="alert" hidden></p>
-  <button id="cart-checkout" class="btn-primary dialog-cta">Đặt hàng</button>
+  <button id="cart-checkout" class="btn-primary dialog-cta" data-i18n="cart.checkout">Đặt hàng</button>
 </dialog>
 
 <!-- ===== Đặt hàng (cửa sổ bật lên) ===== -->
 <dialog id="checkout-dialog" class="dialog" aria-labelledby="checkout-title">
   <div class="dialog-header">
-    <h2 id="checkout-title">Đặt hàng</h2>
-    <button class="icon-button" data-close aria-label="Đóng">✕</button>
+    <h2 id="checkout-title" data-i18n="checkout.title">Đặt hàng</h2>
+    <button class="icon-button" data-close aria-label="Đóng" data-i18n-attr="aria-label:common.close">✕</button>
   </div>
 
   <!-- Bước 1: xem lại đơn + điền thông tin -->
   <div id="checkout-step">
     <ul id="checkout-items" class="order-items"></ul>
     <div class="cart-total">
-      <span>Tổng cộng</span>
+      <span data-i18n="common.total">Tổng cộng</span>
       <strong id="checkout-total">0đ</strong>
     </div>
 
     <form id="checkout-form" class="checkout-form">
       <label class="field">
-        <span>Họ và tên *</span>
+        <span data-i18n="checkout.name">Họ và tên *</span>
         <input name="name" type="text" required maxlength="50" autocomplete="name">
       </label>
       <label class="field">
-        <span>Số điện thoại *</span>
+        <span data-i18n="checkout.phone">Số điện thoại *</span>
         <input name="phone" type="tel" required pattern="0[0-9]{9}" inputmode="numeric"
-               placeholder="Ví dụ: 0912345678" title="Số điện thoại gồm 10 chữ số, bắt đầu bằng 0" autocomplete="tel">
+               placeholder="Ví dụ: 0912345678" title="Số điện thoại gồm 10 chữ số, bắt đầu bằng 0" autocomplete="tel"
+               data-i18n-attr="placeholder:auth.phoneExample; title:checkout.phoneRule">
       </label>
       <label class="field">
-        <span>Địa chỉ giao hàng *</span>
+        <span data-i18n="checkout.address">Địa chỉ giao hàng *</span>
         <textarea name="address" rows="2" required maxlength="200" autocomplete="street-address"></textarea>
       </label>
       <label class="field">
-        <span>Ghi chú</span>
-        <textarea name="note" rows="2" maxlength="200" placeholder="Ví dụ: giao giờ hành chính"></textarea>
+        <span data-i18n="checkout.note">Ghi chú</span>
+        <textarea name="note" rows="2" maxlength="200" placeholder="Ví dụ: giao giờ hành chính"
+                  data-i18n-attr="placeholder:checkout.noteExample"></textarea>
       </label>
       <fieldset class="field payment">
-        <legend>Thanh toán</legend>
-        <label class="radio"><input type="radio" name="payment" value="Thanh toán khi nhận hàng (COD)" checked> Thanh toán khi nhận hàng (COD)</label>
-        <label class="radio"><input type="radio" name="payment" value="Chuyển khoản ngân hàng"> Chuyển khoản ngân hàng</label>
+        <legend data-i18n="checkout.payment">Thanh toán</legend>
+        <label class="radio"><input type="radio" name="payment" value="cod" checked> <span data-i18n="pay.cod">Thanh toán khi nhận hàng (COD)</span></label>
+        <label class="radio"><input type="radio" name="payment" value="bank"> <span data-i18n="pay.bank">Chuyển khoản ngân hàng</span></label>
       </fieldset>
-      <button type="submit" class="btn-primary dialog-cta">Xác nhận đặt hàng</button>
+      <button type="submit" class="btn-primary dialog-cta" data-i18n="checkout.confirm">Xác nhận đặt hàng</button>
     </form>
   </div>
 
   <!-- Bước 2: đặt hàng thành công -->
   <div id="checkout-done" class="order-done" hidden>
     <div class="done-icon" aria-hidden="true">✓</div>
-    <h3>Đặt hàng thành công!</h3>
-    <p>Mã đơn hàng: <strong id="order-code"></strong></p>
+    <h3 data-i18n="checkout.success">Đặt hàng thành công!</h3>
+    <p><span data-i18n="checkout.code">Mã đơn hàng:</span> <strong id="order-code"></strong></p>
     <div id="order-summary" class="order-summary"></div>
-    <p class="profile-note">Đây là bản thử nghiệm: đơn hàng chưa được gửi tới cửa hàng.</p>
-    <button class="btn-primary dialog-cta" data-close>Tiếp tục mua sắm</button>
+    <p class="profile-note" data-i18n="checkout.demo">Đây là bản thử nghiệm: đơn hàng chưa được gửi tới cửa hàng.</p>
+    <button class="btn-primary dialog-cta" data-close data-i18n="common.continue">Tiếp tục mua sắm</button>
   </div>
 </dialog>
 
 <!-- ===== Hồ sơ người mua (cửa sổ bật lên) ===== -->
 <dialog id="profile-dialog" class="dialog" aria-labelledby="profile-title">
   <div class="dialog-header">
-    <h2 id="profile-title">Hồ sơ của bạn</h2>
-    <button class="icon-button" data-close aria-label="Đóng hồ sơ">✕</button>
+    <h2 id="profile-title" data-i18n="profile.title">Hồ sơ của bạn</h2>
+    <button class="icon-button" data-close aria-label="Đóng hồ sơ" data-i18n-attr="aria-label:profile.close">✕</button>
   </div>
 
   <form id="profile-form" class="profile-form">
     <div class="profile-photo">
       <div class="avatar avatar-preview">
-        <img id="preview-img" alt="Ảnh đại diện" hidden>
+        <img id="preview-img" alt="Ảnh đại diện" data-i18n-attr="alt:profile.photoAlt" hidden>
         <svg id="preview-default" viewBox="0 0 64 64" aria-hidden="true">
           <circle cx="32" cy="24" r="12" fill="#053A2B"/>
           <path d="M10 56c2-12 11-18 22-18s20 6 22 18" fill="#053A2B"/>
@@ -518,21 +563,22 @@
       </div>
       <div class="photo-actions">
         <label class="btn-secondary file-button">
-          Chọn ảnh
+          <span data-i18n="profile.choose">Chọn ảnh</span>
           <input id="photo-input" type="file" accept="image/*">
         </label>
-        <button id="photo-remove" type="button" class="btn-secondary">Xóa ảnh</button>
+        <button id="photo-remove" type="button" class="btn-secondary" data-i18n="profile.remove">Xóa ảnh</button>
       </div>
     </div>
 
     <label class="field">
-      <span>Tên hiển thị</span>
-      <input id="name-input" type="text" maxlength="30" placeholder="Ví dụ: Lan Anh" autocomplete="nickname">
+      <span data-i18n="profile.name">Tên hiển thị</span>
+      <input id="name-input" type="text" maxlength="30" placeholder="Ví dụ: Lan Anh" autocomplete="nickname"
+             data-i18n-attr="placeholder:auth.nameExample">
     </label>
 
-    <p class="profile-note">Ảnh và tên chỉ được lưu trên trình duyệt của bạn, không gửi đi đâu cả.</p>
+    <p class="profile-note" data-i18n="profile.note">Ảnh và tên chỉ được lưu trên trình duyệt của bạn, không gửi đi đâu cả.</p>
 
-    <button type="submit" class="btn-primary">Lưu hồ sơ</button>
+    <button type="submit" class="btn-primary" data-i18n="profile.save">Lưu hồ sơ</button>
   </form>
 </dialog>
 
