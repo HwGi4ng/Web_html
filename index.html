@@ -265,11 +265,23 @@
         </div>
       </section>
 
-      <!-- Chat với shop (tự ẩn khi chưa điền SHOP_CONTACT ở đầu script.js) -->
+      <!-- Chat với shop (tự ẩn khi chưa điền SHOP_FANPAGE ở đầu script.js) -->
       <section id="lien-he" class="panel support-section support-chat" aria-labelledby="chat-section-title" hidden>
         <h2 id="chat-section-title">Chat với shop</h2>
-        <p>Không tìm thấy câu trả lời? Nhắn cho Veltra qua Zalo hoặc Messenger nhé.</p>
-        <div class="chat-links" data-chat-links></div>
+        <p>Không tìm thấy câu trả lời? Nhắn tin cho fanpage của Veltra trên Facebook nhé.</p>
+        <a id="support-chat-link" class="chat-link" target="_blank" rel="noopener">
+          <span class="chat-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path d="M12 3.5c-4.7 0-8.5 3.4-8.5 7.6 0 2.4 1.2 4.5 3.1 5.9V20l3-1.7c.8.2 1.6.3 2.4.3 4.7 0 8.5-3.4 8.5-7.5S16.7 3.5 12 3.5Z" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="chat-link-text">
+            <strong>Nhắn tin qua Messenger</strong>
+            <small>Fanpage của shop trên Facebook</small>
+          </span>
+          <span class="chat-arrow" aria-hidden="true">↗</span>
+          <span class="visually-hidden">(mở trong tab mới)</span>
+        </a>
       </section>
 
       <!-- Bảng size -->
@@ -406,26 +418,18 @@
   </div>
 </div>
 
-<!-- ===== Nút chat nổi góc phải (Zalo / Messenger) =====
-     Tự ẩn khi chưa điền SHOP_CONTACT ở đầu script.js -->
-<div id="chat-widget" class="chat-widget" hidden>
-  <div id="chat-panel" class="chat-panel" role="region" aria-labelledby="chat-title" hidden>
-    <h2 id="chat-title">Chat với Veltra</h2>
-    <p>Hỏi shop về size, đơn hàng hay đổi trả nhé.</p>
-    <div class="chat-links" data-chat-links></div>
-  </div>
-  <button id="chat-toggle" class="chat-toggle" aria-expanded="false" aria-controls="chat-panel" aria-label="Chat với shop" title="Chat với shop">
-    <svg class="icon-chat" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
-      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6a.5.5 0 0 1-.8-.4V16h0A2.5 2.5 0 0 1 4 13.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-      <circle cx="8.5" cy="9.5" r="1.2" fill="currentColor"/>
-      <circle cx="12" cy="9.5" r="1.2" fill="currentColor"/>
-      <circle cx="15.5" cy="9.5" r="1.2" fill="currentColor"/>
-    </svg>
-    <svg class="icon-close" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-      <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
-    </svg>
-  </button>
-</div>
+<!-- ===== Nút chat nổi góc phải: bấm là mở Messenger với fanpage =====
+     Tự ẩn khi chưa điền SHOP_FANPAGE ở đầu script.js -->
+<a id="chat-button" class="chat-button" target="_blank" rel="noopener" hidden
+   aria-label="Chat với shop qua Messenger (mở trong tab mới)">
+  <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+    <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6a.5.5 0 0 1-.8-.4V16h0A2.5 2.5 0 0 1 4 13.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="8.5" cy="9.5" r="1.2" fill="currentColor"/>
+    <circle cx="12" cy="9.5" r="1.2" fill="currentColor"/>
+    <circle cx="15.5" cy="9.5" r="1.2" fill="currentColor"/>
+  </svg>
+  <span class="chat-tip" aria-hidden="true">Chat với shop</span>
+</a>
 
 <!-- ===== Giỏ hàng (cửa sổ bật lên) ===== -->
 <dialog id="cart-dialog" class="dialog" aria-labelledby="cart-title">

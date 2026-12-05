@@ -1824,77 +1824,55 @@ a.product-body:focus-visible {
   white-space: nowrap;
 }
 
-/* ===== Chat: nút nổi góc phải + khung chọn Zalo / Messenger ===== */
-.chat-widget {
+/* ===== Chat: nút nổi góc phải, bấm là mở Messenger với fanpage ===== */
+.chat-button {
   position: fixed;
   right: var(--gap);
   bottom: var(--gap);
   z-index: 20; /* trên ngôi sao lấp lánh, dưới cửa sổ bật lên */
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 12px;
-}
-
-.chat-widget[hidden],
-.chat-panel[hidden] {
-  display: none;
-}
-
-.chat-toggle {
   width: 60px;
   height: 60px;
   display: grid;
   place-items: center;
   color: var(--veltra-white);
   background-color: var(--veltra-green);
-  border: none;
   border-radius: 50%;
   box-shadow: 0 8px 20px rgba(var(--shadow), 0.35);
-  cursor: pointer;
   transition: transform 0.2s, background-color 0.2s;
 }
 
-.chat-toggle:hover {
+.chat-button[hidden] {
+  display: none;
+}
+
+.chat-button:hover {
   transform: scale(1.06);
   background-color: var(--primary-hover);
 }
 
-.chat-toggle .icon-close,
-.chat-toggle[aria-expanded="true"] .icon-chat {
-  display: none;
-}
-
-.chat-toggle[aria-expanded="true"] .icon-close {
-  display: block;
-}
-
-.chat-panel {
-  width: min(320px, calc(100vw - 32px));
-  padding: 16px;
+/* Nhãn "Chat với shop" hiện bên trái nút khi rê chuột / chọn bằng bàn phím */
+.chat-tip {
+  position: absolute;
+  right: calc(100% + 10px);
+  top: 50%;
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
   color: var(--text);
   background-color: var(--dialog);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 12px 32px rgba(var(--shadow), 0.3);
-  transform-origin: bottom right;
-  animation: pop 0.25s ease-out both;
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(var(--shadow), 0.25);
+  opacity: 0;
+  transform: translate(6px, -50%);
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
 }
 
-.chat-panel h2 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-}
-
-.chat-panel p {
-  margin: 4px 0 12px;
-  font-size: 14px;
-}
-
-.chat-links {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.chat-button:hover .chat-tip,
+.chat-button:focus-visible .chat-tip {
+  opacity: 1;
+  transform: translate(0, -50%);
 }
 
 .chat-link {
@@ -1915,7 +1893,7 @@ a.product-body:focus-visible {
   background-color: var(--surface-2-hover);
 }
 
-/* Ô tròn màu Zalo / Messenger, biểu tượng trắng */
+/* Ô tròn màu Messenger, biểu tượng trắng */
 .chat-icon {
   flex: none;
   width: 40px;
@@ -1923,6 +1901,7 @@ a.product-body:focus-visible {
   display: grid;
   place-items: center;
   color: var(--veltra-white);
+  background-color: #0084FF; /* xanh Messenger */
   border-radius: 50%;
 }
 
@@ -1949,29 +1928,24 @@ a.product-body:focus-visible {
   color: var(--accent);
 }
 
-/* Khung "Chat với shop" ở trang Hỗ trợ: 2 nút nằm ngang */
+/* Khung "Chat với shop" ở trang Hỗ trợ */
 .support-chat p {
   margin: -8px 0 14px;
 }
 
-.support-chat .chat-links {
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
 .support-chat .chat-link {
-  flex: 1 1 240px;
+  max-width: 420px;
 }
 
 @media (max-width: 720px) {
-  .chat-widget {
+  .chat-button {
     right: 16px;
     bottom: 16px;
-  }
-  .chat-toggle {
     width: 52px;
     height: 52px;
+  }
+  .chat-tip {
+    display: none; /* điện thoại không có rê chuột */
   }
   /* chừa chỗ cuối trang để nút chat không che footer */
   .has-chat .page {
@@ -2087,7 +2061,6 @@ a.product-body:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .support,
   .account,
-  .chat-panel,
   .detail,
   .hero,
   .home-section,
@@ -2100,7 +2073,7 @@ a.product-body:focus-visible {
   .nav a:hover,
   .add-to-cart:hover,
   .theme-button:active svg,
-  .chat-toggle:hover,
+  .chat-button:hover,
   .chat-link:hover {
     transform: none;
   }
