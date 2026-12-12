@@ -219,7 +219,6 @@
         </div>
 
         <ul id="voucher-list" class="voucher-list" tabindex="-1"></ul>
-        <p id="voucher-status" class="visually-hidden" aria-live="polite"></p>
       </aside>
 
       <!-- Gợi ý outfit -->
@@ -308,6 +307,26 @@
         <h2 id="suggest-title" data-i18n="detail.suggest">Gợi ý cho bạn</h2>
         <ul id="suggest-list" class="suggest-list"></ul>
       </aside>
+    </main>
+
+    <!-- ===== Voucher: các sản phẩm dùng được 1 mã (bấm vào vé voucher ở bất kỳ đâu) ===== -->
+    <main id="view-voucher" class="view voucher-page" hidden>
+      <button id="voucher-back" class="btn-secondary detail-back" data-i18n="detail.back">← Quay lại</button>
+      <section class="panel product-panel" aria-labelledby="voucher-page-title">
+        <div class="voucher-page-head">
+          <div class="voucher-page-info">
+            <div class="shop-heading">
+              <h1 id="voucher-page-title" class="shop-title"></h1>
+              <span id="voucher-page-count" class="shop-count"></span>
+            </div>
+            <p id="voucher-page-desc" class="voucher-page-desc"></p>
+            <p id="voucher-page-cart" class="voucher-page-cart" aria-live="polite"></p>
+            <a id="voucher-page-home" class="btn-primary voucher-page-home" href="#trang-chu" data-i18n="vpage.home" hidden>Xem voucher ở Trang chủ</a>
+          </div>
+          <ul id="voucher-page-ticket" class="voucher-list voucher-page-ticket"></ul>
+        </div>
+        <div id="voucher-page-grid" class="product-grid"></div>
+      </section>
     </main>
 
     <!-- ===== Hỗ trợ ===== -->
@@ -542,6 +561,9 @@
 
 <!-- ===== Easter egg Giáng sinh: thẻ voucher bí mật ông già Noel thả xuống (script.js vẽ nội dung) ===== -->
 <div id="egg-card" class="egg-card" role="dialog" aria-labelledby="egg-title" tabindex="-1" hidden></div>
+
+<!-- Đọc cho trình đọc màn hình "Đã sao chép mã ..." (dùng chung cho mọi vé voucher, trang nào cũng có) -->
+<p id="voucher-status" class="visually-hidden" aria-live="polite"></p>
 
 <!-- ===== Nút chat nổi góc phải: bấm là mở Messenger với fanpage =====
      Tự ẩn khi chưa điền SHOP_FANPAGE ở đầu script.js -->

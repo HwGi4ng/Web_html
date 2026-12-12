@@ -1841,8 +1841,11 @@ a.product-body:focus-visible {
   color: var(--muted);
 }
 
-/* Nút sao chép: mã + biểu tượng; chép xong đổi thành "Đã chép ✓" trong 1,5 giây */
+/* Nút sao chép: mã + biểu tượng; chép xong đổi thành "Đã chép ✓" trong 1,5 giây.
+   Nằm trên lớp phủ của .voucher-link (z-index) nên bấm vào mã là chép, không chuyển trang */
 .voucher-copy {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1892,6 +1895,160 @@ a.product-body:focus-visible {
 .voucher-copy.copied .voucher-done,
 .voucher-copy.copied .icon-check {
   display: block;
+}
+
+/* "Xem sản phẩm dùng được ›": lớp ::after phủ kín cả vé, nên bấm chỗ nào trên vé
+   (trừ nút sao chép) cũng sang trang #voucher/<mã> */
+.voucher-link {
+  align-self: flex-start;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.voucher-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.voucher:has(.voucher-link) {
+  transition: translate 0.2s, box-shadow 0.2s;
+}
+
+/* rê chuột lên vé: vé nhấc lên; rê lên nút sao chép thì thôi (bấm vào đó là chép mã) */
+.voucher:has(.voucher-link):hover:not(:has(.voucher-copy:hover)) {
+  translate: 0 -2px;
+  box-shadow: 0 6px 14px rgba(var(--shadow), 0.25);
+}
+
+.voucher:hover:not(:has(.voucher-copy:hover)) .voucher-link {
+  text-decoration: underline;
+}
+
+/* viền focus vẽ quanh cả vé, phía trong mép vé
+   (điện thoại: hàng vé cuộn ngang sẽ cắt mất viền nằm ngoài) */
+.voucher-link:focus-visible {
+  outline: none;
+}
+
+.voucher:has(.voucher-link:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+/* ===== Trang voucher (#voucher/<mã>): sản phẩm dùng được 1 mã ===== */
+.voucher-page {
+  display: grid;
+  gap: var(--gap);
+  align-content: start;
+  animation: fade-up 0.5s ease-out both;
+}
+
+.voucher-page > .detail-back {
+  grid-area: auto;
+}
+
+/* chữ bên trái, vé voucher bên phải */
+.voucher-page-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+  gap: 16px 24px;
+  align-items: start;
+  margin: 0 4px 20px;
+}
+
+.voucher-page-info {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+
+.voucher-page-info .shop-heading {
+  margin: 0;
+}
+
+/* mã trong tiêu đề: viên giống cuống vé */
+.voucher-page-code {
+  display: inline-block;
+  padding: 0 10px;
+  color: var(--veltra-lime);
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  background-color: var(--card);
+  border-radius: 8px;
+}
+
+.voucher-page-desc {
+  max-width: 62ch;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* Tình trạng giỏ hàng với mã này: chấm xám = chưa đủ, chấm xanh = đã dùng được */
+.voucher-page-cart {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  background-color: var(--surface-2);
+  border-radius: 999px;
+}
+
+.voucher-page-cart::before {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background-color: var(--muted);
+  border-radius: 50%;
+}
+
+.voucher-page-cart.ok {
+  color: var(--accent);
+}
+
+.voucher-page-cart.ok::before {
+  background-color: var(--accent);
+}
+
+.voucher-page-home {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.voucher-page-cart[hidden],
+.voucher-page-home[hidden] {
+  display: none;
+}
+
+/* Nhãn trên ảnh sản phẩm: được giảm bao nhiêu (nền tối như cuống vé) / cần mua thêm bao nhiêu */
+.card-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1;
+  max-width: calc(100% - 20px);
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--text);
+  background-color: var(--surface-2);
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(var(--shadow), 0.3);
+}
+
+.card-badge.ok {
+  color: var(--veltra-lime);
+  background-color: var(--card);
 }
 
 /* ===== Footer ===== */
@@ -2550,6 +2707,23 @@ a.product-body:focus-visible {
   .voucher {
     scroll-snap-align: start;
   }
+  /* Trang voucher: vé xuống dưới phần chữ, rộng hết hàng */
+  .voucher-page-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .voucher-page .voucher-page-ticket {
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .voucher-page-cart {
+    border-radius: 12px; /* chữ xuống 2 dòng vẫn gọn */
+  }
+  .card-badge {
+    top: 8px;
+    left: 8px;
+    max-width: calc(100% - 16px);
+    padding: 2px 8px;
+    font-size: 11px;
+  }
   body::after {
     width: 300px;
     height: 300px;
@@ -2567,6 +2741,7 @@ a.product-body:focus-visible {
   .support,
   .account,
   .detail,
+  .voucher-page,
   .hero,
   .home-section,
   .heart,
@@ -2591,5 +2766,8 @@ a.product-body:focus-visible {
   .voucher-tip,
   .product-card:hover .voucher-tip {
     transform: translateX(-50%);
+  }
+  .voucher:has(.voucher-link):hover:not(:has(.voucher-copy:hover)) {
+    translate: none;
   }
 }

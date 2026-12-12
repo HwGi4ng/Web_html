@@ -394,7 +394,14 @@ const viewShop = document.getElementById("view-shop");
 const viewDetail = document.getElementById("view-detail");
 const viewSupport = document.getElementById("view-support");
 const viewAccount = document.getElementById("view-account");
+const viewVoucher = document.getElementById("view-voucher");
 let currentCategory = null;
+
+// Mã voucher trong địa chỉ #voucher/<mã> (không phải trang voucher: null)
+function voucherCodeInHash() {
+  const hash = location.hash.slice(1);
+  return hash.startsWith("voucher/") ? decodeURIComponent(hash.slice("voucher/".length)).toUpperCase() : null;
+}
 
 // Địa chỉ trang:
 //   #tai-khoan            -> Tài khoản (đăng nhập / đăng ký)
@@ -402,6 +409,7 @@ let currentCategory = null;
 //   #trang-chu            -> Trang chủ
 //   #quan-ao, #nhieu-hon... -> trang danh mục
 //   #san-pham/<id>        -> chi tiết 1 sản phẩm
+//   #voucher/<mã>         -> các sản phẩm dùng được 1 voucher (bấm vào vé voucher)
 function showView() {
   const hash = location.hash.slice(1);
   const product = hash.startsWith("san-pham/") ? findProduct(hash.slice("san-pham/".length)) : null;
@@ -409,16 +417,19 @@ function showView() {
   // #ho-tro hoặc #ho-tro/bang-size (mở Hỗ trợ và cuộn tới bảng size)
   const support = hash === "ho-tro" || hash.startsWith("ho-tro/");
   const account = hash === "tai-khoan";
-  // menu sáng ở danh mục của sản phẩm khi đang xem chi tiết
+  const voucher = voucherCodeInHash() !== null;
+  // menu sáng ở danh mục của sản phẩm khi đang xem chi tiết;
+  // trang voucher thuộc Trang chủ (nơi có cột Voucher)
   const current = product
     ? product.category
     : category || (support ? "ho-tro" : account ? "tai-khoan" : "trang-chu");
 
-  viewHome.hidden = Boolean(category || product || support || account);
+  viewHome.hidden = Boolean(category || product || support || account || voucher);
   viewShop.hidden = !category;
   viewDetail.hidden = !product;
   viewSupport.hidden = !support;
   viewAccount.hidden = !account;
+  viewVoucher.hidden = !voucher;
   updateTitle();
 
   document.querySelectorAll(".nav a").forEach((link) => {
@@ -431,6 +442,8 @@ function showView() {
 
   if (product) {
     renderDetail(product);
+  } else if (voucher) {
+    renderVoucherPage();
   } else if (category && category !== currentCategory) {
     currentCategory = category;
     activeFilter = {};
@@ -453,8 +466,10 @@ function showView() {
 function updateTitle() {
   const hash = location.hash.slice(1);
   const product = hash.startsWith("san-pham/") ? findProduct(hash.slice("san-pham/".length)) : null;
+  const code = voucherCodeInHash();
   if (product) document.title = `${pName(product)} – Veltra Atelier`;
   else if (hash === "tai-khoan") document.title = `${t("nav.account")} – Veltra Atelier`;
+  else if (code) document.title = `${pageVoucher() ? t("vpage.tab", { code }) : t("vpage.missing")} – Veltra Atelier`;
   else document.title = "Veltra Atelier";
 }
 
@@ -519,12 +534,14 @@ function renderFilters() {
     .join("");
 }
 
-function productCard(p) {
+// badge: nhãn nhỏ nằm trên ảnh (trang voucher: số tiền được giảm / cần mua thêm)
+function productCard(p, badge = "") {
   const name = pName(p);
   return `
     <article class="product-card">
       ${voucherTip(p)}
       <a class="product-body" href="#san-pham/${p.id}">
+        ${badge}
         <img src="images/products/${p.id}.jpg" alt="${escapeHTML(pAlt(p))}" loading="lazy" width="400" height="400">
         <span class="name">${name}${p.isNew ? `<span class="tag">${t("card.new")}</span>` : ""}</span>
         <span class="price">${formatPrice(p.price)}</span>
@@ -561,7 +578,7 @@ function renderProducts() {
   }
 
   shopCount.textContent = t("shop.count", { n: list.length });
-  grid.innerHTML = list.map(productCard).join("");
+  grid.innerHTML = list.map((p) => productCard(p)).join("");
   noResult.hidden = list.length > 0;
 }
 
@@ -656,16 +673,21 @@ window.addEventListener("hashchange", (event) => {
   visitedInside = true;
 });
 
-document.getElementById("detail-back").addEventListener("click", () => {
+// fallback: trang mở khi vào thẳng bằng link (không có trang trước trong website)
+function goBack(fallback) {
   restoreScroll = true;
-  if (visitedInside) {
-    history.back(); // về đúng trang trước đó
-  } else {
-    // mở thẳng link sản phẩm: không có trang trước trong website -> về danh mục
-    const product = findProduct(location.hash.slice("#san-pham/".length));
-    location.hash = "#" + (product ? product.category : "trang-chu");
-  }
+  if (visitedInside) history.back(); // về đúng trang trước đó
+  else location.hash = fallback;
+}
+
+document.getElementById("detail-back").addEventListener("click", () => {
+  // mở thẳng link sản phẩm -> về danh mục của sản phẩm
+  const product = findProduct(location.hash.slice("#san-pham/".length));
+  goBack("#" + (product ? product.category : "trang-chu"));
 });
+
+// mở thẳng link voucher -> về Trang chủ (nơi có cột Voucher)
+document.getElementById("voucher-back").addEventListener("click", () => goBack("#trang-chu"));
 
 // ===== BuyBox: mục mua trên trang chi tiết (size, số lượng, thêm giỏ / mua ngay) =====
 
@@ -866,6 +888,7 @@ function renderCart() {
   cartTotal.textContent = formatPrice(total);
   cartCheckout.hidden = lines.length === 0;
   cartError.hidden = true;
+  renderVoucherCart(); // trang voucher: "giỏ hàng còn thiếu bao nhiêu"
 }
 
 cartItems.addEventListener("click", (event) => {
@@ -1079,7 +1102,7 @@ function renderNewArrivals() {
   fresh.forEach((p) => {
     if (picked.length < 6 && !picked.includes(p)) picked.push(p);
   });
-  newGrid.innerHTML = picked.slice(0, 6).map(productCard).join("");
+  newGrid.innerHTML = picked.slice(0, 6).map((p) => productCard(p)).join("");
 }
 
 // Mỗi bộ outfit gồm 1 món của từng danh mục dưới đây
@@ -1218,7 +1241,7 @@ function renderVouchers() {
   voucherTitleEl.textContent = t(inGift ? "gift.title" : "voucher.title");
   voucherDesc.textContent = inGift ? t("gift.desc", { n: list.length }) : t("voucher.desc");
   giftLabel.textContent = t("gift.open");
-  voucherList.innerHTML = list.map(voucherTicket).join("");
+  voucherList.innerHTML = list.map((v) => voucherTicket(v)).join("");
 }
 
 // Ngày theo ngôn ngữ đang chọn: "25/12/2026"
@@ -1226,8 +1249,10 @@ function formatDate(isoDate) {
   return new Date(isoDate + "T00:00:00").toLocaleDateString(LANGUAGES[lang].locale, { day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
-// 1 vé voucher có nút bấm để sao chép mã (cột Voucher, lịch Advent, Easter egg)
-function voucherTicket(v) {
+// 1 vé voucher có nút bấm để sao chép mã (cột Voucher, lịch Advent, Easter egg).
+// withLink: cả vé là đường dẫn tới trang "sản phẩm dùng được mã" (#voucher/<mã>);
+// nút sao chép nằm phía trên đường dẫn nên vẫn bấm riêng được.
+function voucherTicket(v, withLink = true) {
   const terms = [];
   if (v.min) terms.push(t("voucher.min", { v: formatPrice(v.min) }));
   if (v.category) terms.push(t("voucher.only", { cat: categoryName(v.category) }));
@@ -1241,6 +1266,7 @@ function voucherTicket(v) {
         <div class="voucher-body">
           <p class="voucher-title">${voucherTitle(v)}</p>
           ${terms.map((line) => `<p class="voucher-terms">${line}</p>`).join("")}
+          ${withLink ? `<a class="voucher-link" href="#voucher/${v.code}">${t("voucher.view")}<span class="visually-hidden"> (${v.code})</span><span aria-hidden="true"> ›</span></a>` : ""}
           <button type="button" class="voucher-copy" data-code="${v.code}">
             <span class="visually-hidden">${t("voucher.copy")}</span>
             <span class="voucher-code">${v.code}</span>
@@ -1325,6 +1351,94 @@ async function onVoucherCopy(event) {
 }
 
 voucherList.addEventListener("click", onVoucherCopy);
+
+
+// ===== Trang voucher (#voucher/<mã>): các sản phẩm dùng được 1 mã =====
+// Mã riêng của 1 danh mục: chỉ hiện sản phẩm thuộc danh mục đó. Mỗi thẻ có nhãn:
+// mua riêng món đó đã đủ điều kiện -> số tiền được giảm, chưa đủ -> cần mua thêm bao nhiêu.
+// Xếp theo giá từ cao xuống: món dùng được mã ngay đứng trước, rồi tới món thiếu ít nhất.
+
+const voucherPageTitle = document.getElementById("voucher-page-title");
+const voucherPageCount = document.getElementById("voucher-page-count");
+const voucherPageDesc = document.getElementById("voucher-page-desc");
+const voucherPageCart = document.getElementById("voucher-page-cart");
+const voucherPageTicket = document.getElementById("voucher-page-ticket");
+const voucherPageGrid = document.getElementById("voucher-page-grid");
+const voucherPageHome = document.getElementById("voucher-page-home");
+
+// Voucher đang xem: phải có thật và đang trong thời gian dùng (mã bí mật cũng được)
+function pageVoucher() {
+  const code = voucherCodeInHash();
+  const v = VOUCHERS.find((x) => x.code === code);
+  return v && voucherStarted(v) && !voucherExpired(v) ? v : null;
+}
+
+function voucherProducts(v) {
+  return PRODUCTS.filter((p) => !v.category || p.category === v.category).sort((a, b) => b.price - a.price);
+}
+
+function voucherBadge(v, p) {
+  const ok = p.price >= (v.min || 0);
+  const text = ok
+    ? t("vpage.save", { v: formatPrice(voucherDiscount(v, p.price)) })
+    : t("vpage.more", { v: formatPrice(v.min - p.price) });
+  return `<span class="card-badge${ok ? " ok" : ""}">${text}</span>`;
+}
+
+// Dòng tình trạng giỏ hàng với mã này (vẽ lại mỗi khi giỏ thay đổi)
+function renderVoucherCart() {
+  const v = pageVoucher();
+  if (viewVoucher.hidden || !v) return;
+  const result = checkVoucher(v.code, cartLines());
+  const eligible = orderSubtotal(cartLines().filter((l) => !v.category || l.product.category === v.category));
+  let key = "vpage.cartEmpty";
+  let vars = {};
+  if (result.voucher) {
+    key = "vpage.cartOk";
+    vars = { v: formatPrice(result.discount) };
+  } else if (eligible > 0) {
+    key = "vpage.cartMore";
+    vars = { v: formatPrice(v.min - eligible) };
+  }
+  voucherPageCart.textContent = t(key, vars);
+  voucherPageCart.classList.toggle("ok", Boolean(result.voucher));
+}
+
+function renderVoucherPage() {
+  const v = pageVoucher();
+  voucherPageTicket.hidden = !v;
+  voucherPageCart.hidden = !v;
+  voucherPageHome.hidden = Boolean(v);
+
+  if (!v) {
+    // mã gõ sai, chưa tới ngày hoặc đã hết hạn
+    voucherPageTitle.textContent = t("vpage.missing");
+    voucherPageCount.textContent = "";
+    voucherPageDesc.textContent = t("vpage.missingDesc");
+    voucherPageTicket.innerHTML = "";
+    voucherPageGrid.innerHTML = "";
+    return;
+  }
+
+  const list = voucherProducts(v);
+  voucherPageTitle.innerHTML = t("vpage.title", { code: `<span class="voucher-page-code">${v.code}</span>` });
+  voucherPageCount.textContent = t("shop.count", { n: list.length });
+  voucherPageDesc.textContent = [
+    v.category ? t("vpage.cat", { cat: categoryName(v.category) }) : t("vpage.all"),
+    v.min ? t("vpage.badges") : "",
+    t("vpage.how"),
+  ].filter(Boolean).join(" ");
+  voucherPageTicket.innerHTML = voucherTicket(v, false);
+  voucherPageGrid.innerHTML = list.map((p) => productCard(p, voucherBadge(v, p))).join("");
+  renderVoucherCart();
+}
+
+voucherPageTicket.addEventListener("click", onVoucherCopy);
+
+voucherPageGrid.addEventListener("click", (event) => {
+  const addButton = event.target.closest(".add-to-cart");
+  if (addButton) addToCart(addButton.dataset.id, addButton);
+});
 
 
 // ===== Giáng sinh: hộp quà voucher + tuyết rơi =====
@@ -1680,7 +1794,8 @@ function showEggCard() {
 }
 
 eggCard.addEventListener("click", (event) => {
-  if (event.target.closest(".egg-close")) eggCard.hidden = true;
+  // nút đóng, hoặc bấm vào vé để sang trang sản phẩm dùng được mã: cất thẻ đi
+  if (event.target.closest(".egg-close, .voucher-link")) eggCard.hidden = true;
   else onVoucherCopy(event);
 });
 
@@ -2160,6 +2275,7 @@ function renderLanguage() {
     renderProducts();
   }
   if (!viewDetail.hidden && buyProduct) renderDetailText(buyProduct);
+  if (!viewVoucher.hidden) renderVoucherPage();
   updateTitle();
 }
 

@@ -93,7 +93,8 @@ const TEXT = {
 
   // ----- Voucher: cột phải Trang chủ + ô nhắc trên thẻ sản phẩm -----
   "voucher.title":    { vi: "Voucher", en: "Vouchers", zh: "优惠券" },
-  "voucher.desc":     { vi: "Bấm vào mã để sao chép, rồi dán khi đặt hàng.", en: "Tap a code to copy it, then paste it at checkout.", zh: "点击复制优惠码，下单时粘贴使用。" },
+  "voucher.desc":     { vi: "Bấm vào mã để sao chép, bấm vào vé để xem sản phẩm dùng được.", en: "Tap a code to copy it, or a ticket to see what it works on.", zh: "点击优惠码即可复制，点击优惠券查看可用商品。" },
+  "voucher.view":     { vi: "Xem sản phẩm", en: "See products", zh: "查看可用商品" },
   "voucher.off":      { vi: "GIẢM", en: "OFF", zh: "立减" },
   "voucher.percent":  { vi: "Giảm {p}%, tối đa {max}", en: "{p}% off, up to {max}", zh: "立减 {p}%，最高 {max}" },
   "voucher.percentShort": { vi: "Giảm {p}%", en: "{p}% off", zh: "立减 {p}%" },
@@ -109,6 +110,34 @@ const TEXT = {
     en: "Couldn't copy. Please note down the code {code}.",
     zh: "复制失败，请记下优惠码 {code}。",
   },
+
+  // ----- Trang voucher (#voucher/<mã>): sản phẩm dùng được 1 mã -----
+  "vpage.tab":        { vi: "Mã {code}", en: "Code {code}", zh: "优惠码 {code}" },
+  "vpage.title":      { vi: "Sản phẩm dùng được mã {code}", en: "Products for code {code}", zh: "可用 {code} 的商品" },
+  "vpage.all":        { vi: "Mã dùng được cho mọi sản phẩm.", en: "This code works on every product.", zh: "此优惠码适用于全部商品。" },
+  "vpage.cat": {
+    vi: "Mã chỉ dùng cho {cat}: món thuộc danh mục khác trong giỏ không được tính.",
+    en: "This code is for {cat} only: other items in your cart don't count.",
+    zh: "此优惠码仅限{cat}，购物车中的其他商品不计入。",
+  },
+  "vpage.badges": {
+    vi: "Nhãn trên ảnh cho biết mua riêng món đó được giảm bao nhiêu, hoặc cần mua thêm bao nhiêu nữa.",
+    en: "The label on each photo shows what you save buying that item alone, or how much more you need to add.",
+    zh: "图片上的标签显示单买该商品可省多少，或还需再买多少。",
+  },
+  "vpage.how":        { vi: "Thêm món ưng ý vào giỏ, rồi dán mã khi thanh toán.", en: "Add what you like to your cart, then paste the code at checkout.", zh: "将喜欢的商品加入购物车，结账时粘贴优惠码。" },
+  "vpage.save":       { vi: "Giảm {v}", en: "Save {v}", zh: "立减 {v}" },
+  "vpage.more":       { vi: "Mua thêm {v}", en: "Add {v} more", zh: "再买 {v}" },
+  "vpage.cartEmpty":  { vi: "Giỏ hàng chưa có món nào dùng được mã này.", en: "Nothing in your cart qualifies for this code yet.", zh: "购物车中还没有可用此码的商品。" },
+  "vpage.cartMore":   { vi: "Giỏ hàng: mua thêm {v} nữa là dùng được mã.", en: "Your cart: add {v} more to use this code.", zh: "购物车：再买 {v} 即可使用此码。" },
+  "vpage.cartOk":     { vi: "Giỏ hàng đã đủ điều kiện: được giảm {v}.", en: "Your cart qualifies: you save {v}.", zh: "购物车已满足条件：立减 {v}。" },
+  "vpage.missing":    { vi: "Mã này hiện không dùng được", en: "This code isn't available", zh: "此优惠码暂不可用" },
+  "vpage.missingDesc": {
+    vi: "Mã không tồn tại, chưa tới ngày dùng hoặc đã hết hạn.",
+    en: "It doesn't exist, hasn't started yet or has expired.",
+    zh: "优惠码不存在、尚未开始或已过期。",
+  },
+  "vpage.home":       { vi: "Xem voucher ở Trang chủ", en: "See vouchers on Home", zh: "去首页看优惠券" },
   "gift.title":       { vi: "Quà Giáng sinh", en: "Christmas gift", zh: "圣诞礼物" },
   "gift.desc":        { vi: "Có {n} voucher đang chờ bạn trong hộp quà này.", en: "{n} vouchers are waiting for you inside.", zh: "礼盒里有 {n} 张优惠券等你领取。" },
   "gift.open":        { vi: "Mở quà", en: "Open the gift", zh: "打开礼物" },
