@@ -41,7 +41,15 @@
   --sidebar: var(--veltra-green);
   --card: var(--veltra-forest);          /* thẻ sản phẩm, ô ảnh, khối tối */
   --card-hover: var(--veltra-forest-2);
-  --deco: var(--veltra-forest);          /* 2 vòng tròn trang trí */
+  --deco: var(--veltra-forest);          /* vòng tròn trang trí góc trên trái */
+  --deco-2: #277351;                     /* vòng tròn trang trí góc dưới phải */
+  --stitch: rgba(229, 252, 194, 0.6);    /* đường chỉ may trên 2 vòng tròn */
+  --dot-1: var(--veltra-green);          /* 5 màu chấm trang trí ở 2 bên lề (khác màu nền) */
+  --dot-2: #7DD3A8;
+  --dot-3: var(--veltra-forest);
+  --dot-4: #277351;
+  --dot-5: var(--veltra-gray);
+  --weave-opacity: 0.22;                 /* độ đậm vân vải lanh trên nền */
   --strong: var(--veltra-forest);        /* nút giỏ hàng, nút đổi sáng/tối */
   --strong-hover: var(--veltra-forest-2);
   --strong-text: var(--veltra-lime);
@@ -74,6 +82,14 @@
   --card: #062A20;
   --card-hover: #0A3A2D;
   --deco: #0A3A2D;
+  --deco-2: var(--deco);
+  --stitch: rgba(229, 252, 194, 0.3);
+  --dot-1: var(--veltra-green);
+  --dot-2: #7DD3A8;
+  --dot-3: #1B5A47;
+  --dot-4: #0E8A63;
+  --dot-5: #134A3A;
+  --weave-opacity: 0.2;
   --strong: var(--veltra-green);
   --strong-hover: #0E8A63;
   --strong-text: var(--veltra-white);
@@ -127,8 +143,62 @@ body::before {
 body::after {
   width: 540px;
   height: 540px;
+  background-color: var(--deco-2);
   right: -170px;
   bottom: -210px;
+}
+
+/* ===== Trang trí quanh năm: giao diện Sáng / Tối (tắt khi đang trang trí Giáng sinh) =====
+   Nền là vải lanh; 2 vòng tròn và vài chấm màu là những miếng vải đắp, vòng tròn có đường chỉ may.
+   Cùng z-index -1 nên vẽ theo thứ tự html::before (chấm) -> body::before/after (vòng tròn)
+   -> html::after (vân vải): vân vải phủ lên cả nền, vòng tròn và chấm, tất cả vẫn nằm sau nội dung. */
+
+/* đường chỉ may nét đứt chạy sát mép trong vòng tròn */
+:root:not([data-season="christmas"]) body::before,
+:root:not([data-season="christmas"]) body::after {
+  outline: 2px dashed var(--stitch);
+  outline-offset: -14px;
+}
+
+:root:not([data-season="christmas"]) body::after {
+  outline-offset: -18px;
+}
+
+/* vân vải lanh: sợi ngang + sợi dọc, mỗi hướng có sợi đậm (Forest) và sợi sáng (trắng)
+   nên thấy được trên cả nền sáng, nền tối lẫn vòng tròn và chấm màu */
+:root:not([data-season="christmas"])::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--weave-opacity);
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='h' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='.035 .8' numOctaves='2' seed='4' stitchTiles='stitch' result='n'/><feColorMatrix in='n' values='0 0 0 0 .02 0 0 0 0 .23 0 0 0 0 .17 2.2 0 0 0 -1.12' result='d'/><feColorMatrix in='n' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 2.2 0 0 -1.12' result='l'/><feMerge><feMergeNode in='d'/><feMergeNode in='l'/></feMerge></filter><filter id='v' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='.8 .035' numOctaves='2' seed='9' stitchTiles='stitch' result='n'/><feColorMatrix in='n' values='0 0 0 0 .02 0 0 0 0 .23 0 0 0 0 .17 0 0 2.2 0 -1.12' result='d'/><feColorMatrix in='n' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2.2 0 0 0 -1.12' result='l'/><feMerge><feMergeNode in='d'/><feMergeNode in='l'/></feMerge></filter><rect width='200' height='200' filter='url(%23h)'/><rect width='200' height='200' filter='url(%23v)'/></svg>")
+    0 0 / 200px 200px;
+}
+
+/* vài chấm màu ở giữa 2 bên lề trang; chỉ hiện khi lề đủ rộng (trang rộng tối đa 1240px) */
+:root:not([data-season="christmas"])::before {
+  --mx: calc((100% - 1240px) / 4); /* giữa lề trái; lề phải: 100% - --mx */
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: none;
+  pointer-events: none;
+  background:
+    radial-gradient(circle 15px at calc(var(--mx) + 6px) 46%, var(--dot-1) calc(100% - 1px), transparent 100%),
+    radial-gradient(circle 5px at calc(var(--mx) + 30px) 59%, var(--dot-2) calc(100% - 1px), transparent 100%),
+    radial-gradient(circle 24px at calc(var(--mx) - 8px) 75%, var(--dot-5) calc(100% - 1px), transparent 100%),
+    radial-gradient(circle 20px at calc(100% - var(--mx) + 4px) 13%, var(--dot-4) calc(100% - 1px), transparent 100%),
+    radial-gradient(circle 6px at calc(100% - var(--mx) - 24px) 27%, var(--dot-3) calc(100% - 1px), transparent 100%),
+    radial-gradient(circle 10px at calc(100% - var(--mx) + 14px) 39%, var(--dot-2) calc(100% - 1px), transparent 100%);
+}
+
+@media (min-width: 1380px) {
+  :root:not([data-season="christmas"])::before {
+    display: block;
+  }
 }
 
 /* ===== Nút dùng chung ===== */
