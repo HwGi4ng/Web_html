@@ -159,19 +159,113 @@ body::after {
 }
 
 /* ===== Trang trí quanh năm: giao diện Sáng / Tối (tắt khi đang trang trí Giáng sinh) =====
-   Nền là vải lanh; 2 vòng tròn và vài chấm màu là những miếng vải đắp, vòng tròn có đường chỉ may.
-   Cùng z-index -1 nên vẽ theo thứ tự html::before (chấm) -> body::before/after (vòng tròn)
-   -> html::after (vân vải): vân vải phủ lên cả nền, vòng tròn và chấm, tất cả vẫn nằm sau nội dung. */
+   Nền là vải lanh; 2 vòng tròn ở 2 góc là 2 chiếc cúc áo lớn, vài chấm màu là miếng vải đắp,
+   vài cúc nhỏ (.drift-buttons, script.js tạo) trôi chậm phía sau.
+   Cùng z-index -1 nên vẽ theo thứ tự html::before (chấm) -> body::before/after (cúc lớn)
+   -> html::after (vân vải): vân vải phủ lên cả nền, cúc và chấm, tất cả vẫn nằm sau nội dung.
+   Cúc nhỏ ở z-index -2: nằm dưới tất cả những lớp trên. */
 
-/* đường chỉ may nét đứt chạy sát mép trong vòng tròn */
+/* Mặt cúc (SVG 100 x 100, co giãn theo cỡ vòng tròn): gờ nổi sát mép, lòng cúc lõm, 4 lỗ;
+   lớp trên cùng (--button-thread) là chỉ khâu màu Lime: cúc trên trái 2 đường song song, cúc dưới phải chéo.
+   Chỉ dùng trắng / đen trong suốt nên hợp mọi màu cúc. Đường chỉ may nét đứt (outline) chạy trên gờ cúc. */
 :root:not([data-season="christmas"]) body::before,
 :root:not([data-season="christmas"]) body::after {
   outline: 2px dashed var(--stitch);
   outline-offset: -14px;
+  background-image:
+    var(--button-thread),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><radialGradient id='r'><stop offset='.6' stop-color='%23fff' stop-opacity='0'/><stop offset='.88' stop-color='%23fff' stop-opacity='.07'/><stop offset='.94' stop-color='%23fff' stop-opacity='.11'/><stop offset='1' stop-color='%23000' stop-opacity='.2'/></radialGradient><circle cx='50' cy='50' r='50' fill='url(%23r)'/><circle cx='50' cy='50' r='27' fill='%23000' fill-opacity='.14' stroke='%23fff' stroke-opacity='.14' stroke-width='.8'/><g fill='%23000' fill-opacity='.55'><circle cx='41.5' cy='41.5' r='5.2'/><circle cx='58.5' cy='41.5' r='5.2'/><circle cx='41.5' cy='58.5' r='5.2'/><circle cx='58.5' cy='58.5' r='5.2'/></g></svg>");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  /* xoay rất chậm quanh tâm cúc + trôi nhẹ vài px (2 thuộc tính riêng nên chạy song song) */
+  animation: button-spin 90s linear infinite, button-float-a 9s ease-in-out infinite alternate;
+}
+
+:root:not([data-season="christmas"]) body::before {
+  --button-thread: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='none' stroke-width='2.4' stroke-linecap='round'><path d='M42 42.3H59M42 59.3H59' stroke='%23000' stroke-opacity='.2'/><path d='M41.5 41.5H58.5M41.5 58.5H58.5' stroke='%23E5FCC2' stroke-opacity='.45'/></g></svg>");
+  /* lộ thêm mặt cúc (tâm cách mép 70px) để thấy rõ là cúc áo */
+  top: -120px;
+  left: -120px;
 }
 
 :root:not([data-season="christmas"]) body::after {
+  --button-thread: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='none' stroke-width='2.4' stroke-linecap='round'><path d='M42 42.3L59 59.3M59 42.3L42 59.3' stroke='%23000' stroke-opacity='.2'/><path d='M41.5 41.5L58.5 58.5M58.5 41.5L41.5 58.5' stroke='%23E5FCC2' stroke-opacity='.45'/></g></svg>");
   outline-offset: -18px;
+  /* lộ thêm một chút so với vòng tròn cũ để thấy tâm cúc (4 lỗ), tránh nút chat ở góc */
+  right: -110px;
+  bottom: -130px;
+  animation: button-spin 140s linear infinite reverse, button-float-b 11s ease-in-out infinite alternate;
+}
+
+@keyframes button-spin {
+  to { rotate: 360deg; }
+}
+
+@keyframes button-float-a {
+  from { translate: 0 0; }
+  to   { translate: 8px 12px; }
+}
+
+@keyframes button-float-b {
+  from { translate: 0 0; }
+  to   { translate: -12px -8px; }
+}
+
+/* Cúc nhỏ trôi tự do phía sau nền: mỗi cúc đi vòng qua 3 điểm ngẫu nhiên (--x0..--y2, script.js)
+   rồi quay về chỗ cũ, vừa đi vừa xoay; rất chậm (60–100 giây một vòng) */
+.drift-buttons {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+:root[data-season="christmas"] .drift-buttons {
+  display: none;
+}
+
+.drift-button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--size);
+  height: var(--size);
+  color: var(--c);
+  translate: var(--x0) var(--y0);
+  animation: button-drift var(--time) ease-in-out infinite;
+  will-change: translate, rotate;
+}
+
+@keyframes button-drift {
+  0%   { translate: var(--x0) var(--y0); rotate: 0deg; }
+  33%  { translate: var(--x1) var(--y1); rotate: calc(var(--turn) * 0.33); }
+  67%  { translate: var(--x2) var(--y2); rotate: calc(var(--turn) * 0.67); }
+  100% { translate: var(--x0) var(--y0); rotate: var(--turn); }
+}
+
+/* lỗ tối, chỉ trắng có viền tối mảnh bên dưới: thấy được trên cúc màu sáng lẫn màu đậm */
+.drift-button .hole {
+  fill: #000;
+  fill-opacity: 0.4;
+}
+
+.drift-button .thread,
+.drift-button .thread-shade {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.drift-button .thread {
+  stroke: #FFFFFF;
+  stroke-opacity: 0.85;
+  stroke-width: 2.2;
+}
+
+.drift-button .thread-shade {
+  stroke: #000;
+  stroke-opacity: 0.3;
+  stroke-width: 3.4;
 }
 
 /* vân vải lanh: sợi ngang + sợi dọc, mỗi hướng có sợi đậm (Forest) và sợi sáng (trắng)
@@ -1021,8 +1115,9 @@ html:lang(zh) body,
 }
 
 .chip input:checked + span {
-  color: var(--veltra-white);
-  background-color: var(--veltra-green);
+  border-color: var(--primary);
+  color: var(--on-primary);
+  background-color: var(--primary);
 }
 
 .chip input:focus-visible + span {
@@ -1137,9 +1232,8 @@ html:lang(zh) body,
   display: grid;
   place-items: center;
   font-size: 20px;
-  border-color: var(--primary);
-  color: var(--on-primary);
-  background-color: var(--primary);
+  color: var(--veltra-white);
+  background-color: var(--veltra-green);
   border-radius: 50%;
   transition: transform 0.2s;
 }
@@ -2946,6 +3040,10 @@ a.product-body:focus-visible {
     width: 300px;
     height: 300px;
   }
+  :root:not([data-season="christmas"]) body::after {
+    right: -60px;
+    bottom: -90px;
+  }
 }
 
 @media (max-width: 360px) {
@@ -2987,5 +3085,11 @@ a.product-body:focus-visible {
   }
   .voucher:has(.voucher-link):hover:not(:has(.voucher-copy:hover)) {
     translate: none;
+  }
+  /* cúc áo đứng yên (cúc nhỏ vẫn ở điểm xuất phát --x0, --y0) */
+  :root:not([data-season="christmas"]) body::before,
+  :root:not([data-season="christmas"]) body::after,
+  .drift-button {
+    animation: none;
   }
 }

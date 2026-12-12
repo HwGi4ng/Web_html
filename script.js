@@ -1579,6 +1579,53 @@ function pineDeco() {
   document.body.prepend(forest); // cây che lên quả châu góc dưới phải nhờ z-index (christmas.css), không nhờ thứ tự
 }
 
+// Cúc áo nhỏ trôi chậm phía sau nền (giao diện Sáng / Tối, style.css ẩn khi trang trí Giáng sinh).
+// Mỗi cúc: cỡ, màu, kiểu lỗ + chỉ khâu và 3 điểm dừng ngẫu nhiên; phần lớn điểm dừng ở 2 bên lề
+// để cúc hay lộ ra ở chỗ trống thay vì nằm khuất sau các ô.
+{
+  const BUTTONS = 9;
+  const FOUR_HOLES = [[15.5, 15.5], [24.5, 15.5], [15.5, 24.5], [24.5, 24.5]];
+  const KINDS = [
+    { holes: FOUR_HOLES, thread: "M15.5 15.5L24.5 24.5M24.5 15.5L15.5 24.5" }, // 4 lỗ, chỉ chéo
+    { holes: FOUR_HOLES, thread: "M15.5 15.5H24.5M15.5 24.5H24.5" }, // 4 lỗ, chỉ song song
+    { holes: [[15, 20], [25, 20]], thread: "M15 20H25" }, // 2 lỗ
+  ];
+  const randomX = () => {
+    const r = Math.random();
+    if (r < 0.35) return 1 + Math.random() * 10; // lề trái
+    if (r < 0.7) return 87 + Math.random() * 10; // lề phải
+    return Math.random() * 96; // bất kỳ (đi ngang sau các ô)
+  };
+  const layer = document.createElement("div");
+  layer.className = "drift-buttons";
+  layer.setAttribute("aria-hidden", "true");
+  layer.innerHTML = Array.from({ length: BUTTONS }, (_, i) => {
+    const kind = KINDS[i % KINDS.length];
+    const time = 60 + Math.random() * 40;
+    const vars = {
+      "--size": `${Math.round(22 + Math.random() * 18)}px`,
+      "--c": `var(--dot-${(i % 5) + 1})`,
+      "--time": `${time.toFixed(1)}s`,
+      "--turn": `${Math.random() < 0.5 ? -360 : 360}deg`, // tròn 1 vòng: hết vòng lặp không bị giật góc
+    };
+    for (let k = 0; k < 3; k++) {
+      vars[`--x${k}`] = `${randomX().toFixed(1)}vw`;
+      vars[`--y${k}`] = `${(2 + Math.random() * 92).toFixed(1)}vh`;
+    }
+    const style = Object.entries(vars).map(([k, v]) => `${k}:${v}`).join(";");
+    const holes = kind.holes.map(([x, y]) => `<circle class="hole" cx="${x}" cy="${y}" r="3"/>`).join("");
+    return (
+      `<svg class="drift-button" viewBox="0 0 40 40" style="${style}; animation-delay:${(-Math.random() * time).toFixed(1)}s">` +
+      `<circle cx="20" cy="20" r="20" fill="currentColor"/>` +
+      // gờ nổi quanh mép (viền sáng) + rãnh lòng cúc (viền tối)
+      `<circle cx="20" cy="20" r="17.5" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1.6"/>` +
+      `<circle cx="20" cy="20" r="14.5" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="1.4"/>` +
+      `${holes}<path class="thread-shade" d="${kind.thread}"/><path class="thread" d="${kind.thread}"/></svg>`
+    );
+  }).join("");
+  document.body.prepend(layer);
+}
+
 // Tuyết rơi: 60 bông (giao diện sáng chỉ hiện một nửa), tắt được và nhớ lựa chọn
 const SNOW_KEY = "veltra-snow";
 const SNOW_FLAKES = 60;
