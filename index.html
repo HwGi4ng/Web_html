@@ -172,6 +172,20 @@
         <button id="snow-button" class="snow-button" type="button" hidden></button>
       </section>
 
+      <!-- Lịch Advent: 24 ô quà, mỗi ngày 1–24/12 mở thêm 1 ô (chỉ hiện khi trang trí Giáng sinh, 1–25/12).
+           Nội dung từng ô: ADVENT ở đầu script.js. Các ô và phần quà do script.js vẽ. -->
+      <section id="advent" class="panel home-section advent" aria-labelledby="advent-title" hidden>
+        <div class="advent-head">
+          <div>
+            <h2 id="advent-title" class="shop-title" data-i18n="advent.title">Lịch Advent</h2>
+            <p class="advent-desc" data-i18n="advent.desc">Từ 1 đến 24/12, mỗi ngày mở thêm một ô: voucher bí mật, mẹo phối đồ hoặc món quà gợi ý.</p>
+          </div>
+          <p id="advent-progress" class="advent-progress"></p>
+        </div>
+        <ul id="advent-doors" class="advent-doors"></ul>
+        <div id="advent-reveal" class="advent-reveal" aria-live="polite"></div>
+      </section>
+
       <!-- Hàng mới về -->
       <section class="panel home-section new-section" aria-labelledby="new-title">
         <div class="shop-heading">
@@ -525,6 +539,9 @@
     </footer>
   </div>
 </div>
+
+<!-- ===== Easter egg Giáng sinh: thẻ voucher bí mật ông già Noel thả xuống (script.js vẽ nội dung) ===== -->
+<div id="egg-card" class="egg-card" role="dialog" aria-labelledby="egg-title" tabindex="-1" hidden></div>
 
 <!-- ===== Nút chat nổi góc phải: bấm là mở Messenger với fanpage =====
      Tự ẩn khi chưa điền SHOP_FANPAGE ở đầu script.js -->

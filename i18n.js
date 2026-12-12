@@ -114,6 +114,102 @@ const TEXT = {
   "gift.open":        { vi: "Mở quà", en: "Open the gift", zh: "打开礼物" },
   "xmas.snowOff":     { vi: "Tắt tuyết rơi", en: "Turn off snow", zh: "关闭飘雪" },
   "xmas.snowOn":      { vi: "Bật tuyết rơi", en: "Turn on snow", zh: "开启飘雪" },
+
+  // ----- Lịch Advent (Trang chủ, 1–25/12) -----
+  "advent.title":     { vi: "Lịch Advent", en: "Advent calendar", zh: "降临节日历" },
+  "advent.desc": {
+    vi: "Từ 1 đến 24/12, mỗi ngày mở thêm một ô: voucher bí mật, mẹo phối đồ hoặc món quà gợi ý.",
+    en: "From December 1 to 24, open one more door each day: secret vouchers, styling tips or gift ideas.",
+    zh: "12月1日至24日，每天多开一格：神秘优惠券、穿搭小贴士或礼物推荐。",
+  },
+  "advent.progress":  { vi: "Đã mở {n}/24", en: "{n}/24 opened", zh: "已开启 {n}/24" },
+  "advent.door.locked": { vi: "Ô ngày {d}, mở vào {date}", en: "Door {d}, opens on {date}", zh: "第 {d} 格，{date} 开启" },
+  "advent.door.ready":  { vi: "Ô ngày {d}, bấm để mở", en: "Door {d}, click to open", zh: "第 {d} 格，点击打开" },
+  "advent.door.open":   { vi: "Ô ngày {d}, đã mở, xem lại", en: "Door {d}, opened, view again", zh: "第 {d} 格，已打开，再看一次" },
+  "advent.hint": {
+    vi: "Hôm nay là {d}/12: tìm ô số {d} đang phát sáng và mở quà nhé!",
+    en: "Today is December {d}: find the glowing door {d} and open your gift!",
+    zh: "今天是12月{d}日：找到闪闪发光的第 {d} 格，打开你的礼物吧！",
+  },
+  "advent.hintEnd": {
+    vi: "Giáng sinh vui vẻ! Ô nào còn đóng, bạn vẫn mở được tới hết hôm nay.",
+    en: "Merry Christmas! Any door still closed can be opened until the end of today.",
+    zh: "圣诞快乐！还没打开的格子，今天结束前都还能打开。",
+  },
+  "advent.locked": {
+    vi: "Ô số {d} chưa mở được đâu, hẹn bạn ngày {date} nhé!",
+    en: "Door {d} isn't ready yet. See you on {date}!",
+    zh: "第 {d} 格还不能打开，{date} 见！",
+  },
+  "advent.day":       { vi: "Ngày {d}/12", en: "December {d}", zh: "12月{d}日" },
+  "advent.voucher":   { vi: "Voucher bí mật", en: "Secret voucher", zh: "神秘优惠券" },
+  "advent.tip":       { vi: "Mẹo phối đồ", en: "Styling tip", zh: "穿搭小贴士" },
+  "advent.pick":      { vi: "Gợi ý của ngày", en: "Pick of the day", zh: "今日推荐" },
+  "advent.voucherNote": {
+    vi: "Mã chỉ có trong lịch Advent. Bấm vào mã để sao chép rồi dán khi đặt hàng.",
+    en: "This code only lives in the Advent calendar. Tap it to copy, then paste it at checkout.",
+    zh: "此优惠码仅在降临节日历中出现。点击复制，下单时粘贴使用。",
+  },
+  "advent.pickNote": {
+    vi: "Món này rất hợp mùa lễ, bấm vào ảnh để xem chi tiết.",
+    en: "Perfect for the holidays. Tap the photo for details.",
+    zh: "非常适合节日，点击图片查看详情。",
+  },
+  "advent.next":      { vi: "Mai quay lại mở ô số {d} nhé!", en: "Come back tomorrow for door {d}!", zh: "明天再来打开第 {d} 格吧！" },
+  "advent.done":      { vi: "Bạn đã đi hết lịch Advent. Giáng sinh an lành! 🎄", en: "That's the whole calendar. Merry Christmas! 🎄", zh: "日历已全部打开。圣诞快乐！🎄" },
+  "advent.tip1": {
+    vi: "Áo len đỏ + quần jean xanh đậm: combo Noel kinh điển, mặc năm nào cũng đẹp.",
+    en: "Red knit + dark-wash jeans: the classic Christmas combo that never goes out of style.",
+    zh: "红色毛衣配深色牛仔裤：经典圣诞搭配，年年穿都好看。",
+  },
+  "advent.tip2": {
+    vi: "Đi tiệc Giáng sinh? Chỉ cần một món ánh kim như khuyên tai, túi nhỏ hay thắt lưng là đủ lấp lánh.",
+    en: "Off to a Christmas party? One metallic piece, like earrings, a small bag or a belt, is all the sparkle you need.",
+    zh: "去圣诞派对？一件金属光泽单品，比如耳环、小包或腰带，就足够闪耀。",
+  },
+  "advent.tip3": {
+    vi: "Mặc nhiều lớp: áo thun mỏng, áo len, rồi áo khoác. Vào phòng ấm chỉ cần cởi bớt một lớp.",
+    en: "Layer up: a thin tee, a knit, then a jacket. Step inside somewhere warm and just drop a layer.",
+    zh: "叠穿：薄T恤、毛衣再加外套。进到温暖的室内，脱掉一层就好。",
+  },
+  "advent.tip4": {
+    vi: "Xanh rừng + kem + vàng đồng: bảng màu Noel sang trọng mà không bị rối mắt.",
+    en: "Forest green + cream + antique gold: a festive palette that feels elegant, not loud.",
+    zh: "森林绿 + 奶油白 + 古铜金：有节日感又高级的配色。",
+  },
+  "advent.tip5": {
+    vi: "Khăn len to bản vừa ấm vừa là điểm nhấn. Chọn màu đỏ berry hoặc kẻ caro cho đúng mùa.",
+    en: "A chunky scarf keeps you warm and steals the show. Go berry red or plaid for the season.",
+    zh: "宽大的毛线围巾既保暖又吸睛，选莓果红或格纹最应景。",
+  },
+  "advent.tip6": {
+    vi: "Psst… nghe đồn ông già Noel hay đậu xe trên ngọn cây thông. Thử bấm vào ngôi sao trên đỉnh cây xem!",
+    en: "Psst… word is Santa likes to park on the treetops. Try clicking a star on top of a pine tree!",
+    zh: "嘘……听说圣诞老人喜欢把雪橇停在松树顶上。试试点击树顶的星星！",
+  },
+  "advent.tip7": {
+    vi: "Sneaker trắng làm dịu bộ đồ Noel nhiều màu, đi chơi phố cả ngày vẫn êm chân.",
+    en: "White sneakers calm down a colorful holiday outfit and stay comfy through a full day out.",
+    zh: "白色运动鞋能中和多彩的节日穿搭，逛街一整天也舒适。",
+  },
+  "advent.tip8": {
+    vi: "Chụp ảnh cạnh cây thông: mặc màu trơn sáng như kem hay trắng để nổi bật trên nền xanh.",
+    en: "Taking photos by the tree? Wear a light solid color like cream or white to pop against the green.",
+    zh: "在圣诞树旁拍照？穿奶油色或白色等浅色纯色，在绿色背景前更出片。",
+  },
+  "advent.tip9": {
+    vi: "Đêm Noel trời lạnh: thêm đôi tất cao cổ màu nổi lộ ra dưới quần ống lửng, vừa ấm vừa vui mắt.",
+    en: "Chilly Christmas Eve? Let bright crew socks peek out under cropped trousers: warm and playful.",
+    zh: "平安夜天冷？在九分裤下露出一双亮色中筒袜，保暖又俏皮。",
+  },
+
+  // ----- Easter egg: ông già Noel bay qua, thả voucher bí mật -----
+  "egg.title":        { vi: "Ho ho ho! Ông già Noel vừa bay qua", en: "Ho ho ho! Santa just flew by", zh: "Ho ho ho！圣诞老人刚刚飞过" },
+  "egg.desc": {
+    vi: "Ông đánh rơi một voucher bí mật cho người tinh mắt như bạn:",
+    en: "He dropped a secret voucher for sharp eyes like yours:",
+    zh: "他给眼尖的你掉下了一张神秘优惠券：",
+  },
   "tip.title":        { vi: "🎟 Voucher cho món này", en: "🎟 Vouchers for this item", zh: "🎟 本商品可用优惠券" },
   "tip.save":         { vi: "Mua riêng món này đã dùng được {code}: giảm {v}", en: "This item alone qualifies for {code}: save {v}", zh: "单买此商品即可用 {code}，立省 {v}" },
   "tip.more":         { vi: "Mua thêm {v} để dùng {code}", en: "Add {v} more to use {code}", zh: "再买 {v} 即可使用 {code}" },

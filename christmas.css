@@ -5,15 +5,17 @@
    "Giao diện", hoặc đang để "Tự động" và trong mùa (1/12 – 6/1). Còn lại mọi thứ ở đây không có tác dụng.
    Ở chế độ Tự động có thể xem thử: thêm ?noel=1 vào địa chỉ trang (?noel=0 để tắt).
 
-   Giao diện sáng = "Rừng thông Veltra": đỏ berry + vàng ánh kim, cây thông có đèn màu nhấp nháy
-                    và ngôi sao trên đỉnh, chữ "Merry Christmas" ánh kim, quả châu góc dưới phải
-                    màu vàng (khác màu cây) có tia lấp lánh, tuyết rơi nhẹ.
-   Giao diện tối  = "Đêm tuyết": tuyết dày hơn, tuyết đọng trên menu, ánh trăng mờ phía trên,
-                    quả châu góc dưới phải xanh sapphire dải vàng.
-   Chung cho cả 2: rừng thông lắc lư phía sau nền (cây mang màu nền của giao diện còn lại),
+   Giao diện sáng = "Rừng thông Veltra": giữ nền sáng gốc, chỉ dùng 3 màu: xanh rừng của Veltra (mảng lớn:
+                    quả châu trái, núm treo, dây đèn), vàng ánh kim (quả châu phải, đèn, chữ) và đỏ berry
+                    (điểm nhấn nhỏ: nút, nơ, hộp quà). Đèn vàng/trắng ấm trên cây, chữ "Merry Christmas"
+                    ánh kim, tuyết rơi nhẹ.
+   Giao diện tối  = "Đêm tuyết": tuyết dày hơn, tuyết đọng trên menu, ánh trăng mờ phía trên.
+   Chung cho cả 2: rừng thông lắc lư phía sau nền (cây mang màu nền của giao diện còn lại) có ngôi sao
+                    vàng trên đỉnh, quả châu góc dưới phải màu vàng dải đỏ có tia lấp lánh,
                     dây đèn nhấp nháy trên đầu trang, kẹo bánh Noel bay theo chuột,
                     chữ "Merry Christmas", nơ đỏ ở mục menu đang chọn, hộp quà chứa voucher
-                    ở Trang chủ, nút tắt/bật tuyết.
+                    và lịch Advent ở Trang chủ, nút tắt/bật tuyết.
+   Easter egg: bấm ngôi sao trên đỉnh cây thông (hoặc gõ "hohoho") -> ông già Noel bay qua, thả mã bí mật.
    ========================================================= */
 
 :root[data-season="christmas"] {
@@ -21,8 +23,11 @@
   --xmas-gold: #D9B45A;                 /* trên nền Forest: 6.5:1 */
   --xmas-accent: var(--xmas-red);       /* nút "+", số trên giỏ hàng, Merry Christmas, nút Mở quà */
   --xmas-on-accent: var(--veltra-white);
-  --bauble-1: var(--xmas-red);          /* quả châu góc trên trái */
-  --bauble-2: var(--veltra-forest);     /* quả châu góc dưới phải */
+  /* quả châu góc trên trái: xanh rừng như vòng tròn trang trí của giao diện sáng gốc (đỏ chỉ làm điểm nhấn nhỏ) */
+  --bauble-1: radial-gradient(circle at 62% 66%, #0E6248, #0A4A37 45%, #053A2B 90%);
+  /* quả châu góc dưới phải: vàng óng dải đỏ (khác màu cây thông ở cả 2 giao diện) */
+  --bauble-2: radial-gradient(circle at 34% 28%, #F8E3A0, #D9B45A 42%, #A8832F 88%);
+  --bauble-2-band: var(--xmas-red);
   --tree: var(--bg-dark);               /* cây thông: màu nền của giao diện còn lại */
 }
 
@@ -30,15 +35,9 @@
   --xmas-accent: var(--xmas-gold);
   --xmas-on-accent: var(--veltra-forest);
   --bauble-1: #5E1420;
-  /* quả châu góc dưới phải: xanh sapphire đêm đông (nổi trên nền tối, khác màu cây thông sáng) */
-  --bauble-2: radial-gradient(circle at 34% 28%, #5A86CC, #24498C 42%, #0F2249 88%);
+  /* vàng trầm hơn một chút để không chói trên nền đêm */
+  --bauble-2: radial-gradient(circle at 34% 28%, #F0D68C, #C9A23F 42%, #86651F 88%);
   --tree: var(--bg-light);
-}
-
-/* Rừng thông (sáng): quả châu góc dưới phải màu vàng để không trùng màu cây thông (xanh rất đậm) */
-:root[data-season="christmas"]:not([data-theme="dark"]) {
-  --bauble-2: radial-gradient(circle at 34% 28%, #F8E3A0, #D9B45A 42%, #A8832F 88%);
-  --bauble-2-band: var(--xmas-red);
 }
 
 /* ===== Rừng thông phía sau nền: lắc lư (script.js tạo các cây) =====
@@ -80,13 +79,28 @@
   to   { transform: rotate(3.5deg); }
 }
 
-/* Rừng thông (sáng): đèn màu trên cây + ngôi sao vàng trên đỉnh */
+/* Ngôi sao vàng trên đỉnh cây (cả 2 giao diện, bấm được: Easter egg trong script.js)
+   + đèn màu trên cây (chỉ Rừng thông) */
 .pine-deco {
   display: none;
 }
 
-:root[data-season="christmas"]:not([data-theme="dark"]) .pine-deco {
+:root[data-season="christmas"] .pine-deco {
   display: inline;
+}
+
+:root[data-season="christmas"][data-theme="dark"] .pine-lights {
+  display: none;
+}
+
+/* rê chuột lên ngôi sao ở chỗ trống: con trỏ bàn tay, ngôi sao sáng rực */
+html.star-hover,
+html.star-hover body {
+  cursor: pointer;
+}
+
+.pine-star.hover {
+  filter: drop-shadow(0 0 7px #FFE07A) brightness(1.15);
 }
 
 /* 2 nhóm đèn sáng lệch nhịp; mỗi cây một nhịp hơi khác để cả rừng không nháy đồng loạt */
@@ -143,24 +157,15 @@
 :root[data-season="christmas"] body::after {
   background:
     radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.3) 0 3%, transparent 14%),
-    linear-gradient(transparent 22%, var(--bauble-2-band, var(--xmas-gold)) 22% 24.5%, transparent 24.5% 30%,
-                    var(--bauble-2-band, var(--xmas-gold)) 30% 31%, transparent 31%),
+    linear-gradient(transparent 22%, var(--bauble-2-band) 22% 24.5%, transparent 24.5% 30%,
+                    var(--bauble-2-band) 30% 31%, transparent 31%),
     var(--bauble-2);
-}
-
-/* Rừng thông (sáng): quả châu vàng -> núm treo màu bạc, thêm tia lấp lánh trên chỗ bóng sáng */
-:root[data-season="christmas"]:not([data-theme="dark"]) .bauble-cap {
-  background: linear-gradient(90deg, #7F8A93, #C9D1D8 40%, #FFFFFF 55%, #7F8A93);
-}
-
-:root[data-season="christmas"]:not([data-theme="dark"]) .bauble-cap::before {
-  border-color: #A9B3BB;
 }
 
 /* Tia lấp lánh: html::after được vẽ sau quả châu (body::after) nên nằm đè lên quả châu, vẫn sau nội dung.
    Đặt ở phần quả châu lộ ra bên phải cột nội dung, cách mép phải màn hình 20px, mép dưới 225px
    (tâm vòng tròn 540px cách mép phải 100px, mép dưới 60px -> điểm này vẫn nằm trên quả châu) */
-:root[data-season="christmas"]:not([data-theme="dark"])::after {
+:root[data-season="christmas"]::after {
   content: "";
   position: fixed;
   z-index: -1;
@@ -180,7 +185,7 @@
   85%           { transform: scale(0.5) rotate(90deg); opacity: 0.6; }
 }
 
-/* Núm treo vàng trên đỉnh quả châu góc dưới phải
+/* Núm treo màu bạc (nổi trên quả châu vàng) trên đỉnh quả châu góc dưới phải
    (vòng tròn rộng 540px, lệch phải -170px, lệch dưới -210px -> đỉnh cách mép phải 100px, mép dưới 330px) */
 :root[data-season="christmas"] .bauble-cap[hidden] {
   display: block;
@@ -193,8 +198,17 @@
   bottom: 328px;
   width: 44px;
   height: 20px;
-  background: linear-gradient(90deg, #A8832F, var(--xmas-gold) 40%, #F0D48A 55%, #A8832F);
+  background: linear-gradient(90deg, #7F8A93, #C9D1D8 40%, #FFFFFF 55%, #7F8A93);
   border-radius: 5px 5px 2px 2px;
+}
+
+/* Rừng thông (sáng): núm treo xanh rừng, vòng treo vàng (cùng bảng màu với quả châu bên trái) */
+:root[data-season="christmas"]:not([data-theme="dark"]) .bauble-cap {
+  background: linear-gradient(90deg, #053A2B, #0E6248 40%, #2E8A68 55%, #053A2B);
+}
+
+:root[data-season="christmas"]:not([data-theme="dark"]) .bauble-cap::before {
+  border-color: var(--xmas-gold);
 }
 
 .bauble-cap::before {
@@ -204,7 +218,7 @@
   bottom: 100%;
   width: 16px;
   height: 13px;
-  border: 3px solid var(--xmas-gold);
+  border: 3px solid #A9B3BB;
   border-bottom: none;
   border-radius: 10px 10px 0 0;
   transform: translateX(-50%);
@@ -258,21 +272,21 @@
   animation-delay: -0.7s;
 }
 
-/* Rừng thông (sáng): dây xanh rừng, bóng đậm màu hơn (đỏ, vàng, xanh dương, xanh lá) để nổi trên nền sáng */
+/* Rừng thông (sáng): dây xanh rừng, bóng theo bảng màu Noel của Veltra (đỏ berry, vàng, xanh rừng, vàng) */
 :root[data-season="christmas"]:not([data-theme="dark"]) .xmas-lights {
-  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='30' viewBox='0 0 120 30'><path d='M0 3 Q30 15 60 3 Q90 15 120 3' fill='none' stroke='%23053A2B' stroke-width='1.5'/><g fill='%23053A2B'><rect x='13' y='6.5' width='4' height='4.5' rx='1'/><rect x='43' y='6.5' width='4' height='4.5' rx='1'/><rect x='73' y='6.5' width='4' height='4.5' rx='1'/><rect x='103' y='6.5' width='4' height='4.5' rx='1'/></g><ellipse cx='15' cy='16' rx='4' ry='5.5' fill='%23E23B4C'/><ellipse cx='45' cy='16' rx='4' ry='5.5' fill='%23F2B51C'/><ellipse cx='75' cy='16' rx='4' ry='5.5' fill='%232F8FE0'/><ellipse cx='105' cy='16' rx='4' ry='5.5' fill='%2318A86B'/></svg>");
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='30' viewBox='0 0 120 30'><path d='M0 3 Q30 15 60 3 Q90 15 120 3' fill='none' stroke='%23053A2B' stroke-width='1.5'/><g fill='%23053A2B'><rect x='13' y='6.5' width='4' height='4.5' rx='1'/><rect x='43' y='6.5' width='4' height='4.5' rx='1'/><rect x='73' y='6.5' width='4' height='4.5' rx='1'/><rect x='103' y='6.5' width='4' height='4.5' rx='1'/></g><ellipse cx='15' cy='16' rx='4' ry='5.5' fill='%23C62B3A'/><ellipse cx='45' cy='16' rx='4' ry='5.5' fill='%23E3B23C'/><ellipse cx='75' cy='16' rx='4' ry='5.5' fill='%230B7352'/><ellipse cx='105' cy='16' rx='4' ry='5.5' fill='%23E3B23C'/></svg>");
 }
 
 :root[data-season="christmas"]:not([data-theme="dark"]) .xmas-lights::before {
   background-image:
-    radial-gradient(circle at 15px 16px, rgba(226, 59, 76, 0.7), transparent 12px),
-    radial-gradient(circle at 75px 16px, rgba(47, 143, 224, 0.7), transparent 12px);
+    radial-gradient(circle at 15px 16px, rgba(198, 43, 58, 0.6), transparent 12px),
+    radial-gradient(circle at 75px 16px, rgba(11, 115, 82, 0.55), transparent 12px);
 }
 
 :root[data-season="christmas"]:not([data-theme="dark"]) .xmas-lights::after {
   background-image:
-    radial-gradient(circle at 45px 16px, rgba(242, 181, 28, 0.75), transparent 12px),
-    radial-gradient(circle at 105px 16px, rgba(24, 168, 107, 0.7), transparent 12px);
+    radial-gradient(circle at 45px 16px, rgba(227, 178, 60, 0.75), transparent 12px),
+    radial-gradient(circle at 105px 16px, rgba(227, 178, 60, 0.75), transparent 12px);
 }
 
 @keyframes twinkle {
@@ -548,11 +562,430 @@
   100% { transform: translate(24px, -72px) rotate(28deg); opacity: 0; }
 }
 
+/* ===== Lịch Advent ở Trang chủ (nội dung: ADVENT trong script.js) ===== */
+.home.has-advent .advent {
+  grid-area: advent;
+}
+
+.home.has-vouchers.has-advent {
+  grid-template-areas:
+    "hero   hero"
+    "advent advent"
+    "new    vouchers"
+    "outfit outfit";
+}
+
+.advent-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0 4px 14px;
+}
+
+.advent-desc {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+
+.advent-progress {
+  margin: 0;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  background-color: var(--surface-2);
+  border-radius: 999px;
+}
+
+.advent-doors {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Mỗi ô: bên trong (biểu tượng quà) + cánh cửa là một hộp quà nhỏ có ruy băng và thẻ số */
+.advent-door {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1.15;
+  padding: 0;
+  font: inherit;
+  color: var(--text);
+  background-color: var(--surface-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 2px 6px rgba(var(--shadow), 0.25);
+  cursor: pointer;
+  perspective: 420px;
+}
+
+.door-inside {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.door-inside svg {
+  width: 28px;
+  height: 28px;
+  color: var(--xmas-accent); /* vé, hộp quà: đỏ berry (sáng) / vàng (tối) */
+}
+
+.door-inside small {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.door-front {
+  --base: var(--xmas-red);
+  --ribbon: var(--xmas-gold);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 4px), var(--ribbon) 0 calc(50% + 4px), transparent 0),
+    linear-gradient(transparent calc(50% - 4px), var(--ribbon) 0 calc(50% + 4px), transparent 0),
+    var(--base);
+  border-radius: inherit;
+  box-shadow: 0 3px 8px rgba(var(--shadow), 0.28);
+  transform-origin: 0 50%; /* bản lề bên trái */
+  transition: transform 0.6s cubic-bezier(0.3, 1.25, 0.6, 1);
+}
+
+.advent-doors li:nth-child(4n + 2) .door-front { --base: #0B7352; --ribbon: #E23B4C; }
+.advent-doors li:nth-child(4n + 3) .door-front { --base: #D9B45A; --ribbon: var(--xmas-red); }
+.advent-doors li:nth-child(4n + 4) .door-front { --base: #F4EBD6; --ribbon: #0B7352; }
+
+.door-num {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 4px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--veltra-forest);
+  background-color: var(--veltra-white);
+  border-radius: 999px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* hé cửa khi rê chuột, mở hẳn khi bấm */
+.advent-door.ready:hover .door-front {
+  transform: rotateY(-22deg);
+}
+
+/* mở hé ~80 độ: cánh cửa thành một dải mỏng bên trái, không đè lên ô bên cạnh */
+.advent-door.opening .door-front,
+.advent-door.open .door-front {
+  transform: rotateY(-80deg);
+}
+
+.advent-door.open .door-front {
+  transition: none;
+}
+
+.advent-door.open .door-num {
+  visibility: hidden; /* số đã hiện ở bên trong ô */
+}
+
+/* ô của hôm nay: viền vàng phát sáng, thỉnh thoảng nhún nhảy */
+.advent-door.today:not(.open) .door-front {
+  animation: door-glow 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes door-glow {
+  from { box-shadow: 0 0 0 3px var(--xmas-gold), 0 0 6px 2px rgba(255, 210, 74, 0.4); }
+  to   { box-shadow: 0 0 0 3px #FFE07A, 0 0 18px 6px rgba(255, 210, 74, 0.85); }
+}
+
+.advent-door.today:not(.open):not(.opening):not(:hover) .door-front {
+  animation: door-glow 1.6s ease-in-out infinite alternate, door-hop 3s ease-in-out 1s infinite;
+}
+
+@keyframes door-hop {
+  0%, 80%, 100% { transform: translateY(0); }
+  86% { transform: translateY(-6px); }
+  92% { transform: translateY(0); }
+  96% { transform: translateY(-3px); }
+}
+
+/* chưa tới ngày: hộp trơn cùng tông panel (chưa "gói" màu), bấm thì lắc đầu */
+.advent-door.locked {
+  cursor: not-allowed;
+}
+
+.advent-doors .advent-door.locked .door-front {
+  --base: var(--surface-2);
+  --ribbon: var(--surface);
+  box-shadow: 0 1px 3px rgba(var(--shadow), 0.18);
+}
+
+.advent-door.locked .door-num {
+  color: var(--muted);
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.advent-door.shake {
+  animation: door-shake 0.45s ease-in-out;
+}
+
+@keyframes door-shake {
+  20%, 60% { transform: translateX(-4px); }
+  40%, 80% { transform: translateX(4px); }
+}
+
+.advent-door.selected {
+  box-shadow: 0 0 0 3px var(--xmas-accent), inset 0 2px 6px rgba(var(--shadow), 0.25);
+}
+
+/* Phần quà bên dưới lịch */
+.advent-reveal {
+  margin-top: 14px;
+}
+
+.advent-hint {
+  margin: 0;
+  padding: 12px 16px;
+  font-weight: 600;
+  text-align: center;
+  background-color: var(--surface-2);
+  border-radius: var(--radius-md);
+}
+
+.advent-card {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  background-color: var(--surface-2);
+  border: 2px dashed var(--xmas-accent);
+  border-radius: var(--radius-md);
+}
+
+.advent-reveal.pop .advent-card,
+.advent-reveal.pop .advent-hint {
+  animation: pop 0.45s ease-out both;
+}
+
+.advent-day {
+  margin: 0;
+  font-weight: 700;
+  color: var(--xmas-accent);
+}
+
+.advent-ticket {
+  max-width: 440px;
+}
+
+.advent-tip {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.advent-pick {
+  display: grid;
+  grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+
+.advent-note,
+.advent-next {
+  margin: 0;
+  font-size: 14px;
+}
+
+.advent-next {
+  font-weight: 700;
+}
+
+/* ===== Easter egg: ông già Noel kéo xe tuần lộc bay ngang màn hình (script.js: startSanta) ===== */
+.santa {
+  position: fixed;
+  top: 12vh;
+  left: 0;
+  z-index: 9; /* trên tuyết, dưới kẹo bánh bay theo chuột */
+  width: 340px;
+  pointer-events: none;
+  animation: santa-fly 6s cubic-bezier(0.35, 0.1, 0.65, 0.9) forwards;
+}
+
+.santa svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  animation: santa-bob 0.7s ease-in-out infinite alternate;
+}
+
+.santa .deer {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: deer-gallop 0.3s ease-in-out infinite alternate;
+}
+
+.santa g:nth-of-type(2) .deer {
+  animation-delay: -0.15s;
+}
+
+.santa-hoho {
+  position: absolute;
+  left: 30px;
+  top: -34px;
+  padding: 4px 12px;
+  font-size: 18px;
+  font-weight: 800;
+  white-space: nowrap;
+  color: var(--veltra-white);
+  background-color: var(--xmas-red);
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  animation: hoho 1.2s ease-in-out infinite;
+}
+
+@keyframes santa-fly {
+  0%   { transform: translate(-360px, 40px) rotate(-3deg); }
+  50%  { transform: translate(calc(50vw - 170px), -10px) rotate(-1deg); }
+  100% { transform: translate(calc(100vw + 40px), 30px) rotate(-5deg); }
+}
+
+@keyframes santa-bob {
+  from { transform: translateY(-4px); }
+  to   { transform: translateY(4px); }
+}
+
+@keyframes deer-gallop {
+  from { transform: translateY(-3px) rotate(-3deg); }
+  to   { transform: translateY(2px) rotate(2deg); }
+}
+
+@keyframes hoho {
+  0%, 100% { transform: scale(1) rotate(-4deg); }
+  50%      { transform: scale(1.12) rotate(3deg); }
+}
+
+.egg-gift {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 9;
+  width: 44px;
+  height: 44px;
+  pointer-events: none;
+}
+
+.egg-gift svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Thẻ voucher bí mật hiện ở giữa phía dưới màn hình */
+.egg-card {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 30;
+  width: min(380px, calc(100vw - 32px));
+  padding: 18px;
+  color: var(--text);
+  background-color: var(--dialog);
+  border: 2px solid var(--xmas-gold);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 12px 40px rgba(var(--shadow), 0.35);
+  transform: translateX(-50%);
+}
+
+.egg-card:focus {
+  outline: none;
+}
+
+.egg-card.pop {
+  animation: egg-pop 0.5s ease-out;
+}
+
+@keyframes egg-pop {
+  0%   { transform: translate(-50%, 30px) scale(0.85); opacity: 0; }
+  70%  { transform: translate(-50%, -4px) scale(1.03); opacity: 1; }
+  100% { transform: translate(-50%, 0) scale(1); }
+}
+
+.egg-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+.egg-title {
+  margin: 0 44px 4px 0;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.egg-desc {
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+
+/* ===== Máy tính bảng ===== */
+@media (max-width: 1050px) {
+  .home.has-vouchers.has-advent {
+    grid-template-areas:
+      "hero"
+      "advent"
+      "new"
+      "vouchers"
+      "outfit";
+  }
+  .advent-doors {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+
 /* ===== Điện thoại ===== */
 @media (max-width: 720px) {
+  .advent-doors {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .door-num {
+    min-width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+  .door-inside svg {
+    width: 22px;
+    height: 22px;
+  }
+  .advent-pick {
+    grid-template-columns: minmax(0, 150px) minmax(0, 1fr);
+    gap: 12px;
+  }
+  .santa {
+    width: 230px;
+  }
+  /* thẻ voucher nằm trên nút chat */
+  .egg-card {
+    bottom: 88px;
+  }
   /* quả châu góc dưới nhỏ lại (300px) và lệch khỏi màn hình: bỏ núm treo */
   :root[data-season="christmas"] .bauble-cap[hidden],
-  :root[data-season="christmas"]:not([data-theme="dark"])::after {
+  :root[data-season="christmas"]::after {
     display: none;
   }
   /* menu xếp ngang: cần làm mốc cho lớp tuyết đọng (top: 0 để không bị đẩy xuống) */
@@ -600,11 +1033,27 @@
   :root[data-season="christmas"]:not([data-theme="dark"]) .xmas-greeting::before,
   :root[data-season="christmas"]:not([data-theme="dark"]) .xmas-greeting::after,
   .xmas-lights::before,
-  .xmas-lights::after {
+  .xmas-lights::after,
+  .advent-door.shake,
+  .advent-door.today:not(.open) .door-front,
+  .advent-door.today:not(.open):not(.opening):not(:hover) .door-front,
+  .advent-reveal.pop .advent-card,
+  .advent-reveal.pop .advent-hint,
+  .egg-card.pop {
     animation: none;
   }
+  /* ô hôm nay vẫn có viền vàng (không nhấp nháy); cánh cửa mở ngay, không xoay */
+  .advent-door.today:not(.open) .door-front {
+    box-shadow: 0 0 0 3px var(--xmas-gold);
+  }
+  .door-front {
+    transition: none;
+  }
+  .advent-door.ready:hover .door-front {
+    transform: none;
+  }
   /* tia lấp lánh trên quả châu chỉ hiện khi có chuyển động */
-  :root[data-season="christmas"]:not([data-theme="dark"])::after {
+  :root[data-season="christmas"]::after {
     display: none;
   }
 }

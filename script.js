@@ -1,6 +1,6 @@
 // =========================================================
 // Veltra Atelier – script.js
-// Các "component": Sparkle, Outfit, Voucher, Router, Shop (ProductCard,
+// Các "component": Sparkle, Outfit, Voucher, Advent, Easter egg, Router, Shop (ProductCard,
 // SearchBar, FilterPanel), Cart, Profile, Account, Chat (Messenger), Language.
 // Mọi chữ hiển thị nằm trong i18n.js (3 ngôn ngữ), ở đây lấy ra bằng t("khoá").
 // =========================================================
@@ -22,13 +22,46 @@ const SHOP_FANPAGE = "https://www.facebook.com/profile.php?id=61597376874207";
 //   min: giá trị đơn tối thiểu (đồng)
 //   category: chỉ áp dụng cho 1 danh mục (bỏ dòng này = mọi sản phẩm)
 //   until: ngày hết hạn (năm-tháng-ngày), qua ngày này voucher tự ẩn và không nhập được nữa
+//   from: ngày bắt đầu dùng được (bỏ dòng này = dùng được ngay); trước ngày này nhập mã sẽ báo "mã không đúng"
+//   secret: true = mã bí mật: không hiện ở cột Voucher / ô nhắc, khách chỉ thấy trong lịch Advent hoặc Easter egg
 // Khách nhập mã ở bước đặt hàng; mã riêng của 1 danh mục chỉ tính trên các món thuộc danh mục đó.
 const VOUCHERS = [
   { code: "NOEL15",    type: "percent", value: 15,     max: 150000, min: 599000, until: "2026-12-25" },
   { code: "GIAY100K",  type: "amount",  value: 100000, min: 990000, category: "giay-dep", until: "2026-12-31" },
   { code: "PHUKIEN10", type: "percent", value: 10,     max: 100000, min: 300000, category: "phu-kien", until: "2026-12-31" },
   { code: "VELTRA50K", type: "amount",  value: 50000,  min: 399000, until: "2026-12-31" },
+
+  // Mã bí mật trong lịch Advent: mỗi mã nằm sau 1 ô (xem ADVENT bên dưới), dùng được từ ngày của ô tới hết 25/12
+  { code: "XMAS1",     type: "amount",  value: 20000,  min: 199000, from: "2026-12-01", until: "2026-12-25", secret: true },
+  { code: "TUYETROI",  type: "percent", value: 8,      max: 80000,  min: 349000, from: "2026-12-05", until: "2026-12-25", secret: true },
+  { code: "THONGXANH", type: "amount",  value: 30000,  min: 299000, from: "2026-12-08", until: "2026-12-25", secret: true },
+  { code: "SALE1212",  type: "percent", value: 12,     max: 120000, min: 399000, from: "2026-12-12", until: "2026-12-25", secret: true },
+  { code: "CHUONGBAC", type: "amount",  value: 40000,  min: 349000, from: "2026-12-15", until: "2026-12-25", secret: true },
+  { code: "PHUKIEN18", type: "percent", value: 18,     max: 90000,  min: 199000, category: "phu-kien", from: "2026-12-18", until: "2026-12-25", secret: true },
+  { code: "TUANLOC",   type: "amount",  value: 50000,  min: 450000, from: "2026-12-21", until: "2026-12-25", secret: true },
+  { code: "DEMTHANH",  type: "percent", value: 24,     max: 240000, min: 799000, from: "2026-12-24", until: "2026-12-25", secret: true },
+  // Mã bí mật của Easter egg: bấm ngôi sao trên đỉnh cây thông (hoặc gõ "hohoho") -> ông già Noel bay qua và thả mã này
+  { code: "HOHOHO",    type: "amount",  value: 66000,  min: 399000, until: "2027-01-06", secret: true },
 ];
+
+
+// ===== LỊCH ADVENT (Trang chủ, 1–25/12, khi đang trang trí Giáng sinh) =====
+// Mỗi ngày từ 1 đến 24/12 mở được thêm 1 ô (ô của những ngày đã qua vẫn mở được, tới hết 25/12).
+//   voucher: mã bí mật (phải có trong VOUCHERS ở trên)
+//   tip:     mẹo phối đồ, chữ là "advent.tip<số>" trong i18n.js
+//   pick:    gợi ý 1 sản phẩm (mã sản phẩm trong PRODUCTS)
+// Năm sau: đổi ADVENT_YEAR và ngày from / until của các mã bí mật.
+const ADVENT_YEAR = 2026;
+const ADVENT = {
+  1:  { voucher: "XMAS1" },          2:  { tip: 1 },                  3:  { pick: "khan-len-soc" },
+  4:  { tip: 2 },                    5:  { voucher: "TUYETROI" },     6:  { pick: "ao-len-moc" },
+  7:  { tip: 3 },                    8:  { voucher: "THONGXANH" },    9:  { tip: 4 },
+  10: { pick: "tui-xach-do" },       11: { tip: 5 },                  12: { voucher: "SALE1212" },
+  13: { tip: 6 },                    14: { pick: "boots-da-nau" },    15: { voucher: "CHUONGBAC" },
+  16: { tip: 7 },                    17: { pick: "tat-hoa-tiet" },    18: { voucher: "PHUKIEN18" },
+  19: { tip: 8 },                    20: { pick: "dong-ho-day-da" },  21: { voucher: "TUANLOC" },
+  22: { tip: 9 },                    23: { pick: "cao-got-den" },     24: { voucher: "DEMTHANH" },
+};
 
 
 // ===== Tiện ích dùng chung =====
@@ -164,7 +197,8 @@ function setTheme(choice) {
   }
   applyTheme(choice);
   renderThemeMenu();
-  renderVouchers(); // hộp quà voucher chỉ có khi đang trang trí Giáng sinh
+  renderVouchers(); // hộp quà voucher, lịch Advent chỉ có khi đang trang trí Giáng sinh
+  renderAdvent();
   renderSnowButton();
 }
 
@@ -943,8 +977,8 @@ const checkoutBreakdown = document.getElementById("checkout-breakdown");
 // Mã riêng của 1 danh mục chỉ tính trên các món thuộc danh mục đó.
 function checkVoucher(code, lines) {
   const v = VOUCHERS.find((x) => x.code === code);
-  if (!v) return { error: t("checkout.voucherWrong") };
-  if (!activeVouchers().includes(v)) return { error: t("checkout.voucherExpired") };
+  if (!v || !voucherStarted(v)) return { error: t("checkout.voucherWrong") }; // mã chưa tới ngày: coi như chưa có
+  if (voucherExpired(v)) return { error: t("checkout.voucherExpired") };
 
   const eligible = orderSubtotal(lines.filter((l) => !v.category || l.product.category === v.category));
   const cat = v.category ? categoryName(v.category) : "";
@@ -1128,10 +1162,13 @@ let giftOpened = (() => {
   }
 })();
 
-// Voucher còn hạn: hết ngày "until" thì tự ẩn
+// Đã tới ngày "from" chưa / đã qua ngày "until" chưa
+const voucherStarted = (v) => !v.from || new Date(v.from + "T00:00:00") <= new Date();
+const voucherExpired = (v) => Boolean(v.until) && new Date(v.until + "T23:59:59") < new Date();
+
+// Voucher hiện ở cột Voucher và ô nhắc: đang trong hạn, không phải mã bí mật
 function activeVouchers() {
-  const now = new Date();
-  return VOUCHERS.filter((v) => !v.until || new Date(v.until + "T23:59:59") >= now);
+  return VOUCHERS.filter((v) => !v.secret && voucherStarted(v) && !voucherExpired(v));
 }
 
 // Voucher dùng được cho 1 sản phẩm: mã riêng của danh mục đứng trước mã chung
@@ -1172,17 +1209,21 @@ function renderVouchers() {
   voucherTitleEl.textContent = t(inGift ? "gift.title" : "voucher.title");
   voucherDesc.textContent = inGift ? t("gift.desc", { n: list.length }) : t("voucher.desc");
   giftLabel.textContent = t("gift.open");
+  voucherList.innerHTML = list.map(voucherTicket).join("");
+}
 
-  voucherList.innerHTML = list
-    .map((v) => {
-      const terms = [];
-      if (v.min) terms.push(t("voucher.min", { v: formatPrice(v.min) }));
-      if (v.category) terms.push(t("voucher.only", { cat: categoryName(v.category) }));
-      if (v.until) {
-        const date = new Date(v.until + "T00:00:00").toLocaleDateString(LANGUAGES[lang].locale, { day: "2-digit", month: "2-digit", year: "numeric" });
-        terms.push(t("voucher.until", { d: date }));
-      }
-      return `
+// Ngày theo ngôn ngữ đang chọn: "25/12/2026"
+function formatDate(isoDate) {
+  return new Date(isoDate + "T00:00:00").toLocaleDateString(LANGUAGES[lang].locale, { day: "2-digit", month: "2-digit", year: "numeric" });
+}
+
+// 1 vé voucher có nút bấm để sao chép mã (cột Voucher, lịch Advent, Easter egg)
+function voucherTicket(v) {
+  const terms = [];
+  if (v.min) terms.push(t("voucher.min", { v: formatPrice(v.min) }));
+  if (v.category) terms.push(t("voucher.only", { cat: categoryName(v.category) }));
+  if (v.until) terms.push(t("voucher.until", { d: formatDate(v.until) }));
+  return `
       <li class="voucher">
         <div class="voucher-stub" aria-hidden="true">
           <span class="voucher-value">${v.type === "percent" ? v.value + "%" : v.value / 1000 + "K"}</span>
@@ -1205,8 +1246,6 @@ function renderVouchers() {
           </button>
         </div>
       </li>`;
-    })
-    .join("");
 }
 
 // Ô nhắc voucher trên thẻ sản phẩm (hiện khi rê chuột / chọn bằng bàn phím).
@@ -1263,7 +1302,8 @@ async function copyText(text) {
   }
 }
 
-voucherList.addEventListener("click", async (event) => {
+// Bấm vào mã trên vé voucher: sao chép (dùng cho mọi nơi có vé voucher)
+async function onVoucherCopy(event) {
   const button = event.target.closest(".voucher-copy");
   if (!button) return;
   const code = button.dataset.code;
@@ -1273,7 +1313,9 @@ voucherList.addEventListener("click", async (event) => {
   voucherStatus.textContent = t(ok ? "voucher.copied" : "voucher.copyFail", { code });
   clearTimeout(button.resetTimer);
   button.resetTimer = setTimeout(() => button.classList.remove("copied"), 1500);
-});
+}
+
+voucherList.addEventListener("click", onVoucherCopy);
 
 
 // ===== Giáng sinh: hộp quà voucher + tuyết rơi =====
@@ -1315,10 +1357,14 @@ const PINES = [
 ];
 // Thân cây trong khung 100 x 160 (phía trên chừa 16 đơn vị cho ngôi sao trên đỉnh)
 const PINE_PATH = "M50 0L66 30H58L78 62H68L90 98H78L100 134H56V160H44V134H0L22 98H10L32 62H22L42 30H34Z";
-// Rừng thông (sáng): đèn màu trên cây, 2 nhóm nhấp nháy lệch nhịp + ngôi sao vàng trên đỉnh
+// Rừng thông (sáng): đèn trên cây theo bảng màu Noel của Veltra (vàng, trắng ấm, điểm chút đỏ berry),
+// 2 nhóm nhấp nháy lệch nhịp + ngôi sao vàng trên đỉnh (ngôi sao có ở cả 2 giao diện)
+const PINE_GOLD = "#FFD24A";
+const PINE_WARM = "#FFF1C9";
+const PINE_BERRY = "#F25C6B";
 const PINE_LIGHTS = [
-  [[44, 26, "#FF4D5E"], [64, 58, "#FFD24A"], [28, 92, "#6EC3FF"], [60, 92, "#FF4D5E"], [18, 128, "#FFD24A"], [52, 128, "#6EC3FF"], [84, 128, "#FF4D5E"]],
-  [[57, 22, "#FFD24A"], [36, 56, "#6EC3FF"], [52, 46, "#FF4D5E"], [44, 84, "#FFD24A"], [74, 88, "#FFFFFF"], [34, 122, "#FF4D5E"], [68, 122, "#FFD24A"]],
+  [[44, 26, PINE_GOLD], [64, 58, PINE_WARM], [28, 92, PINE_BERRY], [60, 92, PINE_GOLD], [18, 128, PINE_WARM], [52, 128, PINE_GOLD], [84, 128, PINE_BERRY]],
+  [[57, 22, PINE_WARM], [36, 56, PINE_GOLD], [52, 46, PINE_GOLD], [44, 84, PINE_BERRY], [74, 88, PINE_WARM], [34, 122, PINE_GOLD], [68, 122, PINE_WARM]],
 ];
 const PINE_STAR = "M50-14 52.2-8.1 58.6-7.8 53.6-3.8 55.3 2.3 50-1.2 44.7 2.3 46.4-3.8 41.4-7.8 47.8-8.1Z";
 
@@ -1387,6 +1433,344 @@ snowButton.addEventListener("click", () => {
     // trình duyệt chặn lưu: vẫn tắt/bật được trong lần xem này
   }
   renderSnowButton();
+});
+
+
+// ===== Lịch Advent: 24 ô quà trên Trang chủ (nội dung từng ô: ADVENT ở đầu file) =====
+
+const advent = document.getElementById("advent");
+const adventDoors = document.getElementById("advent-doors");
+const adventReveal = document.getElementById("advent-reveal");
+const adventProgress = document.getElementById("advent-progress");
+
+// Thứ tự các ô trên lịch: xáo trộn như lịch Advent thật (ô của hôm nay luôn phát sáng cho dễ tìm)
+const ADVENT_ORDER = [7, 15, 1, 22, 10, 18, 3, 24, 12, 5, 20, 9, 14, 2, 17, 11, 23, 6, 19, 4, 13, 21, 8, 16];
+const ADVENT_KEY = "veltra-advent-" + ADVENT_YEAR; // các ô đã mở (nhớ trong trình duyệt)
+// Biểu tượng bên trong ô đã mở (cùng bảng màu Noel: currentColor = đỏ berry / vàng, xem christmas.css)
+const ADVENT_ICONS = {
+  // vé voucher có dấu %
+  voucher: `<svg viewBox="0 0 24 24"><path fill="currentColor" d="M2 7.5A1.5 1.5 0 0 1 3.5 6h17A1.5 1.5 0 0 1 22 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 16.5V14a2 2 0 0 0 0-4Z"/><path d="M16 7v10" stroke="#fff" stroke-width="1.4" stroke-dasharray="1.6 1.6"/><circle cx="7.5" cy="10" r="1.3" fill="#fff"/><circle cx="11.5" cy="14" r="1.3" fill="#fff"/><path d="M11.6 9.4 7.4 14.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+  // móc treo đồ: mẹo phối đồ
+  tip: `<svg viewBox="0 0 24 24"><path d="M10 5.5a2 2 0 1 1 2.6 1.9c-.4.1-.6.5-.6.9V9.5l8.3 5.4c.8.5.4 1.6-.5 1.6H4.2c-.9 0-1.3-1.1-.5-1.6L12 9.5" fill="none" stroke="var(--xmas-gold)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  // hộp quà: gợi ý sản phẩm
+  pick: `<svg viewBox="0 0 24 24"><rect x="3.5" y="10" width="17" height="10.5" rx="1.5" fill="currentColor"/><rect x="2.5" y="7" width="19" height="4" rx="1" fill="currentColor"/><path d="M12 7v13.5" stroke="var(--xmas-gold)" stroke-width="2.2"/><path d="M12 7C10.5 4 7 3.5 7 5.8 7 7 9.5 7 12 7s5 0 5-1.2C17 3.5 13.5 4 12 7Z" fill="none" stroke="var(--xmas-gold)" stroke-width="1.6"/></svg>`,
+};
+
+let adventOpened = new Set(loadJSON(ADVENT_KEY, []));
+let adventShown = 0;  // ô đang xem nội dung (0 = chưa chọn ô nào)
+let adventLocked = 0; // ô chưa tới ngày vừa bị bấm (hiện lời hẹn)
+
+// Hôm nay là ngày mấy của lịch: 1–25 trong tháng 12 năm ADVENT_YEAR, ngoài khoảng đó = 0
+function adventToday() {
+  const now = new Date();
+  if (now.getFullYear() !== ADVENT_YEAR || now.getMonth() !== 11 || now.getDate() > 25) return 0;
+  return now.getDate();
+}
+
+const adventType = (day) => Object.keys(ADVENT[day])[0]; // "voucher" | "tip" | "pick"
+const adventDate = (day) => formatDate(`${ADVENT_YEAR}-12-${String(day).padStart(2, "0")}`);
+
+function renderAdvent() {
+  const today = adventToday();
+  const show = isChristmas() && today > 0;
+  advent.hidden = !show;
+  viewHome.classList.toggle("has-advent", show);
+  if (!show) return;
+
+  // quay lại trong ngày, ô hôm nay đã mở: hiện sẵn quà của hôm nay
+  if (!adventShown && !adventLocked && adventOpened.has(today)) adventShown = today;
+
+  adventProgress.textContent = t("advent.progress", { n: adventOpened.size });
+  adventDoors.innerHTML = ADVENT_ORDER.map((day) => {
+    const state = day > today ? "locked" : adventOpened.has(day) ? "open" : "ready";
+    const label = t("advent.door." + state, { d: day, date: adventDate(day) });
+    const classes = ["advent-door", state, day === today ? "today" : "", day === adventShown ? "selected" : ""].join(" ").trim();
+    return `
+      <li><button type="button" class="${classes}" data-day="${day}" aria-label="${escapeHTML(label)}"
+        aria-controls="advent-reveal"${state === "locked" ? ' aria-disabled="true"' : ""}>
+        <span class="door-inside" aria-hidden="true">${ADVENT_ICONS[adventType(day)]}<small>${day}</small></span>
+        <span class="door-front" aria-hidden="true"><span class="door-num">${day}</span></span>
+      </button></li>`;
+  }).join("");
+  renderAdventReveal();
+}
+
+// Nội dung bên dưới lịch: quà của ô đang chọn, lời hẹn (ô chưa tới ngày) hoặc lời nhắc mở ô hôm nay
+function renderAdventReveal() {
+  const today = adventToday();
+  if (adventLocked) {
+    adventReveal.innerHTML = `<p class="advent-hint">⏳ ${t("advent.locked", { d: adventLocked, date: adventDate(adventLocked) })}</p>`;
+    return;
+  }
+  if (!adventShown) {
+    adventReveal.innerHTML = `<p class="advent-hint">${today <= 24 ? t("advent.hint", { d: today }) : t("advent.hintEnd")}</p>`;
+    return;
+  }
+
+  const day = adventShown;
+  const item = ADVENT[day];
+  const type = adventType(day);
+  let body = "";
+  if (type === "voucher") {
+    const v = VOUCHERS.find((x) => x.code === item.voucher);
+    if (v) body = `<ul class="voucher-list advent-ticket">${voucherTicket(v)}</ul><p class="advent-note">${t("advent.voucherNote")}</p>`;
+  } else if (type === "tip") {
+    body = `<p class="advent-tip">${t("advent.tip" + item.tip)}</p>`;
+  } else {
+    const p = findProduct(item.pick);
+    if (p) body = `<div class="advent-pick">${productCard(p)}<p class="advent-note">${t("advent.pickNote")}</p></div>`;
+  }
+  let next = "";
+  if (day === today) next = `<p class="advent-next">${today < 24 ? t("advent.next", { d: today + 1 }) : t("advent.done")}</p>`;
+
+  adventReveal.innerHTML = `
+    <div class="advent-card is-${type}">
+      <p class="advent-day">${t("advent.day", { d: day })} · ${t("advent." + type)}</p>
+      ${body}${next}
+    </div>`;
+}
+
+// Vẽ lại lịch nhưng giữ focus ở ô vừa bấm, rồi cho phần quà "nảy" lên
+function showAdventDay(day) {
+  renderAdvent();
+  adventDoors.querySelector(`[data-day="${day}"]`)?.focus({ preventScroll: true });
+  adventReveal.classList.remove("pop");
+  void adventReveal.offsetWidth;
+  adventReveal.classList.add("pop");
+  const box = adventReveal.getBoundingClientRect();
+  if (box.bottom > innerHeight || box.top < 0) adventReveal.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+adventDoors.addEventListener("click", (event) => {
+  const door = event.target.closest(".advent-door");
+  if (!door || door.classList.contains("opening")) return;
+  const day = Number(door.dataset.day);
+
+  // chưa tới ngày: cửa lắc đầu + lời hẹn
+  if (door.classList.contains("locked")) {
+    adventLocked = day;
+    adventShown = 0;
+    renderAdventReveal();
+    adventDoors.querySelector(".selected")?.classList.remove("selected");
+    door.classList.remove("shake");
+    void door.offsetWidth;
+    door.classList.add("shake");
+    return;
+  }
+
+  adventLocked = 0;
+  if (adventOpened.has(day)) {
+    adventShown = day;
+    showAdventDay(day);
+    return;
+  }
+
+  // ô mới: cánh cửa bật mở, kẹo bánh bung ra, rồi hiện quà
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  door.classList.add("opening");
+  if (!reduce) {
+    const box = door.getBoundingClientRect();
+    for (let i = 0; i < 10; i++) {
+      createSparkle(box.left + box.width * Math.random(), box.top + box.height * (0.2 + Math.random() * 0.6));
+    }
+  }
+  setTimeout(() => {
+    adventOpened.add(day);
+    saveJSON(ADVENT_KEY, [...adventOpened]);
+    adventShown = day;
+    showAdventDay(day);
+  }, reduce ? 0 : 600);
+});
+
+adventReveal.addEventListener("click", onVoucherCopy);
+
+
+// ===== Easter egg: bấm ngôi sao trên đỉnh cây thông (hoặc gõ "hohoho") =====
+// Ông già Noel kéo xe tuần lộc bay ngang màn hình và thả xuống mã bí mật EGG_CODE (có trong VOUCHERS).
+// Rừng thông nằm sau nội dung nên chỉ bấm được ngôi sao ở chỗ trống (nền trang).
+
+const EGG_CODE = "HOHOHO";
+const eggCard = document.getElementById("egg-card");
+let santaFlying = false;
+
+// 1 chú tuần lộc (hướng sang phải), chân trước sau phi nước đại
+const SANTA_DEER = `<g class="deer">
+  <path d="M6 22l-6-5 3 8z" fill="#8B5A2B"/>
+  <path d="M38 31l10 6M34 32l6 11M14 31L3 35M18 32l-7 11" stroke="#7A4A22" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+  <ellipse cx="24" cy="26" rx="19" ry="8.5" fill="#8B5A2B"/>
+  <path d="M34 24l8-16 8 2-6 18z" fill="#8B5A2B"/>
+  <path d="M47 2 43-8M44.5-4 39-6M51 1l2-10M52.5-5 57-7" stroke="#5C3A1E" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+  <ellipse cx="51" cy="8" rx="8.5" ry="5" fill="#8B5A2B" transform="rotate(18 51 8)"/>
+  <ellipse cx="45" cy="4" rx="3.5" ry="1.8" fill="#6B4423" transform="rotate(-30 45 4)"/>
+  <circle cx="58.5" cy="11" r="2" fill="#3B2412"/>
+  <circle cx="51" cy="6.5" r="1.1" fill="#1F1F1F"/>
+  <path d="M33 21q5 6 11 1" stroke="#B3202E" stroke-width="2.5" fill="none"/>
+  <circle cx="38" cy="25" r="2" fill="#D9B45A"/>
+</g>`;
+
+// Xe trượt + ông già Noel + bao quà, dây cương nối tới 2 tuần lộc
+const SANTA_SVG = `<svg viewBox="0 -14 340 104">
+  <path d="M96 29q54 20 116 14 38-4 70-9" stroke="#D9B45A" stroke-width="1.6" fill="none"/>
+  <g transform="translate(170 18)">${SANTA_DEER}</g>
+  <g transform="translate(240 8)">${SANTA_DEER}</g>
+  <path d="M14 50Q6 26 22 18q10-5 16 2 10 12 4 30z" fill="#0B7352"/>
+  <rect x="30" y="26" width="16" height="16" rx="2" fill="#B3202E"/>
+  <rect x="36.5" y="26" width="3" height="16" fill="#D9B45A"/>
+  <path d="M48 56q-2-26 14-29 16-2 20 15l2 14z" fill="#C62B36"/>
+  <rect x="48" y="46" width="35" height="5" fill="#2A1A12"/>
+  <rect x="62" y="45" width="7" height="7" rx="1" fill="none" stroke="#D9B45A" stroke-width="1.6"/>
+  <path d="M76 36q12-2 19-7" stroke="#C62B36" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <circle cx="96" cy="29" r="3.6" fill="#FFFFFF"/>
+  <circle cx="68" cy="18" r="7.5" fill="#F2C29B"/>
+  <path d="M60 18q0 15 9 16 9-2 8-16-8 5-17 0z" fill="#FFFFFF"/>
+  <path d="M60 15h17Q76 2 63 0q-9 0-14 8z" fill="#C62B36"/>
+  <rect x="58.5" y="12.5" width="20" height="5" rx="2.5" fill="#FFFFFF"/>
+  <circle cx="49" cy="8" r="3.8" fill="#FFFFFF"/>
+  <path d="M6 54q-2-10 8-10h24q6 12 20 12h36q10 0 10-12h6q2 28-18 28H22Q6 72 6 54z" fill="#B3202E"/>
+  <path d="M10 62h94" stroke="#D9B45A" stroke-width="2.5"/>
+  <path d="M20 72l3 10M88 72l-3 10" stroke="#D9B45A" stroke-width="3" stroke-linecap="round"/>
+  <path d="M0 82h100q14 0 16-12" stroke="#D9B45A" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+</svg>`;
+
+const EGG_GIFT_SVG = `<svg viewBox="0 0 40 40"><rect x="4" y="14" width="32" height="24" rx="3" fill="#B3202E"/><rect x="2" y="9" width="36" height="8" rx="2" fill="#C92B3A"/><rect x="17" y="9" width="6" height="29" fill="#D9B45A"/><path d="M20 9Q10-2 8 6q0 4 12 3Q30-2 32 6q0 4-12 3" fill="none" stroke="#D9B45A" stroke-width="2.5"/></svg>`;
+
+function eggVoucher() {
+  const v = VOUCHERS.find((x) => x.code === EGG_CODE);
+  return v && voucherStarted(v) && !voucherExpired(v) ? v : null;
+}
+
+function renderEggCard() {
+  const v = eggVoucher();
+  if (!v) return;
+  eggCard.innerHTML = `
+    <button type="button" class="icon-button egg-close" aria-label="${escapeHTML(t("common.close"))}">✕</button>
+    <p id="egg-title" class="egg-title">🎅 ${t("egg.title")}</p>
+    <p class="egg-desc">${t("egg.desc")}</p>
+    <ul class="voucher-list">${voucherTicket(v)}</ul>`;
+}
+
+function showEggCard() {
+  if (!eggVoucher()) return; // mã đã hết hạn: ông già Noel chỉ bay qua chào
+  renderEggCard();
+  eggCard.hidden = false;
+  eggCard.classList.remove("pop");
+  void eggCard.offsetWidth;
+  eggCard.classList.add("pop");
+  eggCard.focus({ preventScroll: true });
+}
+
+eggCard.addEventListener("click", (event) => {
+  if (event.target.closest(".egg-close")) eggCard.hidden = true;
+  else onVoucherCopy(event);
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !eggCard.hidden) eggCard.hidden = true;
+});
+
+// Món quà rơi từ xe trượt xuống giữa màn hình, chạm đất thì hiện thẻ voucher
+function dropGift(santa) {
+  const from = santa.getBoundingClientRect();
+  const x0 = from.left + from.width * 0.15;
+  const y0 = from.top + from.height * 0.55;
+  const x1 = innerWidth / 2 - 22;
+  const y1 = innerHeight - 190;
+  const gift = document.createElement("div");
+  gift.className = "egg-gift";
+  gift.setAttribute("aria-hidden", "true");
+  gift.innerHTML = EGG_GIFT_SVG;
+  document.body.append(gift);
+  const fall = gift.animate(
+    [
+      { transform: `translate(${x0}px, ${y0}px) rotate(0deg)` },
+      { transform: `translate(${(x0 + x1) / 2}px, ${y0 + (y1 - y0) * 0.25}px) rotate(200deg)` },
+      { transform: `translate(${x1}px, ${y1}px) rotate(360deg)` },
+    ],
+    { duration: 1100, easing: "ease-in" }
+  );
+  fall.onfinish = () => {
+    gift.remove();
+    for (let i = 0; i < 14; i++) createSparkle(x1 + 22 + (Math.random() - 0.5) * 60, y1 + 22 + (Math.random() - 0.5) * 40);
+    showEggCard();
+  };
+}
+
+function startSanta() {
+  if (santaFlying || !isChristmas()) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    showEggCard();
+    return;
+  }
+  santaFlying = true;
+  const santa = document.createElement("div");
+  santa.className = "santa";
+  santa.setAttribute("aria-hidden", "true");
+  santa.innerHTML = `<span class="santa-hoho">Ho ho ho!</span>${SANTA_SVG}`;
+  document.body.append(santa);
+
+  // vệt kẹo bánh rơi sau xe trượt
+  const trail = setInterval(() => {
+    const box = santa.getBoundingClientRect();
+    createSparkle(box.left + box.width * 0.08, box.top + box.height * 0.8);
+  }, 90);
+  setTimeout(() => dropGift(santa), 2600);
+  santa.addEventListener("animationend", (event) => {
+    if (event.target !== santa) return;
+    clearInterval(trail);
+    santa.remove();
+    santaFlying = false;
+  });
+}
+
+// Chỗ bấm là nền trang (không phải nội dung)? Ngôi sao nằm dưới vị trí đó?
+function onBackground(target) {
+  return target === document.documentElement || target === document.body || target.matches(".page, .content, .view");
+}
+
+function starAt(x, y) {
+  if (!isChristmas()) return null;
+  for (const star of document.querySelectorAll(".pine-star")) {
+    const box = star.getBoundingClientRect();
+    if (box.width && x >= box.left - 8 && x <= box.right + 8 && y >= box.top - 8 && y <= box.bottom + 8) return star;
+  }
+  return null;
+}
+
+document.addEventListener("click", (event) => {
+  if (!onBackground(event.target)) return;
+  const star = starAt(event.clientX, event.clientY);
+  if (!star) return;
+  const box = star.getBoundingClientRect();
+  for (let i = 0; i < 8; i++) createSparkle(box.left + box.width / 2, box.top + box.height / 2);
+  startSanta();
+});
+
+// Rê chuột lên ngôi sao: con trỏ thành bàn tay, ngôi sao sáng hơn
+let starHoverFrame = 0;
+let hoveredStar = null;
+document.addEventListener("pointermove", (event) => {
+  if (starHoverFrame) return;
+  starHoverFrame = requestAnimationFrame(() => {
+    starHoverFrame = 0;
+    const star = onBackground(event.target) ? starAt(event.clientX, event.clientY) : null;
+    if (star === hoveredStar) return;
+    hoveredStar?.classList.remove("hover");
+    star?.classList.add("hover");
+    hoveredStar = star;
+    document.documentElement.classList.toggle("star-hover", Boolean(star));
+  });
+});
+
+// Gõ "hohoho" ở bất cứ đâu (trừ ô nhập chữ) cũng gọi được ông già Noel
+let typedKeys = "";
+document.addEventListener("keydown", (event) => {
+  if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.target.closest?.("input, textarea, select, [contenteditable]")) return;
+  typedKeys = (typedKeys + event.key.toLowerCase()).slice(-6);
+  if (typedKeys === "hohoho") {
+    typedKeys = "";
+    startSanta();
+  }
 });
 
 
@@ -1747,6 +2131,8 @@ function renderLanguage() {
   renderCart();
   renderVouchers();
   renderSnowButton();
+  renderAdvent();
+  if (!eggCard.hidden) renderEggCard();
   renderNewArrivals();
   renderOutfit();
   if (currentCategory) {
