@@ -31,10 +31,11 @@
   --xmas-star-line: #C9A23A;
   --xmas-wrap: var(--xmas-red);         /* giấy gói hộp quà voucher */
   --xmas-wrap-lid: #C92B3A;
-  --xmas-accent: var(--xmas-gold);      /* viền nét đứt, chữ nhấn, nút Mở quà, biểu tượng trong ô Advent */
-  --xmas-on-accent: var(--veltra-forest);
-  --xmas-button: var(--xmas-accent);    /* nút "+" và số trên giỏ hàng */
-  --xmas-on-button: var(--xmas-on-accent);
+  --xmas-accent: var(--xmas-red);       /* viền nét đứt, chữ nhấn, nút Mở quà, biểu tượng trong ô Advent:
+                                           nằm trên ô kem nên dùng đỏ berry (5.9:1), vàng quá nhạt */
+  --xmas-on-accent: #F5F1E7;
+  --xmas-button: var(--xmas-gold);      /* nút "+" (trên thẻ xanh rừng) và số trên giỏ hàng */
+  --xmas-on-button: var(--veltra-forest);
   /* 4 kiểu giấy gói ô Advent: nền / ruy băng */
   --door-1: var(--xmas-red);  --door-1-ribbon: var(--xmas-gold);
   --door-2: #0B7352;          --door-2-ribbon: #E23B4C;
@@ -345,8 +346,9 @@ html.star-hover body {
   right: 10px;
   height: 16px;
   pointer-events: none;
-  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='16' viewBox='0 0 64 16'><path d='M0 6 Q8 0 16 5 Q24 1 32 6 Q40 0 48 5 Q56 1 64 6 L64 9 Q58 15 52 10 Q44 16 36 10 Q28 14 22 10 Q14 16 8 10 Q4 13 0 9 Z' fill='%23F4FBEA'/></svg>")
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='16' viewBox='0 0 64 16'><path d='M0 6 Q8 0 16 5 Q24 1 32 6 Q40 0 48 5 Q56 1 64 6 L64 9 Q58 15 52 10 Q44 16 36 10 Q28 14 22 10 Q14 16 8 10 Q4 13 0 9 Z' fill='%23FFFFFF'/></svg>")
     repeat-x left top / 64px 16px;
+  filter: drop-shadow(0 1px 1.5px rgba(33, 67, 50, 0.35)); /* bóng mờ để tuyết trắng vẫn thấy trên sidebar kem */
 }
 
 /* ===== Tuyết rơi (script.js tạo các bông tuyết) ===== */
@@ -687,7 +689,7 @@ html.star-hover body {
 .door-inside svg {
   width: 28px;
   height: 28px;
-  color: var(--xmas-accent); /* vé, hộp quà: đỏ berry (sáng) / vàng (tối) */
+  color: var(--xmas-accent); /* vé, hộp quà: xanh rừng (sáng) / đỏ berry (tối) */
 }
 
 .door-inside small {

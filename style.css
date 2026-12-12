@@ -53,8 +53,12 @@
   --strong: var(--veltra-forest);        /* nút giỏ hàng, nút đổi sáng/tối */
   --strong-hover: var(--veltra-forest-2);
   --strong-text: var(--veltra-lime);
+  --primary: var(--veltra-green);        /* nút chính, chip / nút đang chọn */
   --primary-hover: var(--veltra-forest);
+  --on-primary: var(--veltra-white);
+  --chip-border: transparent;            /* viền chip (giao diện tối: be đậm hơn nền chip) */
   --accent: var(--veltra-green);         /* link, giá, viền ô đang nhập, viền focus */
+  --on-accent: var(--bg-light);          /* chữ trên nền màu nhấn (nhãn −13%) */
   --line: var(--veltra-gray);            /* đường kẻ, viền ô nhập */
   --line-soft: rgba(5, 58, 43, 0.2);
   --swatch-border: rgba(5, 58, 43, 0.4);
@@ -66,24 +70,27 @@
   --hero-text: var(--veltra-lime);       /* Lime trên Forest: 11.6:1 */
 }
 
-/* Giao diện TỐI: nền Forest rất đậm, chữ Lime; giữ màu Green cho nút chính */
+/* Giao diện TỐI: nền trang Forest rất đậm (giữ nguyên cùng mọi trang trí trên nền);
+   các ô (sidebar, panel, hộp thoại) màu kem, chữ trong ô xanh rừng đậm; thẻ sản phẩm, mục menu đang chọn,
+   nút chính, chip đang chọn màu xanh rừng #214332 (theo mẫu thiết kế). Chân trang cũng thành ô kem. */
 :root[data-theme="dark"] {
   color-scheme: dark;
   --bg: var(--bg-dark);
-  --text: var(--veltra-lime);
-  --muted: #9DB8A5;
-  /* các lớp cách nhau rõ: nền -> panel -> ô / chip / vé; thẻ sản phẩm tối hơn panel (giống giao diện sáng),
-     thêm viền sáng mảnh --edge quanh panel và thẻ để không hòa vào nền */
-  --surface: #124837;
-  --surface-2: #1B5847;
-  --surface-2-hover: #23664F;
-  --control: #1B5847;
-  --control-hover: #23664F;
-  --dialog: #124837;
-  --sidebar: #0B6045;
-  --card: #082F23;
-  --card-hover: #0D3A2C;
-  --edge: rgba(229, 252, 194, 0.1);
+  --text: #214332;                       /* trên kem #F5F1E7: 10:1 */
+  --muted: #5F6A61;                      /* trên kem: 5.2:1 */
+  --surface: #F5F1E7;                    /* sidebar, panel, thanh trên */
+  --surface-2: #EBE4D3;                  /* ô nhập, chip, vé, nút phụ */
+  --surface-2-hover: #E1D8C3;
+  --control: #EBE4D3;
+  --control-hover: #E1D8C3;
+  --dialog: #F5F1E7;
+  --sidebar: #F5F1E7;
+  --card: #214332;                       /* thẻ sản phẩm, cuống vé, khối tối trong ô */
+  --card-hover: #2A5240;
+  --primary: #214332;                    /* nút chính, chip đang chọn, mục menu đang chọn */
+  --primary-hover: #2C5743;
+  --on-primary: #F5F1E7;
+  --chip-border: #DDD4BF;                /* viền mảnh quanh chip / ô nhập màu be */
   --deco: #0F4636;
   --deco-2: var(--deco);
   --stitch: rgba(229, 252, 194, 0.3);
@@ -93,19 +100,19 @@
   --dot-4: #0E8A63;
   --dot-5: #1B5847;
   --weave-opacity: 0.2;
-  --strong: var(--veltra-green);
-  --strong-hover: #0E8A63;
-  --strong-text: var(--veltra-white);
-  --primary-hover: #0E8A63;
-  --accent: #7DD3A8;
-  --line: #2B6B57;
-  --line-soft: rgba(229, 252, 194, 0.18);
-  --swatch-border: rgba(229, 252, 194, 0.5);
-  --error: #FF9B8F;
+  --strong: #214332;                     /* nút giỏ hàng, ngôn ngữ, giao diện */
+  --strong-hover: #2C5743;
+  --strong-text: #F5F1E7;
+  --accent: #277351;                     /* link, giá, viền nét đứt, viền focus: trên kem 5.4:1 */
+  --on-accent: #F5F1E7;
+  --line: #DDD4BF;
+  --line-soft: rgba(33, 67, 50, 0.18);
+  --swatch-border: rgba(33, 67, 50, 0.45);
+  --error: #B42318;
   --shadow: 0, 0, 0;
   --backdrop: rgba(0, 0, 0, 0.6);
-  /* khối mở đầu: xanh sáng hơn nền tối để vẫn nổi */
-  --hero-bg: linear-gradient(135deg, #0E6248, #0A4A37);
+  /* khối mở đầu: xanh rừng của thẻ sản phẩm, sáng hơn nền trang để vẫn nổi; chữ Lime */
+  --hero-bg: linear-gradient(135deg, #2C5743, #214332);
 }
 
 * {
@@ -218,8 +225,8 @@ body::after {
 }
 
 .btn-primary {
-  color: var(--veltra-white);
-  background-color: var(--veltra-green);
+  color: var(--on-primary);
+  background-color: var(--primary);
 }
 
 .btn-primary:hover {
@@ -250,15 +257,65 @@ body::after {
   border-radius: var(--radius-lg);
 }
 
-/* Giao diện tối (cả Đêm tuyết): viền sáng mảnh quanh panel và thẻ sản phẩm để tách khỏi nền.
-   outline (không dùng box-shadow) để giữ nguyên bóng đổ sẵn có của từng khối */
-:root[data-theme="dark"] .panel {
-  outline: 1px solid var(--edge);
-  outline-offset: -1px;
+/* ===== Giao diện tối (cả Đêm tuyết): ô kem trên nền trang tối =====
+   Giao diện sáng có sidebar xanh (logo, lời chào, viền focus màu sáng); ở đây sidebar cũng màu kem
+   như các ô khác nên đổi sang bản màu tối. Mục menu: phẳng trên nền kem, rê chuột nền be,
+   đang chọn nền xanh rừng. Chip, ô tìm kiếm có viền be mảnh; nút phụ viền xanh rừng. */
+.logo .wordmark-forest {
+  display: none;
 }
 
-:root[data-theme="dark"] .product-card {
-  border-color: var(--edge);
+:root[data-theme="dark"] .logo .wordmark-lime {
+  display: none;
+}
+
+:root[data-theme="dark"] .logo .wordmark-forest {
+  display: block;
+}
+
+:root[data-theme="dark"] .greeting {
+  color: var(--text);
+}
+
+:root[data-theme="dark"] :is(.logo, button.avatar, .nav a):focus-visible {
+  outline-color: var(--accent);
+}
+
+:root[data-theme="dark"] .nav a:hover {
+  background-color: var(--surface-2);
+}
+
+:root[data-theme="dark"] .nav a[aria-current="page"] {
+  color: var(--on-primary);
+  background-color: var(--primary);
+  margin-right: 14px;
+  box-shadow: none;
+}
+
+:root[data-theme="dark"] .search {
+  box-shadow: inset 0 0 0 1px var(--chip-border);
+}
+
+:root[data-theme="dark"] .btn-secondary {
+  background-color: var(--surface);
+  box-shadow: inset 0 0 0 1.5px var(--primary);
+}
+
+:root[data-theme="dark"] .btn-secondary:hover {
+  background-color: var(--surface-2);
+}
+
+:root[data-theme="dark"] .add-to-cart {
+  background-color: #D9F39E;
+}
+
+:root[data-theme="dark"] .add-to-cart:hover {
+  background-color: var(--veltra-lime);
+}
+
+/* chân trang nằm thẳng trên nền: thành dải bo tròn màu kem như các ô */
+:root[data-theme="dark"] .footer {
+  background-color: var(--surface);
 }
 
 /* ===== Khung trang: sidebar + nội dung ===== */
@@ -957,7 +1014,7 @@ html:lang(zh) body,
   font-weight: 600;
   color: var(--text);
   background-color: var(--surface-2);
-  border: 2px solid transparent;
+  border: 2px solid var(--chip-border);
   border-radius: var(--radius-md);
   cursor: pointer;
   user-select: none;
@@ -1080,8 +1137,9 @@ html:lang(zh) body,
   display: grid;
   place-items: center;
   font-size: 20px;
-  color: var(--veltra-white);
-  background-color: var(--veltra-green);
+  border-color: var(--primary);
+  color: var(--on-primary);
+  background-color: var(--primary);
   border-radius: 50%;
   transition: transform 0.2s;
 }
@@ -1238,8 +1296,8 @@ html:lang(zh) body,
 }
 
 .auth-switch-btn[aria-pressed="true"] {
-  color: var(--veltra-white);
-  background-color: var(--veltra-green);
+  color: var(--on-primary);
+  background-color: var(--primary);
 }
 
 .auth-form {
@@ -1505,7 +1563,7 @@ a.product-body:focus-visible {
   padding: 2px 10px;
   font-size: 15px;
   font-weight: 800;
-  color: var(--bg);
+  color: var(--on-accent);
   background-color: var(--accent);
   border-radius: 999px;
 }
@@ -1601,8 +1659,8 @@ a.product-body:focus-visible {
 
 /* Size dạng nút tròn chọn 1 (radio) */
 .chip input[type="radio"]:checked + span {
-  color: var(--veltra-white);
-  background-color: var(--veltra-green);
+  color: var(--on-primary);
+  background-color: var(--primary);
 }
 
 .buy-box.need-size .chip span {
