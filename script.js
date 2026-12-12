@@ -1409,7 +1409,7 @@ function pineDeco() {
     ([x, h, sway], i) =>
       `<svg class="pine" viewBox="0 -16 100 176" style="--x:${x}%; --h:${h}px; animation-duration:${sway}s; animation-delay:${-i * 0.7}s"><path d="${PINE_PATH}"/>${deco}</svg>`
   ).join("");
-  document.body.prepend(forest); // đứng trước quả châu góc dưới phải (body::after) -> quả châu che lên cây
+  document.body.prepend(forest); // cây che lên quả châu góc dưới phải nhờ z-index (christmas.css), không nhờ thứ tự
 }
 
 // Tuyết rơi: 60 bông (giao diện sáng chỉ hiện một nửa), tắt được và nhớ lựa chọn

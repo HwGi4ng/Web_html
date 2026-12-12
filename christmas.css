@@ -75,7 +75,7 @@
 }
 
 /* ===== Rừng thông phía sau nền: lắc lư (script.js tạo các cây) =====
-   Nằm cùng lớp với 2 quả châu, sau mọi nội dung; quả châu góc dưới phải che lên cây. */
+   Nằm sau mọi nội dung nhưng trước quả châu góc dưới phải (z-index -2, xem phần Quả châu): cây che lên quả châu. */
 .xmas-forest {
   display: none; /* chỉ hiện khi trang trí Giáng sinh */
   position: fixed;
@@ -204,6 +204,7 @@ html.star-hover body {
 }
 
 :root[data-season="christmas"] body::after {
+  z-index: -2; /* sau rừng thông (z-index -1) */
   background:
     radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.3) 0 3%, transparent 14%),
     linear-gradient(transparent 22%, var(--bauble-2-band) 22% 24.5%, transparent 24.5% 30%,
@@ -211,13 +212,14 @@ html.star-hover body {
     var(--bauble-2);
 }
 
-/* Tia lấp lánh: html::after được vẽ sau quả châu (body::after) nên nằm đè lên quả châu, vẫn sau nội dung.
+/* Tia lấp lánh: cùng lớp z-index -2 với quả châu nhưng html::after được vẽ sau body::after nên nằm đè lên
+   quả châu, còn rừng thông thì che lên cả hai.
    Đặt ở phần quả châu lộ ra bên phải cột nội dung, cách mép phải màn hình 20px, mép dưới 225px
    (tâm vòng tròn 540px cách mép phải 100px, mép dưới 60px -> điểm này vẫn nằm trên quả châu) */
 :root[data-season="christmas"]::after {
   content: "";
   position: fixed;
-  z-index: -1;
+  z-index: -2;
   right: 20px;
   bottom: 225px;
   pointer-events: none;
@@ -745,6 +747,42 @@ html.star-hover body {
 
 .advent-door.open .door-num {
   visibility: hidden; /* số đã hiện ở bên trong ô */
+}
+
+/* ô đã mở: lòng hộp nhuộm màu nhấn, viền nét đứt như phiếu quà, dấu tích ở góc trên phải
+   -> khác hẳn ô chưa tới ngày (hộp trơn màu panel) và ô chưa mở (hộp gói màu) */
+.advent-door.open {
+  background-color: color-mix(in srgb, var(--xmas-accent) 16%, var(--surface-2));
+  border: 2px dashed var(--xmas-accent);
+  box-shadow: none;
+}
+
+.advent-door.open::before,
+.advent-door.open::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+}
+
+.advent-door.open::before {
+  top: -9px;
+  right: -9px;
+  width: 20px;
+  height: 20px;
+  background-color: var(--xmas-accent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--surface); /* viền màu panel tách huy hiệu khỏi ô */
+}
+
+.advent-door.open::after {
+  top: -5px;
+  right: -2px;
+  width: 6px;
+  height: 10px;
+  border: solid var(--xmas-on-accent);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
 }
 
 /* ô của hôm nay: viền vàng phát sáng, thỉnh thoảng nhún nhảy */
