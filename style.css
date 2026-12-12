@@ -432,7 +432,7 @@ button.avatar:focus-visible {
 .theme-swatch[data-swatch="auto"]       { --a: var(--bg-light); --b: var(--bg-dark); }
 .theme-swatch[data-swatch="light"]      { --a: var(--bg-light); --b: var(--veltra-forest); }
 .theme-swatch[data-swatch="dark"]       { --a: var(--bg-dark); --b: var(--veltra-lime); }
-.theme-swatch[data-swatch="xmas-light"] { --a: var(--bg-light); --b: #B3202E; --c: #D9B45A; } /* đỏ berry + vàng */
+.theme-swatch[data-swatch="xmas-light"] { --a: var(--bg-light); --b: #8DC4E2; --c: #C9D6DF; } /* xanh băng + bạc */
 .theme-swatch[data-swatch="xmas-dark"]  { --a: var(--bg-dark); --b: #D9B45A; --c: #F4FBEA; }  /* vàng + tuyết */
 
 /* ===== Chọn ngôn ngữ: nút 🌐 + mã ngôn ngữ, bấm mở danh sách ===== */

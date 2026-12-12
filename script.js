@@ -246,7 +246,7 @@ const SPARKLE_SHAPES = ["✦", "✧", "★"];
 const SPARKLE_COLORS = ["#0B7352", "#0A4A37", "#053A2B", "#B9D9A0"];
 const SPARKLE_COLORS_DARK = ["#E5FCC2", "#B9D9A0", "#7DD3A8", "#0B7352"]; // nền tối: dùng màu sáng
 
-// Mùa Giáng sinh: ngôi sao thành kẹo bánh Noel
+// Mùa Giáng sinh: ngôi sao thành kẹo bánh Noel (Đêm tuyết) hoặc bông tuyết (Rừng thông, bên dưới)
 // (kẹo gậy, kẹo bạc hà, bánh gừng hình người, bánh quy ngôi sao, bánh quy cây thông)
 const CANDY_SHAPES = [
   `<svg viewBox="0 0 32 32"><g fill="none" stroke-width="5"><path d="M19 29V12a5.5 5.5 0 0 0-11 0v3" stroke="#8E1A24" stroke-width="7" stroke-linecap="round"/><path d="M19 29V12a5.5 5.5 0 0 0-11 0v3" stroke="#fff" stroke-linecap="round"/><path d="M19 29V12a5.5 5.5 0 0 0-11 0v3" stroke="#D42A3A" stroke-dasharray="3.2 3.2"/></g></svg>`,
@@ -254,6 +254,15 @@ const CANDY_SHAPES = [
   `<svg viewBox="0 0 32 32"><path d="M16 2.5a5 5 0 0 1 3.6 8.5H25a2.6 2.6 0 0 1 0 5.2h-4.3l2.7 9.6a2.6 2.6 0 0 1-4.9 1.7L16 22.6l-2.5 4.9a2.6 2.6 0 0 1-4.9-1.7l2.7-9.6H7a2.6 2.6 0 0 1 0-5.2h5.4A5 5 0 0 1 16 2.5Z" fill="#B8733A" stroke="#7A4A22" stroke-width=".8"/><circle cx="14.3" cy="6.8" r=".9" fill="#fff"/><circle cx="17.7" cy="6.8" r=".9" fill="#fff"/><path d="M14.2 9q1.8 1.3 3.6 0 M6.5 12.4l1 1.4 1-1.4 1 1.4 M22.5 12.4l1 1.4 1-1.4 1 1.4" fill="none" stroke="#fff" stroke-width=".9" stroke-linecap="round"/><circle cx="16" cy="14.5" r="1.1" fill="#D42A3A"/><circle cx="16" cy="18.3" r="1.1" fill="#0B7352"/></svg>`,
   `<svg viewBox="0 0 32 32"><path d="M16 2.5l4.1 8.6 9.4 1.2-6.9 6.5 1.8 9.3L16 23.6l-8.4 4.5 1.8-9.3-6.9-6.5 9.4-1.2Z" fill="#E2BE68" stroke="#A8832F" stroke-linejoin="round"/><path d="M16 8.5l2.2 4.6 5 .6-3.7 3.5 1 5L16 19.8l-4.5 2.4 1-5-3.7-3.5 5-.6Z" fill="none" stroke="#fff" stroke-dasharray="1.5 1.2"/><circle cx="16" cy="15.8" r="1.6" fill="#D42A3A"/></svg>`,
   `<svg viewBox="0 0 32 32"><rect x="14" y="24" width="4" height="5" rx="1" fill="#8B5A2B"/><path d="M16 2.5 25 13h-3.5l6 11h-23l6-11H7Z" fill="#0B7352" stroke="#05402F" stroke-width=".8" stroke-linejoin="round"/><path d="M10.5 13.5q5.5 3 11 0 M8 20q8 3.5 16 0" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/><circle cx="16" cy="9.5" r="1.2" fill="#D42A3A"/><circle cx="12" cy="17.5" r="1.2" fill="#D42A3A"/><circle cx="20" cy="17" r="1.2" fill="#E2BE68"/><circle cx="14" cy="22.3" r="1.1" fill="#E2BE68"/><circle cx="19.5" cy="22.5" r="1.1" fill="#D42A3A"/></svg>`,
+];
+
+// Rừng thông (Giáng sinh sáng, "băng tuyết bạc"): bông tuyết xanh băng / bạc / xanh rừng thay cho kẹo bánh
+const snowflakeSVG = (color, branches) =>
+  `<svg viewBox="0 0 32 32"><g fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round"><path d="M16 3v26M4.7 9.5l22.6 13M4.7 22.5l22.6-13"/>${branches}</g></svg>`;
+const SNOWFLAKE_SHAPES = [
+  snowflakeSVG("#5B9CC4", `<path d="M12.5 5.5 16 9l3.5-3.5M12.5 26.5 16 23l3.5 3.5M5.2 13.9l4.8-1.3-1.3-4.8M26.8 18.1l-4.8 1.3 1.3 4.8M5.2 18.1l4.8 1.3-1.3 4.8M26.8 13.9l-4.8-1.3 1.3-4.8"/>`),
+  snowflakeSVG("#8FA7B8", `<circle cx="16" cy="16" r="3.5"/>`),
+  snowflakeSVG("#0B7352", `<path d="M13.5 4.5 16 7l2.5-2.5M13.5 27.5 16 25l2.5 2.5"/><circle cx="16" cy="16" r="2"/>`),
 ];
 
 // Đang trong mùa Giáng sinh? (đoạn script trong <head> gắn data-season, xem christmas.css)
@@ -268,7 +277,7 @@ function createSparkle(x, y) {
   sparkle.className = "sparkle";
   if (isChristmas()) {
     sparkle.classList.add("candy");
-    sparkle.innerHTML = pickRandom(CANDY_SHAPES);
+    sparkle.innerHTML = pickRandom(isDark() ? CANDY_SHAPES : SNOWFLAKE_SHAPES);
     const size = 16 + Math.random() * 14 + "px";
     sparkle.style.width = size;
     sparkle.style.height = size;
@@ -1357,25 +1366,36 @@ const PINES = [
 ];
 // Thân cây trong khung 100 x 160 (phía trên chừa 16 đơn vị cho ngôi sao trên đỉnh)
 const PINE_PATH = "M50 0L66 30H58L78 62H68L90 98H78L100 134H56V160H44V134H0L22 98H10L32 62H22L42 30H34Z";
-// Rừng thông (sáng): đèn trên cây theo bảng màu Noel của Veltra (vàng, trắng ấm, điểm chút đỏ berry),
-// 2 nhóm nhấp nháy lệch nhịp + ngôi sao vàng trên đỉnh (ngôi sao có ở cả 2 giao diện)
-const PINE_GOLD = "#FFD24A";
-const PINE_WARM = "#FFF1C9";
-const PINE_BERRY = "#F25C6B";
+// Rừng thông (sáng): đèn trên cây, 2 nhóm nhấp nháy lệch nhịp. Mỗi đèn: [x, y, kiểu màu 1–3]
+// (màu của từng kiểu nằm trong christmas.css: .pine-light-1 ... 3)
 const PINE_LIGHTS = [
-  [[44, 26, PINE_GOLD], [64, 58, PINE_WARM], [28, 92, PINE_BERRY], [60, 92, PINE_GOLD], [18, 128, PINE_WARM], [52, 128, PINE_GOLD], [84, 128, PINE_BERRY]],
-  [[57, 22, PINE_WARM], [36, 56, PINE_GOLD], [52, 46, PINE_GOLD], [44, 84, PINE_BERRY], [74, 88, PINE_WARM], [34, 122, PINE_GOLD], [68, 122, PINE_WARM]],
+  [[44, 26, 1], [64, 58, 2], [28, 92, 3], [60, 92, 1], [18, 128, 2], [52, 128, 1], [84, 128, 3]],
+  [[57, 22, 2], [36, 56, 1], [52, 46, 3], [44, 84, 2], [74, 88, 1], [34, 122, 3], [68, 122, 2]],
 ];
+// Ngôi sao trên đỉnh (cả 2 giao diện, bấm được: Easter egg)
 const PINE_STAR = "M50-14 52.2-8.1 58.6-7.8 53.6-3.8 55.3 2.3 50-1.2 44.7 2.3 46.4-3.8 41.4-7.8 47.8-8.1Z";
+
+// Tuyết phủ trên cây (Rừng thông): 1 chỏm trên ngọn + 1 viền tuyết rủ xuống dưới mép mỗi tầng lá
+function snowEdge(x1, x2, y) {
+  const n = Math.round((x2 - x1) / 6);
+  const step = (x2 - x1) / n;
+  let d = `M${x1} ${y - 2.5}H${x2}V${y}`;
+  for (let i = 0; i < n; i++) {
+    const x = x2 - i * step;
+    d += `Q${(x - step / 2).toFixed(1)} ${y + (i % 2 ? 3.5 : 5.5)} ${(x - step).toFixed(1)} ${y}`;
+  }
+  return d + "Z";
+}
+const PINE_SNOW = "M50 0L57.5 14Q53.8 11.5 50 14.5Q46.2 11.5 42.5 14Z" + snowEdge(34, 66, 30) + snowEdge(22, 78, 62) + snowEdge(10, 90, 98);
 
 function pineDeco() {
   const lights = PINE_LIGHTS.map(
     (group, i) =>
       `<g class="pine-lights ${i ? "b" : "a"}">${group
-        .map(([x, y, color]) => `<circle cx="${x}" cy="${y}" r="6" fill="${color}" opacity=".35"/><circle cx="${x}" cy="${y}" r="3" fill="${color}"/>`)
+        .map(([x, y, kind]) => `<g class="pine-light-${kind}"><circle cx="${x}" cy="${y}" r="6" opacity=".35"/><circle cx="${x}" cy="${y}" r="3"/></g>`)
         .join("")}</g>`
   );
-  return `<g class="pine-deco">${lights.join("")}<path class="pine-star" d="${PINE_STAR}"/></g>`;
+  return `<g class="pine-deco"><path class="pine-snow" d="${PINE_SNOW}"/>${lights.join("")}<path class="pine-star" d="${PINE_STAR}"/></g>`;
 }
 
 // Rừng thông và tuyết luôn được tạo sẵn; christmas.css chỉ cho hiện khi đang trang trí Giáng sinh
@@ -1446,14 +1466,14 @@ const adventProgress = document.getElementById("advent-progress");
 // Thứ tự các ô trên lịch: xáo trộn như lịch Advent thật (ô của hôm nay luôn phát sáng cho dễ tìm)
 const ADVENT_ORDER = [7, 15, 1, 22, 10, 18, 3, 24, 12, 5, 20, 9, 14, 2, 17, 11, 23, 6, 19, 4, 13, 21, 8, 16];
 const ADVENT_KEY = "veltra-advent-" + ADVENT_YEAR; // các ô đã mở (nhớ trong trình duyệt)
-// Biểu tượng bên trong ô đã mở (cùng bảng màu Noel: currentColor = đỏ berry / vàng, xem christmas.css)
+// Biểu tượng bên trong ô đã mở (currentColor = --xmas-accent, ruy băng = --xmas-metal: xem christmas.css)
 const ADVENT_ICONS = {
   // vé voucher có dấu %
   voucher: `<svg viewBox="0 0 24 24"><path fill="currentColor" d="M2 7.5A1.5 1.5 0 0 1 3.5 6h17A1.5 1.5 0 0 1 22 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 16.5V14a2 2 0 0 0 0-4Z"/><path d="M16 7v10" stroke="#fff" stroke-width="1.4" stroke-dasharray="1.6 1.6"/><circle cx="7.5" cy="10" r="1.3" fill="#fff"/><circle cx="11.5" cy="14" r="1.3" fill="#fff"/><path d="M11.6 9.4 7.4 14.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>`,
   // móc treo đồ: mẹo phối đồ
-  tip: `<svg viewBox="0 0 24 24"><path d="M10 5.5a2 2 0 1 1 2.6 1.9c-.4.1-.6.5-.6.9V9.5l8.3 5.4c.8.5.4 1.6-.5 1.6H4.2c-.9 0-1.3-1.1-.5-1.6L12 9.5" fill="none" stroke="var(--xmas-gold)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  tip: `<svg viewBox="0 0 24 24"><path d="M10 5.5a2 2 0 1 1 2.6 1.9c-.4.1-.6.5-.6.9V9.5l8.3 5.4c.8.5.4 1.6-.5 1.6H4.2c-.9 0-1.3-1.1-.5-1.6L12 9.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   // hộp quà: gợi ý sản phẩm
-  pick: `<svg viewBox="0 0 24 24"><rect x="3.5" y="10" width="17" height="10.5" rx="1.5" fill="currentColor"/><rect x="2.5" y="7" width="19" height="4" rx="1" fill="currentColor"/><path d="M12 7v13.5" stroke="var(--xmas-gold)" stroke-width="2.2"/><path d="M12 7C10.5 4 7 3.5 7 5.8 7 7 9.5 7 12 7s5 0 5-1.2C17 3.5 13.5 4 12 7Z" fill="none" stroke="var(--xmas-gold)" stroke-width="1.6"/></svg>`,
+  pick: `<svg viewBox="0 0 24 24"><rect x="3.5" y="10" width="17" height="10.5" rx="1.5" fill="currentColor"/><rect x="2.5" y="7" width="19" height="4" rx="1" fill="currentColor"/><path d="M12 7v13.5" stroke="var(--xmas-metal)" stroke-width="2.2"/><path d="M12 7C10.5 4 7 3.5 7 5.8 7 7 9.5 7 12 7s5 0 5-1.2C17 3.5 13.5 4 12 7Z" fill="none" stroke="var(--xmas-metal)" stroke-width="1.6"/></svg>`,
 };
 
 let adventOpened = new Set(loadJSON(ADVENT_KEY, []));
