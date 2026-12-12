@@ -170,7 +170,7 @@ function applyTheme(choice) {
   root.dataset.theme = theme.mode || autoMode();
   if (theme.christmas ?? christmasSeason()) root.dataset.season = "christmas";
   else delete root.dataset.season;
-  themeColorMeta.content = isDark() ? "#03211A" : "#0B7352"; // màu thanh trình duyệt trên điện thoại
+  themeColorMeta.content = isDark() ? "#052A20" : "#0B7352"; // màu thanh trình duyệt trên điện thoại
 }
 
 // Danh sách giao diện: ô màu xem trước + tên, giao diện đang dùng có dấu ✓

@@ -28,7 +28,7 @@
   color-scheme: light;
   /* Nền trang của 2 giao diện (cây thông Giáng sinh dùng màu nền của giao diện còn lại) */
   --bg-light: #E4EBDA;                   /* xanh xám nhạt, dịu mắt hơn Lime (#E5FCC2) */
-  --bg-dark: #03211A;
+  --bg-dark: #052A20;
   --bg: var(--bg-light);                 /* nền trang, hero, footer */
   --text: var(--veltra-forest);          /* chữ chính */
   --muted: #5b6b63;                      /* chữ gợi ý trong ô nhập */
@@ -72,30 +72,33 @@
   --bg: var(--bg-dark);
   --text: var(--veltra-lime);
   --muted: #9DB8A5;
-  --surface: #0C3328;
-  --surface-2: #134A3A;
-  --surface-2-hover: #1B5A47;
-  --control: #134A3A;
-  --control-hover: #1B5A47;
-  --dialog: #0C3328;
+  /* các lớp cách nhau rõ: nền -> panel -> ô / chip / vé; thẻ sản phẩm tối hơn panel (giống giao diện sáng),
+     thêm viền sáng mảnh --edge quanh panel và thẻ để không hòa vào nền */
+  --surface: #124837;
+  --surface-2: #1B5847;
+  --surface-2-hover: #23664F;
+  --control: #1B5847;
+  --control-hover: #23664F;
+  --dialog: #124837;
   --sidebar: #0B6045;
-  --card: #062A20;
-  --card-hover: #0A3A2D;
-  --deco: #0A3A2D;
+  --card: #082F23;
+  --card-hover: #0D3A2C;
+  --edge: rgba(229, 252, 194, 0.1);
+  --deco: #0F4636;
   --deco-2: var(--deco);
   --stitch: rgba(229, 252, 194, 0.3);
   --dot-1: var(--veltra-green);
   --dot-2: #7DD3A8;
   --dot-3: #1B5A47;
   --dot-4: #0E8A63;
-  --dot-5: #134A3A;
+  --dot-5: #1B5847;
   --weave-opacity: 0.2;
   --strong: var(--veltra-green);
   --strong-hover: #0E8A63;
   --strong-text: var(--veltra-white);
   --primary-hover: #0E8A63;
   --accent: #7DD3A8;
-  --line: #1F5545;
+  --line: #2B6B57;
   --line-soft: rgba(229, 252, 194, 0.18);
   --swatch-border: rgba(229, 252, 194, 0.5);
   --error: #FF9B8F;
@@ -245,6 +248,17 @@ body::after {
 .panel {
   background-color: var(--surface);
   border-radius: var(--radius-lg);
+}
+
+/* Giao diện tối (cả Đêm tuyết): viền sáng mảnh quanh panel và thẻ sản phẩm để tách khỏi nền.
+   outline (không dùng box-shadow) để giữ nguyên bóng đổ sẵn có của từng khối */
+:root[data-theme="dark"] .panel {
+  outline: 1px solid var(--edge);
+  outline-offset: -1px;
+}
+
+:root[data-theme="dark"] .product-card {
+  border-color: var(--edge);
 }
 
 /* ===== Khung trang: sidebar + nội dung ===== */
