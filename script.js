@@ -326,6 +326,7 @@ const COLORS = {
   hong:  "#E8B4A6",
   vang:  "#D4B04C",
   xanh:  "#4A6E8F",
+  reu:   "#6B7352",
   nhieu: "linear-gradient(135deg, #C0392B, #D4B04C, #4A6E8F)",
 };
 
@@ -343,6 +344,10 @@ const PRODUCTS = [
   { id: "ao-bomber",     category: "quan-ao", price: 549000, isNew: true,  color: "cam",   sizes: ["S", "M", "L"] },
   { id: "so-mi-denim",   category: "quan-ao", price: 329000, isNew: false, color: "xanh",  sizes: ["S", "M", "L", "XL"] },
   { id: "quan-jogger",   category: "quan-ao", price: 279000, isNew: true,  color: "hong",  sizes: ["S", "M"] },
+  { id: "ao-len-nau",     category: "quan-ao", price: 399000, isNew: true,  color: "nau",   sizes: ["S", "M", "L"] },
+  { id: "ao-kimono-hoa",  category: "quan-ao", price: 489000, isNew: true,  color: "do",    sizes: ["S", "M", "L"] },
+  { id: "quan-jean-dung", category: "quan-ao", price: 429000, isNew: false, color: "xanh",  sizes: ["S", "M", "L", "XL"] },
+  { id: "blazer-den",     category: "quan-ao", price: 790000, isNew: false, color: "den",   sizes: ["S", "M", "L", "XL"] },
 
   // Phụ kiện
   { id: "kinh-ram-tron",  category: "phu-kien", price: 289000,  kind: "kinh",    color: "vang", isNew: true },
@@ -351,6 +356,10 @@ const PRODUCTS = [
   { id: "balo-xanh-navy", category: "phu-kien", price: 459000,  kind: "tui",     color: "xanh", isNew: false },
   { id: "tui-xach-do",    category: "phu-kien", price: 989000,  kind: "tui",     color: "do",   isNew: true },
   { id: "tui-may-cam",    category: "phu-kien", price: 529000,  kind: "tui",     color: "cam",  isNew: false },
+  { id: "kinh-mat-meo",     category: "phu-kien", price: 319000,  kind: "kinh",    color: "den",  isNew: true },
+  { id: "mu-beret-do",      category: "phu-kien", price: 189000,  kind: "mu",      color: "do",   isNew: true },
+  { id: "dong-ho-mat-xanh", category: "phu-kien", price: 1590000, kind: "dong-ho", color: "vang", isNew: false },
+  { id: "tui-deo-cheo-den", category: "phu-kien", price: 690000,  kind: "tui",     color: "den",  isNew: false },
 
   // Giày dép
   { id: "sneaker-chunky",   category: "giay-dep", price: 790000,  color: "xam",   sizes: SHOE_SIZES(36, 42), isNew: true },
@@ -359,6 +368,10 @@ const PRODUCTS = [
   { id: "cao-got-den",      category: "giay-dep", price: 690000,  color: "den",   sizes: SHOE_SIZES(35, 39), isNew: true },
   { id: "giay-monk-nau",    category: "giay-dep", price: 1090000, color: "nau",   sizes: SHOE_SIZES(39, 43), isNew: false },
   { id: "cao-got-hoa-tiet", category: "giay-dep", price: 750000,  color: "xanh",  sizes: SHOE_SIZES(35, 39), isNew: false },
+  { id: "chelsea-da-lon",     category: "giay-dep", price: 1250000, color: "cam",  sizes: SHOE_SIZES(39, 43), isNew: true },
+  { id: "dep-xo-ngon-da",     category: "giay-dep", price: 420000,  color: "den",  sizes: SHOE_SIZES(36, 43), isNew: false },
+  { id: "giay-luoi-nhung",    category: "giay-dep", price: 890000,  color: "den",  sizes: SHOE_SIZES(38, 43), isNew: true },
+  { id: "sneaker-canvas-xam", category: "giay-dep", price: 450000,  color: "xam",  sizes: SHOE_SIZES(36, 43), isNew: false },
 
   // Nhiều hơn thế
   { id: "khan-len-soc",    category: "nhieu-hon", price: 249000, kind: "khan",      color: "nhieu", isNew: true },
@@ -367,6 +380,10 @@ const PRODUCTS = [
   { id: "tat-hoa-tiet",    category: "nhieu-hon", price: 89000,  kind: "tat",       color: "trang", isNew: true },
   { id: "tui-tote-canvas", category: "nhieu-hon", price: 129000, kind: "tui",       color: "kem",   isNew: false },
   { id: "mu-fedora",       category: "nhieu-hon", price: 320000, kind: "mu",        color: "nhieu", isNew: false },
+  { id: "khan-lua-hoa-tiet",  category: "nhieu-hon", price: 279000, kind: "khan",      color: "nhieu", isNew: true },
+  { id: "that-lung-xanh-reu", category: "nhieu-hon", price: 290000, kind: "that-lung", color: "reu",   isNew: false },
+  { id: "tui-xep-ly-kem",     category: "nhieu-hon", price: 590000, kind: "tui",       color: "kem",   isNew: true },
+  { id: "tat-len-van-thung",  category: "nhieu-hon", price: 99000,  kind: "tat",       color: "xam",   isNew: false },
 ];
 
 function findProduct(id) {

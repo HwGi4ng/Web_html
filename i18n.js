@@ -274,6 +274,7 @@ const TEXT = {
   "color.hong":     { vi: "Hồng", en: "Pink", zh: "粉色" },
   "color.vang":     { vi: "Vàng", en: "Yellow", zh: "黄色" },
   "color.xanh":     { vi: "Xanh", en: "Blue", zh: "蓝色" },
+  "color.reu":      { vi: "Xanh rêu", en: "Olive", zh: "橄榄绿" },
   "color.nhieu":    { vi: "Nhiều màu", en: "Multicolor", zh: "多色" },
 
   "kind.kinh":      { vi: "Kính", en: "Eyewear", zh: "眼镜" },
@@ -632,6 +633,42 @@ const PRODUCT_TEXT = {
       zh: "柔滑面料束脚裤，浅粉色，松紧腰舒适，裤脚收口利落。优雅又自在。",
     },
   },
+  "ao-len-nau": {
+    name: { vi: "Áo len dệt kim nâu", en: "Brown knit sweater", zh: "棕色针织毛衣" },
+    alt:  { vi: "Áo len dệt kim màu nâu treo trên móc trắng", en: "Brown knit sweater on a white hanger", zh: "挂在白色衣架上的棕色针织毛衣" },
+    desc: {
+      vi: "Áo len cổ tròn dáng rộng, sợi len pha mềm và ấm màu nâu hạt dẻ. Mặc riêng hay khoác ngoài sơ mi đều đẹp những ngày se lạnh.",
+      en: "Relaxed crew-neck sweater in a soft, warm chestnut-brown wool blend. Wear it alone or over a shirt on chilly days.",
+      zh: "宽松圆领毛衣，栗棕色混纺羊毛柔软保暖。单穿或叠穿衬衫都好看，适合微凉的日子。",
+    },
+  },
+  "ao-kimono-hoa": {
+    name: { vi: "Áo khoác kimono hoa đỏ", en: "Red floral kimono jacket", zh: "红色印花和服外套" },
+    alt:  { vi: "Áo kimono nền đỏ in hoa trắng hồng, tay rộng", en: "Red kimono with white and pink flowers and wide sleeves", zh: "红底白粉花卉宽袖和服" },
+    desc: {
+      vi: "Áo khoác kimono vải mềm rủ, nền đỏ in hoa lớn, tay rộng thoải mái. Khoác ngoài áo hai dây và quần jean là có ngay bộ đồ dạo phố nổi bật.",
+      en: "Soft, flowing kimono jacket with large flowers on red and roomy sleeves. Throw it over a cami and jeans for a standout street look.",
+      zh: "垂坠柔软的和服外套，红底大花图案，宽松袖型。搭配吊带和牛仔裤，就是吸睛的街头造型。",
+    },
+  },
+  "quan-jean-dung": {
+    name: { vi: "Quần jean ống đứng", en: "Straight-leg jeans", zh: "直筒牛仔裤" },
+    alt:  { vi: "Quần jean xanh đậm ống đứng trải phẳng trên vải trắng", en: "Dark blue straight-leg jeans laid flat on white fabric", zh: "平铺在白布上的深蓝色直筒牛仔裤" },
+    desc: {
+      vi: "Quần jean denim xanh đậm, cạp vừa, ống đứng không bó. Vải dày dặn mà vẫn mềm, mặc càng lâu càng đẹp màu.",
+      en: "Dark blue denim with a mid rise and a straight, relaxed leg. Sturdy yet soft, and the colour only gets better with wear.",
+      zh: "深蓝色丹宁，中腰直筒不紧身。面料厚实又柔软，越穿颜色越有味道。",
+    },
+  },
+  "blazer-den": {
+    name: { vi: "Áo blazer đen", en: "Black blazer", zh: "黑色西装外套" },
+    alt:  { vi: "Áo blazer đen treo trên móc trước vách gỗ", en: "Black blazer on a hanger against a log wall", zh: "挂在木墙前的黑色西装外套" },
+    desc: {
+      vi: "Blazer đen hai khuy, vai đứng dáng, lót trong mượt. Đi làm mặc cùng quần tây, đi chơi khoác ngoài áo thun và jean đều hợp.",
+      en: "Two-button black blazer with structured shoulders and a smooth lining. Pair it with trousers for work or throw it over a tee and jeans.",
+      zh: "双扣黑色西装外套，肩线挺括，内衬顺滑。上班配西裤，休闲搭T恤牛仔裤都合适。",
+    },
+  },
 
   // Phụ kiện
   "kinh-ram-tron": {
@@ -686,6 +723,42 @@ const PRODUCT_TEXT = {
       vi: "Túi đan mây thủ công phối nắp và quai da, mang hơi thở mùa hè. Đủ rộng cho điện thoại, ví và son.",
       en: "Handwoven rattan bag with a leather flap and strap – a breath of summer. Roomy enough for your phone, wallet and lipstick.",
       zh: "手工藤编包，搭配皮革翻盖和背带，满满夏日气息。可放下手机、钱包和口红。",
+    },
+  },
+  "kinh-mat-meo": {
+    name: { vi: "Kính mắt mèo kèm tròng râm", en: "Cat-eye glasses with clip-on shades", zh: "猫眼框眼镜（附夹片墨镜）" },
+    alt:  { vi: "Gọng kính mắt mèo màu đen và miếng tròng râm kẹp rời", en: "Black cat-eye frames with a separate clip-on sun lens", zh: "黑色猫眼镜框和可拆卸夹片墨镜" },
+    desc: {
+      vi: "Gọng kính mắt mèo nhựa đen bóng, đi kèm miếng tròng râm kẹp nam châm. Trong nhà đeo kính thường, ra nắng gắn tròng râm vào là xong.",
+      en: "Glossy black cat-eye frames with a magnetic clip-on sun lens. Wear them plain indoors and snap on the shades when you step into the sun.",
+      zh: "亮黑色猫眼镜框，附磁吸夹片墨镜。室内当普通眼镜，出门晒太阳时夹上墨镜片即可。",
+    },
+  },
+  "mu-beret-do": {
+    name: { vi: "Mũ beret dạ đỏ", en: "Red felt beret", zh: "红色呢料贝雷帽" },
+    alt:  { vi: "Mũ beret màu đỏ đội trên đầu ma-nơ-canh đen", en: "Red beret on a black mannequin head", zh: "戴在黑色模特头上的红色贝雷帽" },
+    desc: {
+      vi: "Mũ beret dạ len mềm màu đỏ tươi, viền trong êm. Điểm một chút màu cho bộ đồ mùa lạnh, đội lệch kiểu Pháp rất xinh.",
+      en: "Soft wool-felt beret in bright red with a comfortable inner band. Adds a pop of colour to winter outfits; wear it tilted for a French touch.",
+      zh: "柔软的鲜红色羊毛呢贝雷帽，内圈舒适。为冬日穿搭增添一抹亮色，斜戴更有法式味道。",
+    },
+  },
+  "dong-ho-mat-xanh": {
+    name: { vi: "Đồng hồ mặt xanh lục", en: "Emerald-dial watch", zh: "祖母绿表盘手表" },
+    alt:  { vi: "Đồng hồ dây kim loại vàng, mặt số xanh lục, đặt trên đế đá", en: "Gold-tone watch with an emerald dial on a stone stand", zh: "放在石质表座上的金色钢带祖母绿表盘手表" },
+    desc: {
+      vi: "Đồng hồ dây kim loại mạ vàng, mặt số xanh lục ánh kim với viền đính đá. Máy quartz chính xác, hợp cả đi làm lẫn dự tiệc.",
+      en: "Gold-tone bracelet watch with a shimmering emerald dial and a stone-set bezel. Precise quartz movement, right for the office or a party.",
+      zh: "金色钢带腕表，祖母绿光泽表盘配镶钻表圈。石英机芯走时精准，上班赴宴都适合。",
+    },
+  },
+  "tui-deo-cheo-den": {
+    name: { vi: "Túi đeo chéo da đen", en: "Black leather crossbody bag", zh: "黑色皮质斜挎包" },
+    alt:  { vi: "Túi đeo chéo nhỏ màu đen có khóa kéo, nền trắng", en: "Small black zip-top crossbody bag on a white background", zh: "白色背景上的黑色拉链小斜挎包" },
+    desc: {
+      vi: "Túi đeo chéo da đen gọn nhẹ, hai ngăn khóa kéo, dây đeo chỉnh được độ dài. Vừa điện thoại, ví và chìa khóa cho những ngày ra ngoài.",
+      en: "Compact black leather crossbody with two zip compartments and an adjustable strap. Fits your phone, wallet and keys for days out.",
+      zh: "小巧的黑色皮质斜挎包，两个拉链隔层，肩带长度可调。装得下手机、钱包和钥匙，出门很方便。",
     },
   },
 
@@ -744,6 +817,42 @@ const PRODUCT_TEXT = {
       zh: "鲜艳的热带叶片印花高跟鞋，9 厘米鞋跟。为单色穿搭瞬间增色。",
     },
   },
+  "chelsea-da-lon": {
+    name: { vi: "Chelsea boots da lộn", en: "Suede Chelsea boots", zh: "麂皮切尔西靴" },
+    alt:  { vi: "Đôi chelsea boots da lộn màu bò trên nền vải xanh navy", en: "Tan suede Chelsea boots on navy fabric", zh: "深蓝布面上的驼色麂皮切尔西靴" },
+    desc: {
+      vi: "Chelsea boots da lộn màu bò, thun co giãn hai bên, đế crepe sáng màu êm chân. Xỏ vào là đi, hợp quần jean lẫn quần tây.",
+      en: "Tan suede Chelsea boots with elastic side panels and a light, cushioned crepe sole. Slip on and go; great with jeans or trousers.",
+      zh: "驼色麂皮切尔西靴，两侧松紧设计，浅色绉胶底柔软舒适。一穿即走，配牛仔裤或西裤都好看。",
+    },
+  },
+  "dep-xo-ngon-da": {
+    name: { vi: "Dép xỏ ngón da", en: "Leather toe-post sandals", zh: "皮质夹趾凉鞋" },
+    alt:  { vi: "Đôi dép xỏ ngón da đen có quai nâu trên băng ghế sọc trắng", en: "Black leather toe-post sandals with brown straps on a white slatted bench", zh: "白色条纹长凳上的黑色棕带皮质夹趾凉鞋" },
+    desc: {
+      vi: "Dép xỏ ngón da đen, quai ngang phối da nâu, đế lót êm ôm chân. Đi biển hay dạo phố mùa hè đều thoải mái.",
+      en: "Black leather toe-post sandals with a brown leather cross strap and a cushioned, contoured footbed. Comfortable for the beach or summer strolls.",
+      zh: "黑色皮质夹趾凉鞋，横带拼接棕色皮革，鞋垫柔软贴脚。海边度假或夏日逛街都很舒适。",
+    },
+  },
+  "giay-luoi-nhung": {
+    name: { vi: "Giày lười nhung dệt", en: "Woven velvet loafers", zh: "编织丝绒乐福鞋" },
+    alt:  { vi: "Đôi giày lười nhung đen dệt họa tiết trên mặt bàn trắng", en: "Black patterned velvet loafers on a white surface", zh: "白色桌面上的黑色提花丝绒乐福鞋" },
+    desc: {
+      vi: "Giày lười nhung đen dệt họa tiết nổi, viền da bóng, lót trong mềm. Một đôi là đủ sang cho tiệc tối và những dịp đặc biệt.",
+      en: "Black velvet loafers with a raised woven pattern, glossy leather trim and a soft lining. Instantly dressy for evenings and special occasions.",
+      zh: "黑色提花丝绒乐福鞋，亮面皮革包边，内里柔软。晚宴和特别场合，一双就足够出彩。",
+    },
+  },
+  "sneaker-canvas-xam": {
+    name: { vi: "Sneaker vải xám viền đỏ", en: "Gray canvas sneakers", zh: "灰色帆布运动鞋" },
+    alt:  { vi: "Một chiếc sneaker vải xám có sọc đỏ trắng ở gót, nền trắng", en: "Gray canvas sneaker with a red and white heel stripe on a white background", zh: "白色背景上的灰色帆布运动鞋，鞋跟有红白条纹" },
+    desc: {
+      vi: "Sneaker cổ thấp vải canvas xám, gót phối sọc đỏ trắng, đế cao su trắng bám tốt. Nhẹ, thoáng, mang cả ngày không mỏi.",
+      en: "Low-top gray canvas sneakers with a red and white heel stripe and a grippy white rubber sole. Light and breathable for all-day wear.",
+      zh: "灰色低帮帆布鞋，鞋跟红白条纹拼接，白色橡胶底防滑。轻盈透气，穿一整天也不累。",
+    },
+  },
 
   // Nhiều hơn thế
   "khan-len-soc": {
@@ -798,6 +907,42 @@ const PRODUCT_TEXT = {
       vi: "Mũ fedora vành rộng đan cói, có nhiều màu để chọn. Che nắng tốt, hợp đi biển và dạo phố.",
       en: "Woven wide-brim fedora available in many colors. Great sun protection for the beach or a stroll in town.",
       zh: "草编宽檐爵士帽，多种颜色可选。遮阳效果好，适合海边度假和逛街。",
+    },
+  },
+  "khan-lua-hoa-tiet": {
+    name: { vi: "Khăn lụa họa tiết xích", en: "Chain-print silk scarf", zh: "链条印花丝巾" },
+    alt:  { vi: "Khăn lụa màu tím in họa tiết dây xích vàng", en: "Purple silk scarf printed with gold chains", zh: "印有金色链条图案的紫色丝巾" },
+    desc: {
+      vi: "Khăn lụa satin màu tím đậm in họa tiết dây xích vàng. Quàng cổ, buộc tóc hay thắt lên quai túi đều sang.",
+      en: "Deep purple satin silk scarf with a gold chain print. Wear it at the neck, in your hair or tied to a bag handle.",
+      zh: "深紫色缎面丝巾，印有金色链条图案。系在颈间、扎头发或绑在包带上都很有格调。",
+    },
+  },
+  "that-lung-xanh-reu": {
+    name: { vi: "Thắt lưng da lộn xanh rêu", en: "Olive suede belt", zh: "橄榄绿麂皮腰带" },
+    alt:  { vi: "Thắt lưng da lộn xanh rêu khóa đồng cuộn tròn trên nền trắng", en: "Coiled olive suede belt with a brass buckle on white", zh: "白色背景上卷起的橄榄绿麂皮铜扣腰带" },
+    desc: {
+      vi: "Thắt lưng da lộn màu xanh rêu, khóa đồng cổ điển, bản vừa 3,5 cm. Hợp quần jean, chinos và cả váy dáng dài.",
+      en: "Olive suede belt with a classic brass buckle and a 3.5 cm width. Works with jeans, chinos and even long dresses.",
+      zh: "橄榄绿麂皮腰带，经典黄铜扣，宽 3.5 厘米。适合牛仔裤、休闲裤，甚至长裙。",
+    },
+  },
+  "tui-xep-ly-kem": {
+    name: { vi: "Túi xếp ly dáng tròn", en: "Pleated round handbag", zh: "褶皱圆形手提包" },
+    alt:  { vi: "Túi xách tròn xếp ly màu kem có quai cong", en: "Cream pleated round handbag with a curved handle", zh: "带弧形提手的米色褶皱圆形手提包" },
+    desc: {
+      vi: "Túi xách dáng tròn xếp ly màu kem, quai cầm cong mảnh. Nhỏ xinh như một món trang sức, hợp đi tiệc và dạo phố cuối tuần.",
+      en: "Cream round handbag with sculpted pleats and a slim curved handle. As pretty as jewellery, perfect for parties and weekend outings.",
+      zh: "米色圆形褶皱手提包，配纤细弧形提手。小巧精致如饰品，适合派对和周末出游。",
+    },
+  },
+  "tat-len-van-thung": {
+    name: { vi: "Tất len vặn thừng", en: "Cable-knit wool socks", zh: "麻花针织羊毛袜" },
+    alt:  { vi: "Đôi tất len xám đan vặn thừng trên tấm vải trắng", en: "Gray cable-knit wool socks on a white sheet", zh: "白色床单上的灰色麻花羊毛袜" },
+    desc: {
+      vi: "Tất len cổ cao màu xám, đan vặn thừng dày và ấm. Mang ở nhà hay cùng boots đều êm chân suốt mùa lạnh.",
+      en: "Gray crew-length wool socks in a thick, warm cable knit. Cosy at home or under boots all winter long.",
+      zh: "灰色中筒羊毛袜，麻花针织厚实保暖。居家或搭配靴子，整个冬天都舒适。",
     },
   },
 };
