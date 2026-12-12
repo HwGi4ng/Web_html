@@ -18,26 +18,41 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-<!-- Áp giao diện sáng/tối và ngôn ngữ TRƯỚC khi vẽ trang, để không bị nháy khi tải.
-     Sáng/tối: lựa chọn đã lưu -> cài đặt của máy.
+<!-- Áp giao diện và ngôn ngữ TRƯỚC khi vẽ trang, để không bị nháy khi tải.
+     Giao diện: lựa chọn ở menu "Giao diện" (THEMES trong script.js). Chưa chọn = "Tự động":
+     sáng/tối theo máy, trang trí Giáng sinh tự bật từ 1/12 đến 6/1.
      Ngôn ngữ: khách đã chọn tiếng Anh / Trung thì tạm ẩn trang tới khi dịch xong
      (tự hiện lại sau 3 giây nếu script lỗi). -->
 <script>
   (function () {
     var root = document.documentElement;
-    var theme = null, lang = null;
-    try { theme = localStorage.getItem("veltra-theme"); lang = localStorage.getItem("veltra-lang"); } catch (e) {}
-    if (theme !== "dark" && theme !== "light") {
-      theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    }
-    root.setAttribute("data-theme", theme);
+    // Mã giao diện -> kiểu màu (data-theme). Giữ khớp với THEMES trong script.js.
+    var THEMES = { light: "light", dark: "dark", lime: "lime", "xmas-light": "light", "xmas-dark": "dark" };
+    var choice = null, oldMode = null, lang = null;
+    try {
+      choice = localStorage.getItem("veltra-theme-choice");
+      oldMode = localStorage.getItem("veltra-theme"); // nút sáng/tối cũ
+      lang = localStorage.getItem("veltra-lang");
+    } catch (e) {}
 
-    // Mùa Giáng sinh: tự bật từ 1/12 đến 6/1 (trang trí trong christmas.css).
-    // Xem thử ngoài mùa: thêm ?noel=1 vào địa chỉ trang, ?noel=0 để tắt.
-    var now = new Date(), month = now.getMonth() + 1;
-    var christmas = month === 12 || (month === 1 && now.getDate() <= 6);
-    var force = location.search.match(/[?&]noel=([01])/);
-    if (force) christmas = force[1] === "1";
+    var mode = THEMES[choice];
+    if (!mode) {
+      mode = oldMode === "dark" || oldMode === "light" ? oldMode
+        : window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    root.setAttribute("data-theme", mode);
+
+    // Trang trí Giáng sinh (christmas.css): theo giao diện đã chọn; "Tự động" thì theo mùa.
+    // Ở chế độ Tự động có thể xem thử: thêm ?noel=1 vào địa chỉ trang, ?noel=0 để tắt.
+    var christmas;
+    if (THEMES[choice]) {
+      christmas = choice.indexOf("xmas-") === 0;
+    } else {
+      var now = new Date(), month = now.getMonth() + 1;
+      christmas = month === 12 || (month === 1 && now.getDate() <= 6);
+      var force = location.search.match(/[?&]noel=([01])/);
+      if (force) christmas = force[1] === "1";
+    }
     if (christmas) root.setAttribute("data-season", "christmas");
     try { if (localStorage.getItem("veltra-snow") === "off") root.setAttribute("data-snow", "off"); } catch (e) {}
 
@@ -121,17 +136,19 @@
         </ul>
       </div>
 
-      <!-- Đổi giao diện sáng / tối -->
-      <button id="theme-button" class="theme-button" aria-label="Giao diện tối" aria-pressed="false" title="Chuyển sang giao diện tối"
-              data-i18n-attr="aria-label:theme.aria">
-        <svg class="icon-moon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-          <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-        </svg>
-        <svg class="icon-sun" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-          <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/>
-          <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-      </button>
+      <!-- Chọn giao diện (theme): danh sách giao diện nằm trong THEMES ở script.js -->
+      <div class="theme-switch">
+        <button id="theme-button" class="theme-button" aria-expanded="false" aria-controls="theme-menu"
+                aria-label="Giao diện" title="Giao diện" data-i18n-attr="aria-label:theme.menu; title:theme.menu">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.7-.9 1.7-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.8-.5-1.2 0-1 .8-1.8 1.8-1.8H16a5 5 0 0 0 5-5c0-4.6-4-8-9-8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="7.5" cy="11.5" r="1.4" fill="currentColor"/>
+            <circle cx="10.5" cy="7.2" r="1.4" fill="currentColor"/>
+            <circle cx="15.5" cy="7.8" r="1.4" fill="currentColor"/>
+          </svg>
+        </button>
+        <ul id="theme-menu" class="lang-menu theme-menu" aria-label="Chọn giao diện" data-i18n-attr="aria-label:theme.choose" hidden></ul>
+      </div>
       <button id="cart-button" class="cart-button" aria-label="Giỏ hàng, 0 sản phẩm">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
           <path d="M6 7h12l-1.2 12.2a1 1 0 0 1-1 .8H8.2a1 1 0 0 1-1-.8L6 7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>

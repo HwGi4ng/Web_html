@@ -74,12 +74,25 @@ function saveJSON(key, value) {
 }
 
 
-// ===== Theme: đổi giao diện sáng / tối =====
+// ===== Theme: menu "Giao diện" (chọn và nhớ giao diện) =====
 // Giao diện được áp sẵn bởi đoạn script nhỏ trong <head> (tránh nháy khi tải trang).
-// Chưa bấm nút lần nào -> đi theo cài đặt sáng/tối của máy, và tự đổi khi máy đổi.
+// Thêm giao diện mới: thêm 1 dòng vào THEMES, cùng mã đó trong đoạn script ở <head>,
+// tên "theme.<mã>" trong i18n.js, màu ô xem trước (.theme-swatch) và màu giao diện trong CSS.
+//   mode: kiểu màu (data-theme trong CSS); null = theo máy
+//   christmas: trang trí Giáng sinh (christmas.css); null = theo mùa (1/12 – 6/1)
+const THEMES = {
+  auto:         { mode: null,    christmas: null },
+  light:        { mode: "light", christmas: false },
+  dark:         { mode: "dark",  christmas: false },
+  lime:         { mode: "lime",  christmas: false }, // nền Lime nguyên bản của trang
+  "xmas-light": { mode: "light", christmas: true },  // Giáng sinh – Rừng thông
+  "xmas-dark":  { mode: "dark",  christmas: true },  // Giáng sinh – Đêm tuyết
+};
 
-const THEME_KEY = "veltra-theme";
+const THEME_KEY = "veltra-theme-choice";
+const OLD_THEME_KEY = "veltra-theme"; // nút sáng/tối cũ: chỉ còn dùng cho "Tự động" tới khi khách chọn lại
 const themeButton = document.getElementById("theme-button");
+const themeMenu = document.getElementById("theme-menu");
 const themeColorMeta = document.querySelector('meta[name="theme-color"]');
 const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
 
@@ -89,36 +102,109 @@ function isDark() {
 
 function savedTheme() {
   try {
-    const t = localStorage.getItem(THEME_KEY);
-    return t === "dark" || t === "light" ? t : null;
+    const choice = localStorage.getItem(THEME_KEY);
+    return THEMES[choice] ? choice : "auto";
   } catch {
-    return null;
+    return "auto";
   }
 }
 
-function applyTheme(theme) {
-  document.documentElement.dataset.theme = theme;
-  const dark = theme === "dark";
-  themeButton.setAttribute("aria-pressed", String(dark));
-  themeButton.title = t(dark ? "theme.toLight" : "theme.toDark");
-  themeColorMeta.content = dark ? "#03211A" : "#0B7352"; // màu thanh trình duyệt trên điện thoại
+let currentTheme = savedTheme();
+
+// "Tự động": sáng/tối theo nút cũ (nếu khách từng bấm) hoặc theo máy
+function autoMode() {
+  let old = null;
+  try {
+    old = localStorage.getItem(OLD_THEME_KEY);
+  } catch {
+    // không đọc được: theo máy
+  }
+  if (old === "dark" || old === "light") return old;
+  return systemDark.matches ? "dark" : "light";
 }
 
-themeButton.addEventListener("click", () => {
-  const next = isDark() ? "light" : "dark";
-  applyTheme(next);
+// Mùa Giáng sinh theo lịch; có thể xem thử bằng ?noel=1 / ?noel=0 trên địa chỉ trang
+function christmasSeason() {
+  const force = location.search.match(/[?&]noel=([01])/);
+  if (force) return force[1] === "1";
+  const now = new Date();
+  const month = now.getMonth() + 1;
+  return month === 12 || (month === 1 && now.getDate() <= 6);
+}
+
+function applyTheme(choice) {
+  const theme = THEMES[choice] || THEMES.auto;
+  const root = document.documentElement;
+  root.dataset.theme = theme.mode || autoMode();
+  if (theme.christmas ?? christmasSeason()) root.dataset.season = "christmas";
+  else delete root.dataset.season;
+  themeColorMeta.content = isDark() ? "#03211A" : "#0B7352"; // màu thanh trình duyệt trên điện thoại
+}
+
+// Danh sách giao diện: ô màu xem trước + tên, giao diện đang dùng có dấu ✓
+function renderThemeMenu() {
+  themeMenu.innerHTML = Object.keys(THEMES)
+    .map(
+      (key) => `
+      <li><button type="button" data-theme-choice="${key}"${key === currentTheme ? ' aria-current="true"' : ""}>
+        <span class="theme-swatch" data-swatch="${key}" aria-hidden="true"></span>
+        <span class="theme-name">${t("theme." + key)}${key === "auto" ? `<small>${t("theme.autoHint")}</small>` : ""}</span>
+      </button></li>`
+    )
+    .join("");
+}
+
+function setTheme(choice) {
+  currentTheme = choice;
   try {
-    localStorage.setItem(THEME_KEY, next);
+    localStorage.removeItem(OLD_THEME_KEY);
+    if (choice === "auto") localStorage.removeItem(THEME_KEY);
+    else localStorage.setItem(THEME_KEY, choice);
   } catch {
     // trình duyệt chặn lưu: vẫn đổi được trong lần xem này
   }
+  applyTheme(choice);
+  renderThemeMenu();
+  renderVouchers(); // hộp quà voucher chỉ có khi đang trang trí Giáng sinh
+  renderSnowButton();
+}
+
+function setThemeMenuOpen(open) {
+  themeMenu.hidden = !open;
+  themeButton.setAttribute("aria-expanded", String(open));
+}
+
+themeButton.addEventListener("click", () => {
+  const open = themeMenu.hidden;
+  setThemeMenuOpen(open);
+  if (open) themeMenu.querySelector('[aria-current="true"]')?.focus();
 });
 
-systemDark.addEventListener("change", (event) => {
-  if (!savedTheme()) applyTheme(event.matches ? "dark" : "light");
+themeMenu.addEventListener("click", (event) => {
+  const item = event.target.closest("[data-theme-choice]");
+  if (!item) return;
+  setTheme(item.dataset.themeChoice);
+  setThemeMenuOpen(false);
+  themeButton.focus();
 });
 
-applyTheme(isDark() ? "dark" : "light");
+// Esc hoặc bấm ra ngoài: đóng danh sách giao diện
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !themeMenu.hidden) {
+    setThemeMenuOpen(false);
+    themeButton.focus();
+  }
+});
+
+document.addEventListener("click", (event) => {
+  if (!themeMenu.hidden && !event.target.closest(".theme-switch")) setThemeMenuOpen(false);
+});
+
+systemDark.addEventListener("change", () => {
+  if (currentTheme === "auto") applyTheme("auto");
+});
+
+applyTheme(currentTheme);
 
 
 // ===== Sparkle: ngôi sao lấp lánh theo chuột (màu thương hiệu) =====
@@ -1230,7 +1316,9 @@ const PINES = [
 ];
 const PINE_PATH = "M50 0L66 30H58L78 62H68L90 98H78L100 134H56V160H44V134H0L22 98H10L32 62H22L42 30H34Z";
 
-if (isChristmas()) {
+// Rừng thông và tuyết luôn được tạo sẵn; christmas.css chỉ cho hiện khi đang trang trí Giáng sinh
+// (đổi giao diện ở menu là thấy ngay, không cần tải lại trang).
+{
   const forest = document.createElement("div");
   forest.className = "xmas-forest";
   forest.setAttribute("aria-hidden", "true");
@@ -1254,7 +1342,7 @@ function renderSnowButton() {
   snowButton.innerHTML = `<span aria-hidden="true">❄</span> ${t(snowOn() ? "xmas.snowOff" : "xmas.snowOn")}`;
 }
 
-if (isChristmas()) {
+{
   const layer = document.createElement("div");
   layer.className = "snow";
   layer.setAttribute("aria-hidden", "true");
@@ -1632,7 +1720,7 @@ function applyStaticText() {
 // (giỏ hàng, bộ lọc đã áp dụng, outfit đang hiện, size / số lượng đang chọn...)
 function renderLanguage() {
   applyStaticText();
-  applyTheme(isDark() ? "dark" : "light");
+  renderThemeMenu();
   document.querySelectorAll(".password-toggle").forEach(renderPasswordToggle);
   showAuthError(loginForm, "");
   showAuthError(registerForm, "");

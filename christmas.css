@@ -1,9 +1,9 @@
 /* =========================================================
    Veltra Atelier – christmas.css: trang trí Giáng sinh
 
-   Tự bật từ 1/12 đến 6/1: đoạn script trong <head> của index.html gắn
-   data-season="christmas" lên thẻ <html>. Ngoài mùa, mọi thứ ở đây không có tác dụng.
-   Xem thử ngoài mùa: thêm ?noel=1 vào địa chỉ trang (?noel=0 để tắt).
+   Bật khi thẻ <html> có data-season="christmas": khách chọn giao diện Giáng sinh ở menu
+   "Giao diện", hoặc đang để "Tự động" và trong mùa (1/12 – 6/1). Còn lại mọi thứ ở đây không có tác dụng.
+   Ở chế độ Tự động có thể xem thử: thêm ?noel=1 vào địa chỉ trang (?noel=0 để tắt).
 
    Giao diện sáng = "Rừng thông Veltra": giữ Lime/Forest, thêm đỏ berry + vàng ánh kim,
                     2 vòng tròn trang trí thành quả châu, tuyết rơi nhẹ.
@@ -35,6 +35,7 @@
 /* ===== Rừng thông phía sau nền: lắc lư nhẹ (script.js tạo các cây) =====
    Nằm cùng lớp với 2 quả châu, sau mọi nội dung; quả châu góc dưới phải che lên cây. */
 .xmas-forest {
+  display: none; /* chỉ hiện khi trang trí Giáng sinh */
   position: fixed;
   left: 0;
   right: 0;
@@ -45,6 +46,10 @@
   pointer-events: none;
   color: var(--tree);
   --s: 1; /* tỉ lệ kích thước cây (điện thoại nhỏ lại) */
+}
+
+:root[data-season="christmas"] .xmas-forest {
+  display: block;
 }
 
 .pine {
@@ -185,6 +190,7 @@
 
 /* ===== Tuyết rơi (script.js tạo các bông tuyết) ===== */
 .snow {
+  display: none; /* chỉ hiện khi trang trí Giáng sinh và khách không tắt tuyết */
   position: fixed;
   inset: 0;
   z-index: 5; /* trên nội dung, dưới ngôi sao lấp lánh / nút chat / cửa sổ bật lên */
@@ -212,7 +218,11 @@
   display: none;
 }
 
-:root[data-snow="off"] .snow {
+:root[data-season="christmas"] .snow {
+  display: block;
+}
+
+:root[data-season="christmas"][data-snow="off"] .snow {
   display: none;
 }
 
@@ -227,7 +237,7 @@
   font-family: var(--font-logo); /* Pinyon Script: luôn >= 48px */
   font-size: clamp(48px, 5vw, 64px);
   line-height: 1.1;
-  color: var(--xmas-accent);
+  color: var(--xmas-gold); /* vàng trên khối mở đầu xanh rừng: 5:1 trở lên */
 }
 
 .xmas-greeting::before,
@@ -257,16 +267,20 @@
   font: inherit;
   font-size: 14px;
   font-weight: 600;
-  color: var(--text);
-  background-color: var(--surface-2);
-  border: 2px solid var(--line-soft);
+  color: var(--hero-text); /* nằm trên khối mở đầu xanh rừng */
+  background-color: rgba(229, 252, 194, 0.1);
+  border: 2px solid rgba(229, 252, 194, 0.45);
   border-radius: 999px;
   cursor: pointer;
   transition: background-color 0.2s;
 }
 
 .snow-button:hover {
-  background-color: var(--surface-2-hover);
+  background-color: rgba(229, 252, 194, 0.22);
+}
+
+.snow-button:focus-visible {
+  outline-color: var(--veltra-lime);
 }
 
 /* ===== Nơ đỏ ở mục menu đang chọn ===== */
@@ -436,7 +450,7 @@
 
 /* ===== Người xem bật "giảm chuyển động": không tuyết, không lắc, không nhấp nháy ===== */
 @media (prefers-reduced-motion: reduce) {
-  .snow,
+  :root[data-season="christmas"] .snow,
   :root[data-season="christmas"] .snow-button[hidden],
   .snow-button {
     display: none;
