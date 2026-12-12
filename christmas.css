@@ -9,8 +9,9 @@
                     2 vòng tròn trang trí thành quả châu, tuyết rơi nhẹ.
    Giao diện tối  = "Đêm tuyết": tuyết dày hơn, dây đèn nhấp nháy trên đầu trang,
                     tuyết đọng trên menu, ánh trăng mờ phía trên.
-   Chung cho cả 2: chữ "Merry Christmas", nơ đỏ ở mục menu đang chọn,
-                    hộp quà chứa voucher ở Trang chủ, nút tắt/bật tuyết.
+   Chung cho cả 2: rừng thông lắc lư phía sau nền (cây mang màu nền của giao diện còn lại),
+                    kẹo bánh Noel bay theo chuột, chữ "Merry Christmas", nơ đỏ ở mục menu
+                    đang chọn, hộp quà chứa voucher ở Trang chủ, nút tắt/bật tuyết.
    ========================================================= */
 
 :root[data-season="christmas"] {
@@ -20,6 +21,7 @@
   --xmas-on-accent: var(--veltra-white);
   --bauble-1: var(--xmas-red);          /* quả châu góc trên trái */
   --bauble-2: var(--veltra-forest);     /* quả châu góc dưới phải */
+  --tree: var(--bg-dark);               /* cây thông: màu nền của giao diện còn lại */
 }
 
 :root[data-season="christmas"][data-theme="dark"] {
@@ -27,6 +29,46 @@
   --xmas-on-accent: var(--veltra-forest);
   --bauble-1: #5E1420;
   --bauble-2: #0A3A2D;
+  --tree: var(--bg-light);
+}
+
+/* ===== Rừng thông phía sau nền: lắc lư nhẹ (script.js tạo các cây) =====
+   Nằm cùng lớp với 2 quả châu, sau mọi nội dung; quả châu góc dưới phải che lên cây. */
+.xmas-forest {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  height: 320px;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--tree);
+  --s: 1; /* tỉ lệ kích thước cây (điện thoại nhỏ lại) */
+}
+
+.pine {
+  position: absolute;
+  bottom: -4px;
+  left: var(--x);
+  width: calc(var(--h) * var(--s) * 0.625);
+  height: calc(var(--h) * var(--s));
+  margin-left: calc(var(--h) * var(--s) * -0.3125); /* --x là giữa thân cây */
+  fill: currentColor;
+  transform-origin: 50% 100%; /* lắc quanh gốc */
+  animation: pine-sway 5.5s ease-in-out infinite alternate;
+}
+
+@keyframes pine-sway {
+  from { transform: rotate(-1.6deg); }
+  to   { transform: rotate(1.6deg); }
+}
+
+/* ===== Kẹo bánh Noel bay theo chuột (thay cho ngôi sao, xem createSparkle trong script.js) ===== */
+.sparkle.candy svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* ===== Quả châu: 2 vòng tròn trang trí có ánh sáng + dải vàng ===== */
@@ -383,6 +425,9 @@
     height: 24px;
     background-size: 96px 24px;
   }
+  .xmas-forest {
+    --s: 0.6;
+  }
   .xmas-lights::before,
   .xmas-lights::after {
     display: none;
@@ -401,6 +446,7 @@
   .gift-button.opening .gift-art,
   .gift-button.opening .gift-lid,
   .voucher-list.reveal .voucher,
+  .pine,
   .xmas-lights::before,
   .xmas-lights::after {
     animation: none;

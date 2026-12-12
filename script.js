@@ -126,18 +126,20 @@ applyTheme(isDark() ? "dark" : "light");
 const SPARKLE_SHAPES = ["✦", "✧", "★"];
 const SPARKLE_COLORS = ["#0B7352", "#0A4A37", "#053A2B", "#B9D9A0"];
 const SPARKLE_COLORS_DARK = ["#E5FCC2", "#B9D9A0", "#7DD3A8", "#0B7352"]; // nền tối: dùng màu sáng
-// Mùa Giáng sinh: thêm đỏ berry và vàng ánh kim
-const SPARKLE_COLORS_XMAS = ["#B3202E", "#D9B45A", "#0B7352", "#053A2B"];
-const SPARKLE_COLORS_XMAS_DARK = ["#D9B45A", "#F3D27A", "#E8606B", "#E5FCC2"];
+
+// Mùa Giáng sinh: ngôi sao thành kẹo bánh Noel
+// (kẹo gậy, kẹo bạc hà, bánh gừng hình người, bánh quy ngôi sao, bánh quy cây thông)
+const CANDY_SHAPES = [
+  `<svg viewBox="0 0 32 32"><g fill="none" stroke-width="5"><path d="M19 29V12a5.5 5.5 0 0 0-11 0v3" stroke="#8E1A24" stroke-width="7" stroke-linecap="round"/><path d="M19 29V12a5.5 5.5 0 0 0-11 0v3" stroke="#fff" stroke-linecap="round"/><path d="M19 29V12a5.5 5.5 0 0 0-11 0v3" stroke="#D42A3A" stroke-dasharray="3.2 3.2"/></g></svg>`,
+  `<svg viewBox="0 0 32 32"><path d="M7 16 1.5 11v10Z M25 16l5.5-5v10Z" fill="#F4A3AA"/><circle cx="16" cy="16" r="9.5" fill="#fff" stroke="#8E1A24"/><path d="M16 16V6.5a9.5 9.5 0 0 1 8.2 4.7Z M16 16h9.5a9.5 9.5 0 0 1-4.7 8.2Z M16 16v9.5a9.5 9.5 0 0 1-8.2-4.7Z M16 16H6.5a9.5 9.5 0 0 1 4.7-8.2Z" fill="#D42A3A"/></svg>`,
+  `<svg viewBox="0 0 32 32"><path d="M16 2.5a5 5 0 0 1 3.6 8.5H25a2.6 2.6 0 0 1 0 5.2h-4.3l2.7 9.6a2.6 2.6 0 0 1-4.9 1.7L16 22.6l-2.5 4.9a2.6 2.6 0 0 1-4.9-1.7l2.7-9.6H7a2.6 2.6 0 0 1 0-5.2h5.4A5 5 0 0 1 16 2.5Z" fill="#B8733A" stroke="#7A4A22" stroke-width=".8"/><circle cx="14.3" cy="6.8" r=".9" fill="#fff"/><circle cx="17.7" cy="6.8" r=".9" fill="#fff"/><path d="M14.2 9q1.8 1.3 3.6 0 M6.5 12.4l1 1.4 1-1.4 1 1.4 M22.5 12.4l1 1.4 1-1.4 1 1.4" fill="none" stroke="#fff" stroke-width=".9" stroke-linecap="round"/><circle cx="16" cy="14.5" r="1.1" fill="#D42A3A"/><circle cx="16" cy="18.3" r="1.1" fill="#0B7352"/></svg>`,
+  `<svg viewBox="0 0 32 32"><path d="M16 2.5l4.1 8.6 9.4 1.2-6.9 6.5 1.8 9.3L16 23.6l-8.4 4.5 1.8-9.3-6.9-6.5 9.4-1.2Z" fill="#E2BE68" stroke="#A8832F" stroke-linejoin="round"/><path d="M16 8.5l2.2 4.6 5 .6-3.7 3.5 1 5L16 19.8l-4.5 2.4 1-5-3.7-3.5 5-.6Z" fill="none" stroke="#fff" stroke-dasharray="1.5 1.2"/><circle cx="16" cy="15.8" r="1.6" fill="#D42A3A"/></svg>`,
+  `<svg viewBox="0 0 32 32"><rect x="14" y="24" width="4" height="5" rx="1" fill="#8B5A2B"/><path d="M16 2.5 25 13h-3.5l6 11h-23l6-11H7Z" fill="#0B7352" stroke="#05402F" stroke-width=".8" stroke-linejoin="round"/><path d="M10.5 13.5q5.5 3 11 0 M8 20q8 3.5 16 0" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/><circle cx="16" cy="9.5" r="1.2" fill="#D42A3A"/><circle cx="12" cy="17.5" r="1.2" fill="#D42A3A"/><circle cx="20" cy="17" r="1.2" fill="#E2BE68"/><circle cx="14" cy="22.3" r="1.1" fill="#E2BE68"/><circle cx="19.5" cy="22.5" r="1.1" fill="#D42A3A"/></svg>`,
+];
 
 // Đang trong mùa Giáng sinh? (đoạn script trong <head> gắn data-season, xem christmas.css)
 function isChristmas() {
   return document.documentElement.dataset.season === "christmas";
-}
-
-function sparkleColors() {
-  if (isChristmas()) return isDark() ? SPARKLE_COLORS_XMAS_DARK : SPARKLE_COLORS_XMAS;
-  return isDark() ? SPARKLE_COLORS_DARK : SPARKLE_COLORS;
 }
 const SPARKLE_DELAY = 40;
 let lastSparkle = 0;
@@ -145,11 +147,19 @@ let lastSparkle = 0;
 function createSparkle(x, y) {
   const sparkle = document.createElement("span");
   sparkle.className = "sparkle";
-  sparkle.textContent = pickRandom(SPARKLE_SHAPES);
+  if (isChristmas()) {
+    sparkle.classList.add("candy");
+    sparkle.innerHTML = pickRandom(CANDY_SHAPES);
+    const size = 16 + Math.random() * 14 + "px";
+    sparkle.style.width = size;
+    sparkle.style.height = size;
+  } else {
+    sparkle.textContent = pickRandom(SPARKLE_SHAPES);
+    sparkle.style.color = pickRandom(isDark() ? SPARKLE_COLORS_DARK : SPARKLE_COLORS);
+    sparkle.style.fontSize = 10 + Math.random() * 14 + "px";
+  }
   sparkle.style.left = x + "px";
   sparkle.style.top = y + "px";
-  sparkle.style.color = pickRandom(sparkleColors());
-  sparkle.style.fontSize = 10 + Math.random() * 14 + "px";
   sparkle.style.setProperty("--dx", (Math.random() - 0.5) * 80 + "px");
   document.body.appendChild(sparkle);
   sparkle.addEventListener("animationend", () => sparkle.remove());
@@ -1210,6 +1220,26 @@ giftButton.addEventListener("click", () => {
     setTimeout(() => voucherList.classList.remove("reveal"), 1000);
   }, reduce ? 0 : 650);
 });
+
+// Rừng thông phía sau nền, lắc lư nhẹ (màu và chuyển động trong christmas.css).
+// Mỗi cây: [vị trí giữa thân theo % chiều ngang, chiều cao px, số giây cho 1 lần lắc]
+const PINES = [
+  [1, 230, 5.6], [6, 165, 6.3], [11, 265, 4.9], [17, 190, 5.9], [23, 150, 6.6], [29, 240, 5.2],
+  [36, 180, 6.1], [43, 215, 5.4], [50, 160, 6.5], [57, 255, 5.0], [64, 175, 6.2], [71, 225, 5.3],
+  [78, 160, 6.4], [85, 250, 5.1], [92, 185, 5.8], [98, 225, 5.5],
+];
+const PINE_PATH = "M50 0L66 30H58L78 62H68L90 98H78L100 134H56V160H44V134H0L22 98H10L32 62H22L42 30H34Z";
+
+if (isChristmas()) {
+  const forest = document.createElement("div");
+  forest.className = "xmas-forest";
+  forest.setAttribute("aria-hidden", "true");
+  forest.innerHTML = PINES.map(
+    ([x, h, sway], i) =>
+      `<svg class="pine" viewBox="0 0 100 160" style="--x:${x}%; --h:${h}px; animation-duration:${sway}s; animation-delay:${-i * 0.8}s"><path d="${PINE_PATH}"/></svg>`
+  ).join("");
+  document.body.prepend(forest); // đứng trước quả châu góc dưới phải (body::after) -> quả châu che lên cây
+}
 
 // Tuyết rơi: 60 bông (giao diện sáng chỉ hiện một nửa), tắt được và nhớ lựa chọn
 const SNOW_KEY = "veltra-snow";

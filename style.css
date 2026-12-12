@@ -26,7 +26,10 @@
   /* Màu theo vai trò – giao diện SÁNG (mặc định).
      CSS bên dưới chỉ dùng các biến này, nên đổi giao diện = đổi giá trị biến. */
   color-scheme: light;
-  --bg: var(--veltra-lime);              /* nền trang, hero, footer */
+  /* Nền trang của 2 giao diện (cây thông Giáng sinh dùng màu nền của giao diện còn lại) */
+  --bg-light: #E4EBDA;                   /* xanh xám nhạt, dịu mắt hơn Lime (#E5FCC2) */
+  --bg-dark: #03211A;
+  --bg: var(--bg-light);                 /* nền trang, hero, footer */
   --text: var(--veltra-forest);          /* chữ chính */
   --muted: #5b6b63;                      /* chữ gợi ý trong ô nhập */
   --surface: var(--veltra-gray);         /* panel, thanh trên, mục menu */
@@ -34,7 +37,7 @@
   --surface-2-hover: var(--veltra-lime);
   --control: var(--veltra-gray);         /* nút vuông nhỏ (✕, −, +) */
   --control-hover: var(--veltra-white);
-  --dialog: var(--veltra-lime);          /* nền cửa sổ bật lên */
+  --dialog: var(--bg-light);             /* nền cửa sổ bật lên */
   --sidebar: var(--veltra-green);
   --card: var(--veltra-forest);          /* thẻ sản phẩm, ô ảnh, khối tối */
   --card-hover: var(--veltra-forest-2);
@@ -55,7 +58,7 @@
 /* Giao diện TỐI: nền Forest rất đậm, chữ Lime; giữ màu Green cho nút chính */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #03211A;
+  --bg: var(--bg-dark);
   --text: var(--veltra-lime);
   --muted: #9DB8A5;
   --surface: #0C3328;
@@ -1564,7 +1567,7 @@ a.product-body:focus-visible {
   margin: 0 auto;
   padding: 0 16px 8px;
   text-align: center;
-  /* nền Lime để chữ không chìm vào vòng tròn Forest */
+  /* nền trang để chữ không chìm vào vòng tròn Forest / rừng thông phía sau */
   background-color: var(--bg);
   border-radius: var(--radius-lg);
   animation: fade-up 0.8s ease-out both;
