@@ -21,8 +21,8 @@ const SHOP_FANPAGE = "https://www.facebook.com/profile.php?id=61597376874207";
 //         "amount"  = giảm một số tiền cố định
 //   min: giá trị đơn tối thiểu (đồng)
 //   category: chỉ áp dụng cho 1 danh mục (bỏ dòng này = mọi sản phẩm)
-//   until: ngày hết hạn (năm-tháng-ngày), qua ngày này voucher tự ẩn
-// Lưu ý: giỏ hàng và đặt hàng CHƯA tự trừ tiền theo mã, phần này mới chỉ hiển thị.
+//   until: ngày hết hạn (năm-tháng-ngày), qua ngày này voucher tự ẩn và không nhập được nữa
+// Khách nhập mã ở bước đặt hàng; mã riêng của 1 danh mục chỉ tính trên các món thuộc danh mục đó.
 const VOUCHERS = [
   { code: "NOEL15",    type: "percent", value: 15,     max: 150000, min: 599000, until: "2026-12-25" },
   { code: "GIAY100K",  type: "amount",  value: 100000, min: 990000, category: "giay-dep", until: "2026-12-31" },
@@ -778,12 +778,18 @@ function escapeHTML(text) {
   return String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 }
 
+function orderSubtotal(lines) {
+  return lines.reduce((sum, l) => sum + l.product.price * l.qty, 0);
+}
+
 function openCheckout(lines, source) {
-  pendingOrder = { lines, source };
+  pendingOrder = { lines, source, voucher: null };
   checkoutItems.innerHTML = lines
     .map((l) => `<li><span>${orderLineText(l)}</span><strong>${formatPrice(l.product.price * l.qty)}</strong></li>`)
     .join("");
-  checkoutTotal.textContent = formatPrice(lines.reduce((sum, l) => sum + l.product.price * l.qty, 0));
+  voucherInput.value = "";
+  showVoucherMessage("");
+  renderCheckoutTotals();
 
   checkoutForm.reset();
   // điền sẵn tên từ hồ sơ / tài khoản, số điện thoại nếu đăng nhập bằng số điện thoại
@@ -803,13 +809,15 @@ checkoutForm.addEventListener("submit", (event) => {
 
   const data = new FormData(checkoutForm);
   const code = "VLT-" + Date.now().toString(36).toUpperCase().slice(-6);
-  const total = pendingOrder.lines.reduce((sum, l) => sum + l.product.price * l.qty, 0);
+  const applied = pendingOrder.voucher;
+  const total = orderSubtotal(pendingOrder.lines) - (applied ? applied.discount : 0);
 
   document.getElementById("order-code").textContent = code;
   // Chữ khách gõ được chống chèn mã HTML trước khi điền vào câu
   const field = (name) => escapeHTML(data.get(name));
   document.getElementById("order-summary").innerHTML = `
     ${pendingOrder.lines.map((l) => `<p>${orderLineText(l)}</p>`).join("")}
+    ${applied ? `<p>${t("order.voucher", { code: applied.voucher.code, v: formatPrice(applied.discount) })}</p>` : ""}
     <p><strong>${t("order.total", { v: formatPrice(total) })}</strong></p>
     <p>${t("order.recipient", { v: `${field("name")} · ${field("phone")}` })}</p>
     <p>${t("order.address", { v: field("address") })}</p>
@@ -826,6 +834,93 @@ checkoutForm.addEventListener("submit", (event) => {
   checkoutStep.hidden = true;
   checkoutDone.hidden = false;
   checkoutDialog.scrollTop = 0;
+});
+
+
+// ===== Mã voucher ở bước đặt hàng (danh sách mã: VOUCHERS ở đầu file) =====
+
+const voucherInput = document.getElementById("voucher-input");
+const voucherApply = document.getElementById("voucher-apply");
+const voucherMessage = document.getElementById("voucher-message");
+const checkoutBreakdown = document.getElementById("checkout-breakdown");
+
+// Kiểm tra mã cho đơn đang đặt: trả về { voucher, discount } hoặc { error }.
+// Mã riêng của 1 danh mục chỉ tính trên các món thuộc danh mục đó.
+function checkVoucher(code, lines) {
+  const v = VOUCHERS.find((x) => x.code === code);
+  if (!v) return { error: t("checkout.voucherWrong") };
+  if (!activeVouchers().includes(v)) return { error: t("checkout.voucherExpired") };
+
+  const eligible = orderSubtotal(lines.filter((l) => !v.category || l.product.category === v.category));
+  const cat = v.category ? categoryName(v.category) : "";
+  if (v.category && eligible === 0) return { error: t("checkout.voucherCategory", { cat }) };
+  if (eligible < (v.min || 0)) {
+    const key = v.category ? "checkout.voucherMinCat" : "checkout.voucherMin";
+    return { error: t(key, { cat, min: formatPrice(v.min), gap: formatPrice(v.min - eligible) }) };
+  }
+  return { voucher: v, discount: voucherDiscount(v, eligible) };
+}
+
+function showVoucherMessage(text, isError = false) {
+  voucherMessage.textContent = text;
+  voucherMessage.classList.toggle("error", isError);
+  if (isError) voucherInput.setAttribute("aria-invalid", "true");
+  else voucherInput.removeAttribute("aria-invalid");
+}
+
+// Tạm tính, dòng giảm giá (khi đã áp mã) và tổng cộng
+function renderCheckoutTotals() {
+  const subtotal = orderSubtotal(pendingOrder.lines);
+  const applied = pendingOrder.voucher;
+  checkoutBreakdown.innerHTML = applied
+    ? `<p><span>${t("checkout.subtotal")}</span><span>${formatPrice(subtotal)}</span></p>
+       <p class="order-discount"><span>${t("checkout.discount", { code: applied.voucher.code })}</span><span>−${formatPrice(applied.discount)}</span></p>`
+    : "";
+  checkoutTotal.textContent = formatPrice(subtotal - (applied ? applied.discount : 0));
+  voucherInput.readOnly = Boolean(applied);
+  voucherApply.textContent = t(applied ? "checkout.removeVoucher" : "checkout.apply");
+}
+
+// Bấm "Áp dụng" (hoặc Enter trong ô mã); đã có mã thì nút thành "Bỏ mã"
+function applyVoucher() {
+  if (pendingOrder.voucher) {
+    pendingOrder.voucher = null;
+    voucherInput.value = "";
+    showVoucherMessage("");
+    renderCheckoutTotals();
+    voucherInput.focus();
+    return;
+  }
+
+  const code = voucherInput.value.trim().toUpperCase();
+  voucherInput.value = code;
+  if (!code) {
+    showVoucherMessage(t("checkout.voucherEmpty"), true);
+    voucherInput.focus();
+    return;
+  }
+
+  const result = checkVoucher(code, pendingOrder.lines);
+  if (result.error) {
+    showVoucherMessage(result.error, true);
+    return;
+  }
+  pendingOrder.voucher = result;
+  showVoucherMessage(t("checkout.voucherOk", { code, v: formatPrice(result.discount) }));
+  renderCheckoutTotals();
+}
+
+voucherApply.addEventListener("click", applyVoucher);
+
+voucherInput.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter") return;
+  event.preventDefault();
+  if (!pendingOrder.voucher) applyVoucher();
+});
+
+// Gõ lại mã sau khi báo lỗi: xoá lời báo lỗi cũ
+voucherInput.addEventListener("input", () => {
+  if (voucherMessage.classList.contains("error")) showVoucherMessage("");
 });
 
 

@@ -2002,6 +2002,71 @@ a.product-body:focus-visible {
   font-size: 22px;
 }
 
+/* ===== Ô nhập mã voucher ở bước đặt hàng ===== */
+.voucher-field {
+  margin-top: 16px;
+}
+
+.voucher-row {
+  display: flex;
+  gap: 8px;
+}
+
+.voucher-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* mã luôn hiện chữ in hoa (chữ gợi ý thì không) */
+.voucher-row input:not(:placeholder-shown) {
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+/* đã áp mã: ô khoá lại, muốn đổi thì bấm "Bỏ mã" */
+.voucher-row input:read-only {
+  border-color: var(--accent);
+  border-style: dashed;
+}
+
+.voucher-row .btn-secondary {
+  flex: none;
+  border: 2px solid var(--line);
+}
+
+.voucher-message {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.voucher-message:empty {
+  display: none;
+}
+
+.voucher-message.error {
+  color: var(--error);
+}
+
+.order-breakdown:not(:empty) {
+  margin-top: 12px;
+}
+
+.order-breakdown p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0;
+  font-size: 15px;
+}
+
+.order-discount {
+  font-weight: 600;
+  color: var(--accent);
+}
+
 .order-summary {
   margin: 12px 0;
   padding: 12px;

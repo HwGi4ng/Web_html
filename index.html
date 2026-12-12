@@ -548,6 +548,21 @@
   <!-- Bước 1: xem lại đơn + điền thông tin -->
   <div id="checkout-step">
     <ul id="checkout-items" class="order-items"></ul>
+
+    <!-- Mã voucher: nằm ngoài form để Enter trong ô mã chỉ áp mã, không gửi đơn -->
+    <div class="field voucher-field">
+      <label for="voucher-input" data-i18n="checkout.voucher">Mã voucher</label>
+      <div class="voucher-row">
+        <input id="voucher-input" type="text" maxlength="20" autocomplete="off" spellcheck="false" autocapitalize="characters"
+               placeholder="Nhập hoặc dán mã" aria-describedby="voucher-message"
+               data-i18n-attr="placeholder:checkout.voucherHint">
+        <button id="voucher-apply" type="button" class="btn-secondary">Áp dụng</button>
+      </div>
+      <p id="voucher-message" class="voucher-message" role="status"></p>
+    </div>
+
+    <!-- Tạm tính + dòng giảm giá (chỉ hiện khi đã áp mã) -->
+    <div id="checkout-breakdown" class="order-breakdown"></div>
     <div class="cart-total">
       <span data-i18n="common.total">Tổng cộng</span>
       <strong id="checkout-total">0đ</strong>
