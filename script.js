@@ -535,7 +535,8 @@ function renderFilters() {
 }
 
 // badge: nhãn nhỏ nằm trên ảnh (trang voucher: số tiền được giảm / cần mua thêm)
-function productCard(p, badge = "") {
+// deal: giá sau voucher hiện trên thẻ (mặc định: mã giảm nhiều nhất; trang voucher: mã đang xem)
+function productCard(p, badge = "", deal = voucherDeal(p)) {
   const name = pName(p);
   return `
     <article class="product-card">
@@ -544,7 +545,7 @@ function productCard(p, badge = "") {
         ${badge}
         <img src="images/products/${p.id}.jpg" alt="${escapeHTML(pAlt(p))}" loading="lazy" width="400" height="400">
         <span class="name">${name}${p.isNew ? `<span class="tag">${t("card.new")}</span>` : ""}</span>
-        <span class="price">${formatPrice(p.price)}</span>
+        <span class="price${deal ? " has-deal" : ""}">${priceHTML(p, deal)}</span>
       </a>
       <button class="add-to-cart" data-id="${p.id}" aria-label="${escapeHTML(t("card.add", { name }))}">+</button>
     </article>`;
@@ -615,6 +616,7 @@ filterForm.addEventListener("reset", () => {
 
 const detailImg = document.getElementById("detail-img");
 const detailPrice = document.getElementById("detail-price");
+const detailDeal = document.getElementById("detail-deal");
 const detailName = document.getElementById("detail-name");
 const detailDesc = document.getElementById("detail-desc");
 const detailSpecs = document.getElementById("detail-specs");
@@ -629,7 +631,14 @@ function renderDetail(p) {
 // Phần chữ của trang chi tiết (gọi lại khi đổi ngôn ngữ, không đụng tới size / số lượng đã chọn)
 function renderDetailText(p) {
   detailImg.alt = pAlt(p);
-  detailPrice.textContent = formatPrice(p.price);
+
+  // Giá: có mã dùng được -> giá gốc gạch ngang + giá sau mã + "−12%", bên dưới là mã để sao chép
+  const deal = voucherDeal(p);
+  detailPrice.innerHTML = priceHTML(p, deal) + (deal ? `<span class="price-off">−${Math.round((deal.save / p.price) * 100)}%</span>` : "");
+  detailPrice.classList.toggle("has-deal", Boolean(deal));
+  detailDeal.hidden = !deal;
+  detailDeal.innerHTML = deal ? `<span>${t("deal.note", { v: formatPrice(deal.save) })}</span>${copyButton(deal.v.code, "price-copy")}` : "";
+
   detailName.innerHTML = pName(p) + (p.isNew ? `<span class="tag">${t("card.new")}</span>` : "");
   detailDesc.textContent = pDesc(p);
 
@@ -653,7 +662,7 @@ function renderDetailText(p) {
           <img src="images/products/${x.id}.jpg" alt="" loading="lazy" width="64" height="64">
           <span>
             <span class="suggest-name">${pName(x)}</span>
-            <span class="suggest-price">${formatPrice(x.price)}</span>
+            <span class="suggest-price">${priceHTML(x)}</span>
           </span>
         </a>
       </li>`
@@ -1249,6 +1258,23 @@ function formatDate(isoDate) {
   return new Date(isoDate + "T00:00:00").toLocaleDateString(LANGUAGES[lang].locale, { day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
+// Nút sao chép mã: mã + biểu tượng, chép xong đổi thành "Đã chép ✓" (xử lý bấm: onVoucherCopy)
+function copyButton(code, extraClass = "") {
+  return `
+          <button type="button" class="voucher-copy${extraClass ? " " + extraClass : ""}" data-code="${code}">
+            <span class="visually-hidden">${t("voucher.copy")}</span>
+            <span class="voucher-code">${code}</span>
+            <span class="voucher-done" aria-hidden="true">${t("voucher.done")}</span>
+            <svg class="icon-copy" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
+              <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            <svg class="icon-check" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>`;
+}
+
 // 1 vé voucher có nút bấm để sao chép mã (cột Voucher, lịch Advent, Easter egg).
 // withLink: cả vé là đường dẫn tới trang "sản phẩm dùng được mã" (#voucher/<mã>);
 // nút sao chép nằm phía trên đường dẫn nên vẫn bấm riêng được.
@@ -1267,20 +1293,30 @@ function voucherTicket(v, withLink = true) {
           <p class="voucher-title">${voucherTitle(v)}</p>
           ${terms.map((line) => `<p class="voucher-terms">${line}</p>`).join("")}
           ${withLink ? `<a class="voucher-link" href="#voucher/${v.code}">${t("voucher.view")}<span class="visually-hidden"> (${v.code})</span><span aria-hidden="true"> ›</span></a>` : ""}
-          <button type="button" class="voucher-copy" data-code="${v.code}">
-            <span class="visually-hidden">${t("voucher.copy")}</span>
-            <span class="voucher-code">${v.code}</span>
-            <span class="voucher-done" aria-hidden="true">${t("voucher.done")}</span>
-            <svg class="icon-copy" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-              <rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
-              <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2"/>
-            </svg>
-            <svg class="icon-check" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-              <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </button>
+          ${copyButton(v.code)}
         </div>
       </li>`;
+}
+
+// Mã công khai giảm nhiều nhất khi mua riêng món này (giá món đã đủ đơn tối thiểu); không có: null
+function bestVoucherFor(p) {
+  return vouchersFor(p)
+    .filter((v) => p.price >= (v.min || 0))
+    .reduce((best, v) => (!best || voucherDiscount(v, p.price) > voucherDiscount(best, p.price) ? v : best), null);
+}
+
+// Giá khi mua riêng món p với mã v: { v, save, after }; mã không dùng được cho món này: null
+function voucherDeal(p, v = bestVoucherFor(p)) {
+  if (!v || p.price < (v.min || 0) || (v.category && v.category !== p.category)) return null;
+  const save = voucherDiscount(v, p.price);
+  return { v, save, after: p.price - save };
+}
+
+// Giá trên thẻ sản phẩm, gợi ý, trang chi tiết: có mã thì giá gốc gạch ngang (nhỏ) + giá sau mã (to, nổi bật)
+function priceHTML(p, deal = voucherDeal(p)) {
+  if (!deal) return formatPrice(p.price);
+  return `<s class="price-old"><span class="visually-hidden">${t("price.old")} </span>${formatPrice(p.price)}</s>` +
+    `<span class="price-new"><span class="visually-hidden">${t("price.with", { code: deal.v.code })} </span>${formatPrice(deal.after)}</span>`;
 }
 
 // Ô nhắc voucher trên thẻ sản phẩm (hiện khi rê chuột / chọn bằng bàn phím).
@@ -1295,10 +1331,9 @@ function voucherTip(p) {
     .map((v) => `<li><span class="tip-code">${v.code}</span> ${voucherShort(v)}</li>`)
     .join("");
 
-  const usable = list.filter((v) => p.price >= (v.min || 0));
+  const best = bestVoucherFor(p);
   let note;
-  if (usable.length) {
-    const best = usable.reduce((a, b) => (voucherDiscount(b, p.price) > voucherDiscount(a, p.price) ? b : a));
+  if (best) {
     note = t("tip.save", { code: best.code, v: formatPrice(voucherDiscount(best, p.price)) });
   } else {
     const next = list.reduce((a, b) => (b.min < a.min ? b : a));
@@ -1351,6 +1386,7 @@ async function onVoucherCopy(event) {
 }
 
 voucherList.addEventListener("click", onVoucherCopy);
+detailDeal.addEventListener("click", onVoucherCopy); // mã dưới giá ở trang chi tiết
 
 
 // ===== Trang voucher (#voucher/<mã>): các sản phẩm dùng được 1 mã =====
@@ -1429,7 +1465,7 @@ function renderVoucherPage() {
     t("vpage.how"),
   ].filter(Boolean).join(" ");
   voucherPageTicket.innerHTML = voucherTicket(v, false);
-  voucherPageGrid.innerHTML = list.map((p) => productCard(p, voucherBadge(v, p))).join("");
+  voucherPageGrid.innerHTML = list.map((p) => productCard(p, voucherBadge(v, p), voucherDeal(p, v))).join("");
   renderVoucherCart();
 }
 

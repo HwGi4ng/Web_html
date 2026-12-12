@@ -239,6 +239,10 @@ const TEXT = {
     en: "He dropped a secret voucher for sharp eyes like yours:",
     zh: "他给眼尖的你掉下了一张神秘优惠券：",
   },
+  // giá có voucher: chữ ẩn cho trình đọc màn hình + dòng mã ở trang chi tiết
+  "price.old":        { vi: "Giá gốc:", en: "Original price:", zh: "原价：" },
+  "price.with":       { vi: "Giá với mã {code}:", en: "Price with code {code}:", zh: "使用 {code} 后：" },
+  "deal.note":        { vi: "Tiết kiệm {v} với mã", en: "Save {v} with code", zh: "立省 {v}，使用优惠码" },
   "tip.title":        { vi: "🎟 Voucher cho món này", en: "🎟 Vouchers for this item", zh: "🎟 本商品可用优惠券" },
   "tip.save":         { vi: "Mua riêng món này đã dùng được {code}: giảm {v}", en: "This item alone qualifies for {code}: save {v}", zh: "单买此商品即可用 {code}，立省 {v}" },
   "tip.more":         { vi: "Mua thêm {v} để dùng {code}", en: "Add {v} more to use {code}", zh: "再买 {v} 即可使用 {code}" },
