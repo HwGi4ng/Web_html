@@ -8,7 +8,8 @@
    Giao diện sáng = "Rừng thông Veltra": đỏ berry + vàng ánh kim, cây thông có đèn màu nhấp nháy
                     và ngôi sao trên đỉnh, chữ "Merry Christmas" ánh kim, quả châu góc dưới phải
                     màu vàng (khác màu cây) có tia lấp lánh, tuyết rơi nhẹ.
-   Giao diện tối  = "Đêm tuyết": tuyết dày hơn, tuyết đọng trên menu, ánh trăng mờ phía trên.
+   Giao diện tối  = "Đêm tuyết": tuyết dày hơn, tuyết đọng trên menu, ánh trăng mờ phía trên,
+                    quả châu góc dưới phải xanh sapphire dải vàng.
    Chung cho cả 2: rừng thông lắc lư phía sau nền (cây mang màu nền của giao diện còn lại),
                     dây đèn nhấp nháy trên đầu trang, kẹo bánh Noel bay theo chuột,
                     chữ "Merry Christmas", nơ đỏ ở mục menu đang chọn, hộp quà chứa voucher
@@ -29,7 +30,8 @@
   --xmas-accent: var(--xmas-gold);
   --xmas-on-accent: var(--veltra-forest);
   --bauble-1: #5E1420;
-  --bauble-2: #0A3A2D;
+  /* quả châu góc dưới phải: xanh sapphire đêm đông (nổi trên nền tối, khác màu cây thông sáng) */
+  --bauble-2: radial-gradient(circle at 34% 28%, #5A86CC, #24498C 42%, #0F2249 88%);
   --tree: var(--bg-light);
 }
 
