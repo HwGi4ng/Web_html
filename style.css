@@ -71,26 +71,26 @@
 }
 
 /* Giao diện TỐI: nền trang Forest rất đậm (giữ nguyên cùng mọi trang trí trên nền);
-   các ô (sidebar, panel, hộp thoại) màu kem, chữ trong ô xanh rừng đậm; thẻ sản phẩm, mục menu đang chọn,
-   nút chính, chip đang chọn màu xanh rừng #214332 (theo mẫu thiết kế). Chân trang cũng thành ô kem. */
+   các ô (sidebar, panel, hộp thoại) màu xanh sage, chữ trong ô xanh rừng gần đen; thẻ sản phẩm, mục menu đang chọn,
+   nút chính, chip đang chọn màu xanh rừng đậm (theo mẫu thiết kế). Chân trang cũng thành ô sage. */
 :root[data-theme="dark"] {
   color-scheme: dark;
   --bg: var(--bg-dark);
-  --text: #214332;                       /* trên kem #F5F1E7: 10:1 */
-  --muted: #5F6A61;                      /* trên kem: 5.2:1 */
-  --surface: #F5F1E7;                    /* sidebar, panel, thanh trên */
-  --surface-2: #EBE4D3;                  /* ô nhập, chip, vé, nút phụ */
-  --surface-2-hover: #E1D8C3;
-  --control: #EBE4D3;
-  --control-hover: #E1D8C3;
-  --dialog: #F5F1E7;
-  --sidebar: #F5F1E7;
-  --card: #214332;                       /* thẻ sản phẩm, cuống vé, khối tối trong ô */
-  --card-hover: #2A5240;
+  --text: #132A1E;                       /* trên sage #AEB799: 7.3:1, trên #9EA889: 6.1:1 */
+  --muted: #2F3E33;                      /* trên sage: 5.4:1, trên #9EA889: 4.5:1 */
+  --surface: #AEB799;                    /* sidebar, panel, thanh trên */
+  --surface-2: #9EA889;                  /* ô nhập, chip, vé, mục menu khi rê chuột */
+  --surface-2-hover: #939E7E;
+  --control: #9EA889;
+  --control-hover: #939E7E;
+  --dialog: #AEB799;
+  --sidebar: #AEB799;
+  --card: #1B3D2B;                       /* thẻ sản phẩm, cuống vé, khối tối trong ô */
+  --card-hover: #234A36;
   --primary: #214332;                    /* nút chính, chip đang chọn, mục menu đang chọn */
   --primary-hover: #2C5743;
-  --on-primary: #F5F1E7;
-  --chip-border: #DDD4BF;                /* viền mảnh quanh chip / ô nhập màu be */
+  --on-primary: #EEF0E4;
+  --chip-border: #8F9A7B;                /* viền mảnh quanh chip / ô nhập */
   --deco: #0F4636;
   --deco-2: var(--deco);
   --stitch: rgba(229, 252, 194, 0.3);
@@ -102,13 +102,13 @@
   --weave-opacity: 0.2;
   --strong: #214332;                     /* nút giỏ hàng, ngôn ngữ, giao diện */
   --strong-hover: #2C5743;
-  --strong-text: #F5F1E7;
-  --accent: #277351;                     /* link, giá, viền nét đứt, viền focus: trên kem 5.4:1 */
-  --on-accent: #F5F1E7;
-  --line: #DDD4BF;
-  --line-soft: rgba(33, 67, 50, 0.18);
-  --swatch-border: rgba(33, 67, 50, 0.45);
-  --error: #B42318;
+  --strong-text: #EEF0E4;
+  --accent: #11432B;                     /* link, giá, viền nét đứt, viền focus: trên sage 5.4:1, trên #9EA889 4.5:1 */
+  --on-accent: #EEF0E4;
+  --line: #8F9A7B;
+  --line-soft: rgba(19, 42, 30, 0.2);
+  --swatch-border: rgba(19, 42, 30, 0.45);
+  --error: #7F170F;                      /* trên sage 4.9:1 */
   --shadow: 0, 0, 0;
   --backdrop: rgba(0, 0, 0, 0.6);
   /* khối mở đầu: xanh rừng của thẻ sản phẩm, sáng hơn nền trang để vẫn nổi; chữ Lime */
@@ -351,10 +351,10 @@ body::after {
   border-radius: var(--radius-lg);
 }
 
-/* ===== Giao diện tối (cả Đêm tuyết): ô kem trên nền trang tối =====
-   Giao diện sáng có sidebar xanh (logo, lời chào, viền focus màu sáng); ở đây sidebar cũng màu kem
-   như các ô khác nên đổi sang bản màu tối. Mục menu: phẳng trên nền kem, rê chuột nền be,
-   đang chọn nền xanh rừng. Chip, ô tìm kiếm có viền be mảnh; nút phụ viền xanh rừng. */
+/* ===== Giao diện tối (cả Đêm tuyết): ô xanh sage trên nền trang tối =====
+   Giao diện sáng có sidebar xanh (logo, lời chào, viền focus màu sáng); ở đây sidebar cũng màu sage
+   như các ô khác nên đổi sang bản màu tối. Mục menu: phẳng trên nền sage, rê chuột nền sage đậm hơn,
+   đang chọn nền xanh rừng. Chip, ô tìm kiếm có viền mảnh; nút phụ viền xanh rừng. */
 .logo .wordmark-forest {
   display: none;
 }
@@ -407,7 +407,7 @@ body::after {
   background-color: var(--veltra-lime);
 }
 
-/* chân trang nằm thẳng trên nền: thành dải bo tròn màu kem như các ô */
+/* chân trang nằm thẳng trên nền: thành dải bo tròn cùng màu các ô */
 :root[data-theme="dark"] .footer {
   background-color: var(--surface);
 }
