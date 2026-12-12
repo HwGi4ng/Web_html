@@ -84,7 +84,6 @@ const THEMES = {
   auto:         { mode: null,    christmas: null },
   light:        { mode: "light", christmas: false },
   dark:         { mode: "dark",  christmas: false },
-  lime:         { mode: "lime",  christmas: false }, // nền Lime nguyên bản của trang
   "xmas-light": { mode: "light", christmas: true },  // Giáng sinh – Rừng thông
   "xmas-dark":  { mode: "dark",  christmas: true },  // Giáng sinh – Đêm tuyết
 };
@@ -1307,14 +1306,31 @@ giftButton.addEventListener("click", () => {
   }, reduce ? 0 : 650);
 });
 
-// Rừng thông phía sau nền, lắc lư nhẹ (màu và chuyển động trong christmas.css).
+// Rừng thông phía sau nền, lắc lư (màu và chuyển động trong christmas.css).
 // Mỗi cây: [vị trí giữa thân theo % chiều ngang, chiều cao px, số giây cho 1 lần lắc]
 const PINES = [
-  [1, 230, 5.6], [6, 165, 6.3], [11, 265, 4.9], [17, 190, 5.9], [23, 150, 6.6], [29, 240, 5.2],
-  [36, 180, 6.1], [43, 215, 5.4], [50, 160, 6.5], [57, 255, 5.0], [64, 175, 6.2], [71, 225, 5.3],
-  [78, 160, 6.4], [85, 250, 5.1], [92, 185, 5.8], [98, 225, 5.5],
+  [1, 230, 3.6], [6, 165, 4.2], [11, 265, 3.3], [17, 190, 3.9], [23, 150, 4.5], [29, 240, 3.5],
+  [36, 180, 4.1], [43, 215, 3.7], [50, 160, 4.4], [57, 255, 3.4], [64, 175, 4.0], [71, 225, 3.6],
+  [78, 160, 4.3], [85, 250, 3.4], [92, 185, 3.8], [98, 225, 3.7],
 ];
+// Thân cây trong khung 100 x 160 (phía trên chừa 16 đơn vị cho ngôi sao trên đỉnh)
 const PINE_PATH = "M50 0L66 30H58L78 62H68L90 98H78L100 134H56V160H44V134H0L22 98H10L32 62H22L42 30H34Z";
+// Rừng thông (sáng): đèn màu trên cây, 2 nhóm nhấp nháy lệch nhịp + ngôi sao vàng trên đỉnh
+const PINE_LIGHTS = [
+  [[44, 26, "#FF4D5E"], [64, 58, "#FFD24A"], [28, 92, "#6EC3FF"], [60, 92, "#FF4D5E"], [18, 128, "#FFD24A"], [52, 128, "#6EC3FF"], [84, 128, "#FF4D5E"]],
+  [[57, 22, "#FFD24A"], [36, 56, "#6EC3FF"], [52, 46, "#FF4D5E"], [44, 84, "#FFD24A"], [74, 88, "#FFFFFF"], [34, 122, "#FF4D5E"], [68, 122, "#FFD24A"]],
+];
+const PINE_STAR = "M50-14 52.2-8.1 58.6-7.8 53.6-3.8 55.3 2.3 50-1.2 44.7 2.3 46.4-3.8 41.4-7.8 47.8-8.1Z";
+
+function pineDeco() {
+  const lights = PINE_LIGHTS.map(
+    (group, i) =>
+      `<g class="pine-lights ${i ? "b" : "a"}">${group
+        .map(([x, y, color]) => `<circle cx="${x}" cy="${y}" r="6" fill="${color}" opacity=".35"/><circle cx="${x}" cy="${y}" r="3" fill="${color}"/>`)
+        .join("")}</g>`
+  );
+  return `<g class="pine-deco">${lights.join("")}<path class="pine-star" d="${PINE_STAR}"/></g>`;
+}
 
 // Rừng thông và tuyết luôn được tạo sẵn; christmas.css chỉ cho hiện khi đang trang trí Giáng sinh
 // (đổi giao diện ở menu là thấy ngay, không cần tải lại trang).
@@ -1322,9 +1338,10 @@ const PINE_PATH = "M50 0L66 30H58L78 62H68L90 98H78L100 134H56V160H44V134H0L22 9
   const forest = document.createElement("div");
   forest.className = "xmas-forest";
   forest.setAttribute("aria-hidden", "true");
+  const deco = pineDeco();
   forest.innerHTML = PINES.map(
     ([x, h, sway], i) =>
-      `<svg class="pine" viewBox="0 0 100 160" style="--x:${x}%; --h:${h}px; animation-duration:${sway}s; animation-delay:${-i * 0.8}s"><path d="${PINE_PATH}"/></svg>`
+      `<svg class="pine" viewBox="0 -16 100 176" style="--x:${x}%; --h:${h}px; animation-duration:${sway}s; animation-delay:${-i * 0.7}s"><path d="${PINE_PATH}"/>${deco}</svg>`
   ).join("");
   document.body.prepend(forest); // đứng trước quả châu góc dưới phải (body::after) -> quả châu che lên cây
 }

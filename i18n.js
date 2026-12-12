@@ -57,7 +57,6 @@ const TEXT = {
   "theme.autoHint": { vi: "Sáng/tối theo máy, tự trang trí mùa lễ", en: "Follows your device, decorates for the holidays", zh: "跟随设备，节日自动装饰" },
   "theme.light":    { vi: "Sáng", en: "Light", zh: "浅色" },
   "theme.dark":     { vi: "Tối", en: "Dark", zh: "深色" },
-  "theme.lime":     { vi: "Lime nguyên bản", en: "Original Lime", zh: "经典青柠" },
   "theme.xmas-light": { vi: "Giáng sinh – Rừng thông", en: "Christmas – Pine forest", zh: "圣诞 · 松林" },
   "theme.xmas-dark":  { vi: "Giáng sinh – Đêm tuyết", en: "Christmas – Snowy night", zh: "圣诞 · 雪夜" },
   "lang.label":     { vi: "Ngôn ngữ:", en: "Language:", zh: "语言：" },

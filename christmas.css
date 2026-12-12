@@ -5,13 +5,14 @@
    "Giao diện", hoặc đang để "Tự động" và trong mùa (1/12 – 6/1). Còn lại mọi thứ ở đây không có tác dụng.
    Ở chế độ Tự động có thể xem thử: thêm ?noel=1 vào địa chỉ trang (?noel=0 để tắt).
 
-   Giao diện sáng = "Rừng thông Veltra": giữ Lime/Forest, thêm đỏ berry + vàng ánh kim,
-                    2 vòng tròn trang trí thành quả châu, tuyết rơi nhẹ.
-   Giao diện tối  = "Đêm tuyết": tuyết dày hơn, dây đèn nhấp nháy trên đầu trang,
-                    tuyết đọng trên menu, ánh trăng mờ phía trên.
+   Giao diện sáng = "Rừng thông Veltra": đỏ berry + vàng ánh kim, cây thông có đèn màu nhấp nháy
+                    và ngôi sao trên đỉnh, chữ "Merry Christmas" ánh kim, quả châu góc dưới phải
+                    màu vàng (khác màu cây) có tia lấp lánh, tuyết rơi nhẹ.
+   Giao diện tối  = "Đêm tuyết": tuyết dày hơn, tuyết đọng trên menu, ánh trăng mờ phía trên.
    Chung cho cả 2: rừng thông lắc lư phía sau nền (cây mang màu nền của giao diện còn lại),
-                    kẹo bánh Noel bay theo chuột, chữ "Merry Christmas", nơ đỏ ở mục menu
-                    đang chọn, hộp quà chứa voucher ở Trang chủ, nút tắt/bật tuyết.
+                    dây đèn nhấp nháy trên đầu trang, kẹo bánh Noel bay theo chuột,
+                    chữ "Merry Christmas", nơ đỏ ở mục menu đang chọn, hộp quà chứa voucher
+                    ở Trang chủ, nút tắt/bật tuyết.
    ========================================================= */
 
 :root[data-season="christmas"] {
@@ -32,7 +33,13 @@
   --tree: var(--bg-light);
 }
 
-/* ===== Rừng thông phía sau nền: lắc lư nhẹ (script.js tạo các cây) =====
+/* Rừng thông (sáng): quả châu góc dưới phải màu vàng để không trùng màu cây thông (xanh rất đậm) */
+:root[data-season="christmas"]:not([data-theme="dark"]) {
+  --bauble-2: radial-gradient(circle at 34% 28%, #F8E3A0, #D9B45A 42%, #A8832F 88%);
+  --bauble-2-band: var(--xmas-red);
+}
+
+/* ===== Rừng thông phía sau nền: lắc lư (script.js tạo các cây) =====
    Nằm cùng lớp với 2 quả châu, sau mọi nội dung; quả châu góc dưới phải che lên cây. */
 .xmas-forest {
   display: none; /* chỉ hiện khi trang trí Giáng sinh */
@@ -52,21 +59,68 @@
   display: block;
 }
 
+/* khung cây 100 x 176 (thân 160 + 16 phía trên cho ngôi sao) -> rộng = cao x 100/176 */
 .pine {
   position: absolute;
   bottom: -4px;
   left: var(--x);
-  width: calc(var(--h) * var(--s) * 0.625);
+  width: calc(var(--h) * var(--s) * 0.568);
   height: calc(var(--h) * var(--s));
-  margin-left: calc(var(--h) * var(--s) * -0.3125); /* --x là giữa thân cây */
+  margin-left: calc(var(--h) * var(--s) * -0.284); /* --x là giữa thân cây */
+  overflow: visible;
   fill: currentColor;
   transform-origin: 50% 100%; /* lắc quanh gốc */
-  animation: pine-sway 5.5s ease-in-out infinite alternate;
+  animation: pine-sway 3.8s ease-in-out infinite alternate; /* thời gian riêng từng cây: script.js */
 }
 
 @keyframes pine-sway {
-  from { transform: rotate(-1.6deg); }
-  to   { transform: rotate(1.6deg); }
+  from { transform: rotate(-3.5deg); }
+  to   { transform: rotate(3.5deg); }
+}
+
+/* Rừng thông (sáng): đèn màu trên cây + ngôi sao vàng trên đỉnh */
+.pine-deco {
+  display: none;
+}
+
+:root[data-season="christmas"]:not([data-theme="dark"]) .pine-deco {
+  display: inline;
+}
+
+/* 2 nhóm đèn sáng lệch nhịp; mỗi cây một nhịp hơi khác để cả rừng không nháy đồng loạt */
+.pine-lights {
+  animation: pine-twinkle 1.6s ease-in-out infinite alternate;
+}
+
+.pine-lights.b {
+  animation-delay: -0.8s;
+}
+
+.pine:nth-child(3n) .pine-lights { animation-duration: 1.25s; }
+.pine:nth-child(3n + 1) .pine-lights { animation-duration: 2s; }
+
+@keyframes pine-twinkle {
+  from { opacity: 0.2; }
+  to   { opacity: 1; }
+}
+
+.pine-star {
+  fill: #FFD24A;
+  stroke: #C9A23A;
+  stroke-width: 0.8;
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: drop-shadow(0 0 3px rgba(255, 210, 74, 0.9));
+  animation: star-pulse 2.4s ease-in-out infinite;
+}
+
+.pine:nth-child(2n) .pine-star {
+  animation-delay: -1.2s;
+}
+
+@keyframes star-pulse {
+  0%, 100% { transform: scale(1) rotate(0); }
+  50%      { transform: scale(1.3) rotate(12deg); }
 }
 
 /* ===== Kẹo bánh Noel bay theo chuột (thay cho ngôi sao, xem createSparkle trong script.js) ===== */
@@ -87,9 +141,41 @@
 :root[data-season="christmas"] body::after {
   background:
     radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.3) 0 3%, transparent 14%),
-    linear-gradient(transparent 22%, var(--xmas-gold) 22% 24.5%, transparent 24.5% 30%,
-                    var(--xmas-gold) 30% 31%, transparent 31%),
+    linear-gradient(transparent 22%, var(--bauble-2-band, var(--xmas-gold)) 22% 24.5%, transparent 24.5% 30%,
+                    var(--bauble-2-band, var(--xmas-gold)) 30% 31%, transparent 31%),
     var(--bauble-2);
+}
+
+/* Rừng thông (sáng): quả châu vàng -> núm treo màu bạc, thêm tia lấp lánh trên chỗ bóng sáng */
+:root[data-season="christmas"]:not([data-theme="dark"]) .bauble-cap {
+  background: linear-gradient(90deg, #7F8A93, #C9D1D8 40%, #FFFFFF 55%, #7F8A93);
+}
+
+:root[data-season="christmas"]:not([data-theme="dark"]) .bauble-cap::before {
+  border-color: #A9B3BB;
+}
+
+/* Tia lấp lánh: html::after được vẽ sau quả châu (body::after) nên nằm đè lên quả châu, vẫn sau nội dung.
+   Đặt ở phần quả châu lộ ra bên phải cột nội dung, cách mép phải màn hình 20px, mép dưới 225px
+   (tâm vòng tròn 540px cách mép phải 100px, mép dưới 60px -> điểm này vẫn nằm trên quả châu) */
+:root[data-season="christmas"]:not([data-theme="dark"])::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  right: 20px;
+  bottom: 225px;
+  pointer-events: none;
+  width: 44px;
+  height: 44px;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'><circle cx='22' cy='22' r='9' fill='%23FFFFFF' opacity='.45'/><path d='M22 0 C23 16 28 21 44 22 C28 23 23 28 22 44 C21 28 16 23 0 22 C16 21 21 16 22 0 Z' fill='%23FFFFFF'/></svg>")
+    center / contain no-repeat;
+  animation: glint 3.2s ease-in-out infinite;
+}
+
+@keyframes glint {
+  0%, 55%, 100% { transform: scale(0.2) rotate(0); opacity: 0; }
+  70%           { transform: scale(1) rotate(45deg); opacity: 1; }
+  85%           { transform: scale(0.5) rotate(90deg); opacity: 0.6; }
 }
 
 /* Núm treo vàng trên đỉnh quả châu góc dưới phải
@@ -128,8 +214,8 @@
   background-attachment: fixed;
 }
 
-/* ===== Đêm tuyết: dây đèn nhấp nháy ở mép trên trang ===== */
-:root[data-season="christmas"][data-theme="dark"] .xmas-lights[hidden] {
+/* ===== Dây đèn nhấp nháy ở mép trên trang (cả 2 giao diện Giáng sinh) ===== */
+:root[data-season="christmas"] .xmas-lights[hidden] {
   display: block;
 }
 
@@ -168,6 +254,23 @@
     radial-gradient(circle at 45px 16px, rgba(243, 210, 122, 0.65), transparent 11px),
     radial-gradient(circle at 105px 16px, rgba(244, 251, 234, 0.6), transparent 11px);
   animation-delay: -0.7s;
+}
+
+/* Rừng thông (sáng): dây xanh rừng, bóng đậm màu hơn (đỏ, vàng, xanh dương, xanh lá) để nổi trên nền sáng */
+:root[data-season="christmas"]:not([data-theme="dark"]) .xmas-lights {
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='30' viewBox='0 0 120 30'><path d='M0 3 Q30 15 60 3 Q90 15 120 3' fill='none' stroke='%23053A2B' stroke-width='1.5'/><g fill='%23053A2B'><rect x='13' y='6.5' width='4' height='4.5' rx='1'/><rect x='43' y='6.5' width='4' height='4.5' rx='1'/><rect x='73' y='6.5' width='4' height='4.5' rx='1'/><rect x='103' y='6.5' width='4' height='4.5' rx='1'/></g><ellipse cx='15' cy='16' rx='4' ry='5.5' fill='%23E23B4C'/><ellipse cx='45' cy='16' rx='4' ry='5.5' fill='%23F2B51C'/><ellipse cx='75' cy='16' rx='4' ry='5.5' fill='%232F8FE0'/><ellipse cx='105' cy='16' rx='4' ry='5.5' fill='%2318A86B'/></svg>");
+}
+
+:root[data-season="christmas"]:not([data-theme="dark"]) .xmas-lights::before {
+  background-image:
+    radial-gradient(circle at 15px 16px, rgba(226, 59, 76, 0.7), transparent 12px),
+    radial-gradient(circle at 75px 16px, rgba(47, 143, 224, 0.7), transparent 12px);
+}
+
+:root[data-season="christmas"]:not([data-theme="dark"]) .xmas-lights::after {
+  background-image:
+    radial-gradient(circle at 45px 16px, rgba(242, 181, 28, 0.75), transparent 12px),
+    radial-gradient(circle at 105px 16px, rgba(24, 168, 107, 0.7), transparent 12px);
 }
 
 @keyframes twinkle {
@@ -243,11 +346,38 @@
 .xmas-greeting::before,
 .xmas-greeting::after {
   content: "✦";
+  display: inline-block; /* để ngôi sao xoay/phóng to được */
   margin: 0 0.4em;
   font-family: var(--font-body);
   font-size: 0.32em;
   vertical-align: middle;
   color: var(--xmas-gold);
+}
+
+/* Rừng thông (sáng): chữ ánh kim có vệt sáng chạy qua, 2 ngôi sao nhấp nháy */
+:root[data-season="christmas"]:not([data-theme="dark"]) .xmas-greeting {
+  background: linear-gradient(100deg, var(--xmas-gold) 0 36%, #FFF1BF 45%, #FFFFFF 50%, #FFF1BF 55%, var(--xmas-gold) 64% 100%)
+    0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 3.6s linear infinite;
+}
+
+:root[data-season="christmas"]:not([data-theme="dark"]) .xmas-greeting::before,
+:root[data-season="christmas"]:not([data-theme="dark"]) .xmas-greeting::after {
+  -webkit-text-fill-color: #FFD24A;
+  text-shadow: 0 0 8px rgba(255, 210, 74, 0.9);
+  animation: star-pulse 1.8s ease-in-out infinite;
+}
+
+:root[data-season="christmas"]:not([data-theme="dark"]) .xmas-greeting::after {
+  animation-delay: -0.9s;
+}
+
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to   { background-position: 0 0; }
 }
 
 :root[data-season="christmas"] .site-title {
@@ -419,7 +549,8 @@
 /* ===== Điện thoại ===== */
 @media (max-width: 720px) {
   /* quả châu góc dưới nhỏ lại (300px) và lệch khỏi màn hình: bỏ núm treo */
-  :root[data-season="christmas"] .bauble-cap[hidden] {
+  :root[data-season="christmas"] .bauble-cap[hidden],
+  :root[data-season="christmas"]:not([data-theme="dark"])::after {
     display: none;
   }
   /* menu xếp ngang: cần làm mốc cho lớp tuyết đọng (top: 0 để không bị đẩy xuống) */
@@ -461,8 +592,17 @@
   .gift-button.opening .gift-lid,
   .voucher-list.reveal .voucher,
   .pine,
+  .pine-lights,
+  .pine-star,
+  :root[data-season="christmas"]:not([data-theme="dark"]) .xmas-greeting,
+  :root[data-season="christmas"]:not([data-theme="dark"]) .xmas-greeting::before,
+  :root[data-season="christmas"]:not([data-theme="dark"]) .xmas-greeting::after,
   .xmas-lights::before,
   .xmas-lights::after {
     animation: none;
+  }
+  /* tia lấp lánh trên quả châu chỉ hiện khi có chuyển động */
+  :root[data-season="christmas"]:not([data-theme="dark"])::after {
+    display: none;
   }
 }

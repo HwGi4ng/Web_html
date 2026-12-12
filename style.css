@@ -58,12 +58,6 @@
   --hero-text: var(--veltra-lime);       /* Lime trên Forest: 11.6:1 */
 }
 
-/* Giao diện LIME nguyên bản: như giao diện sáng nhưng nền Lime (màu nền đầu tiên của trang) */
-:root[data-theme="lime"] {
-  --bg: var(--veltra-lime);
-  --dialog: var(--veltra-lime);
-}
-
 /* Giao diện TỐI: nền Forest rất đậm, chữ Lime; giữ màu Green cho nút chính */
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -319,10 +313,10 @@ button.avatar:focus-visible {
   outline-color: var(--veltra-lime);
 }
 
-/* Mục đang chọn: nền Lime, "lòi" ra mép phải sidebar */
+/* Mục đang chọn: cùng màu nền trang (đổi theo giao diện), "lòi" ra mép phải sidebar như nối liền với nền */
 .nav a[aria-current="page"] {
-  color: var(--veltra-forest); /* nền Lime ở cả 2 giao diện -> chữ luôn Forest */
-  background-color: var(--veltra-lime);
+  color: var(--text); /* chữ chính trên nền trang: Forest (sáng) / Lime (tối) */
+  background-color: var(--bg);
   margin-right: -10px;
   border-radius: var(--radius-md);
   box-shadow: 0 4px 10px rgba(var(--shadow), 0.25);
@@ -438,7 +432,6 @@ button.avatar:focus-visible {
 .theme-swatch[data-swatch="auto"]       { --a: var(--bg-light); --b: var(--bg-dark); }
 .theme-swatch[data-swatch="light"]      { --a: var(--bg-light); --b: var(--veltra-forest); }
 .theme-swatch[data-swatch="dark"]       { --a: var(--bg-dark); --b: var(--veltra-lime); }
-.theme-swatch[data-swatch="lime"]       { --a: var(--veltra-lime); --b: var(--veltra-forest); }
 .theme-swatch[data-swatch="xmas-light"] { --a: var(--bg-light); --b: #B3202E; --c: #D9B45A; } /* đỏ berry + vàng */
 .theme-swatch[data-swatch="xmas-dark"]  { --a: var(--bg-dark); --b: #D9B45A; --c: #F4FBEA; }  /* vàng + tuyết */
 
