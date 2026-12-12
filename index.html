@@ -31,6 +31,16 @@
       theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     }
     root.setAttribute("data-theme", theme);
+
+    // Mùa Giáng sinh: tự bật từ 1/12 đến 6/1 (trang trí trong christmas.css).
+    // Xem thử ngoài mùa: thêm ?noel=1 vào địa chỉ trang, ?noel=0 để tắt.
+    var now = new Date(), month = now.getMonth() + 1;
+    var christmas = month === 12 || (month === 1 && now.getDate() <= 6);
+    var force = location.search.match(/[?&]noel=([01])/);
+    if (force) christmas = force[1] === "1";
+    if (christmas) root.setAttribute("data-season", "christmas");
+    try { if (localStorage.getItem("veltra-snow") === "off") root.setAttribute("data-snow", "off"); } catch (e) {}
+
     if (lang === "en" || lang === "zh") {
       root.lang = lang === "zh" ? "zh-Hans" : "en";
       root.classList.add("i18n-pending");
@@ -40,10 +50,16 @@
 </script>
 
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="christmas.css">
 <script src="i18n.js" defer></script>
 <script src="script.js" defer></script>
 </head>
 <body>
+
+<!-- Trang trí Giáng sinh (chỉ hiện trong mùa, xem christmas.css):
+     dây đèn ở mép trên trang (giao diện tối) + núm treo của quả châu góc dưới phải -->
+<div class="xmas-lights" aria-hidden="true" hidden></div>
+<div class="bauble-cap" aria-hidden="true" hidden></div>
 
 <div class="page">
 
@@ -128,20 +144,52 @@
     <!-- ===== Trang chủ ===== -->
     <main id="view-home" class="view home">
       <section class="hero">
+        <!-- Lời chúc Giáng sinh (chỉ hiện trong mùa): viết tay, giữ tiếng Anh như tiêu đề -->
+        <p class="xmas-greeting" hidden>Merry Christmas</p>
         <!-- Tiêu đề thương hiệu viết tay: giữ tiếng Anh ở mọi ngôn ngữ -->
         <h1 class="site-title">Today your fashion show</h1>
         <p class="hero-text" data-i18n-html="home.intro">Chào mừng bạn đến với <strong>Veltra Atelier</strong> – nơi mỗi bộ trang phục là
         một buổi trình diễn của riêng bạn. Quần áo, giày dép, phụ kiện và nhiều món đồ xinh xắn khác được
         chọn lọc để bạn đẹp mỗi ngày mà vẫn luôn thoải mái.</p>
+        <!-- Tắt / bật tuyết rơi (chỉ hiện trong mùa Giáng sinh) -->
+        <button id="snow-button" class="snow-button" type="button" hidden></button>
       </section>
 
       <!-- Hàng mới về -->
-      <section class="panel home-section" aria-labelledby="new-title">
+      <section class="panel home-section new-section" aria-labelledby="new-title">
         <div class="shop-heading">
           <h2 id="new-title" class="shop-title" data-i18n="home.new">Hàng mới về</h2>
         </div>
         <div id="new-grid" class="product-grid"></div>
       </section>
+
+      <!-- Cột phải: voucher đang chạy (danh sách mã nằm trong VOUCHERS ở script.js).
+           Mùa Giáng sinh: voucher nằm trong hộp quà, bấm để mở. Tiêu đề và mô tả do script.js điền. -->
+      <aside id="voucher-panel" class="panel home-section voucher-panel" aria-labelledby="voucher-title">
+        <h2 id="voucher-title" class="shop-title">Voucher</h2>
+        <p id="voucher-desc" class="voucher-desc"></p>
+
+        <div id="gift" class="gift" hidden>
+          <button id="gift-button" class="gift-button" type="button" aria-controls="voucher-list" aria-expanded="false">
+            <svg class="gift-art" viewBox="0 0 120 110" width="150" height="138" aria-hidden="true">
+              <rect class="gift-box" x="18" y="50" width="84" height="56" rx="4"/>
+              <rect class="gift-shade" x="18" y="50" width="84" height="8"/>
+              <rect class="gift-ribbon" x="54" y="50" width="12" height="56"/>
+              <g class="gift-lid">
+                <rect class="gift-box-lid" x="12" y="36" width="96" height="18" rx="4"/>
+                <rect class="gift-ribbon" x="54" y="36" width="12" height="18"/>
+                <ellipse class="gift-bow" cx="47" cy="27" rx="13" ry="7.5" transform="rotate(-24 47 27)"/>
+                <ellipse class="gift-bow" cx="73" cy="27" rx="13" ry="7.5" transform="rotate(24 73 27)"/>
+                <circle class="gift-ribbon" cx="60" cy="33" r="6"/>
+              </g>
+            </svg>
+            <span id="gift-label" class="gift-label">Mở quà</span>
+          </button>
+        </div>
+
+        <ul id="voucher-list" class="voucher-list" tabindex="-1"></ul>
+        <p id="voucher-status" class="visually-hidden" aria-live="polite"></p>
+      </aside>
 
       <!-- Gợi ý outfit -->
       <section class="panel home-section outfit" aria-labelledby="outfit-title">

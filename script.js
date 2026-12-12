@@ -1,6 +1,6 @@
 // =========================================================
 // Veltra Atelier – script.js
-// Các "component": Sparkle, Outfit, Router, Shop (ProductCard,
+// Các "component": Sparkle, Outfit, Voucher, Router, Shop (ProductCard,
 // SearchBar, FilterPanel), Cart, Profile, Account, Chat (Messenger), Language.
 // Mọi chữ hiển thị nằm trong i18n.js (3 ngôn ngữ), ở đây lấy ra bằng t("khoá").
 // =========================================================
@@ -13,6 +13,22 @@
 //   https://www.facebook.com/profile.php?id=123456789
 // Để trống "" thì nút chat nổi và khung chat ở trang Hỗ trợ tự ẩn.
 const SHOP_FANPAGE = "https://www.facebook.com/profile.php?id=61597376874207";
+
+
+// ===== VOUCHER ĐANG CHẠY =====
+// Hiện ở cột phải Trang chủ và trong ô nhắc khi rê chuột vào thẻ sản phẩm.
+//   type: "percent" = giảm theo %, max = số tiền giảm tối đa
+//         "amount"  = giảm một số tiền cố định
+//   min: giá trị đơn tối thiểu (đồng)
+//   category: chỉ áp dụng cho 1 danh mục (bỏ dòng này = mọi sản phẩm)
+//   until: ngày hết hạn (năm-tháng-ngày), qua ngày này voucher tự ẩn
+// Lưu ý: giỏ hàng và đặt hàng CHƯA tự trừ tiền theo mã, phần này mới chỉ hiển thị.
+const VOUCHERS = [
+  { code: "NOEL15",    type: "percent", value: 15,     max: 150000, min: 599000, until: "2026-12-25" },
+  { code: "GIAY100K",  type: "amount",  value: 100000, min: 990000, category: "giay-dep", until: "2026-12-31" },
+  { code: "PHUKIEN10", type: "percent", value: 10,     max: 100000, min: 300000, category: "phu-kien", until: "2026-12-31" },
+  { code: "VELTRA50K", type: "amount",  value: 50000,  min: 399000, until: "2026-12-31" },
+];
 
 
 // ===== Tiện ích dùng chung =====
@@ -110,6 +126,19 @@ applyTheme(isDark() ? "dark" : "light");
 const SPARKLE_SHAPES = ["✦", "✧", "★"];
 const SPARKLE_COLORS = ["#0B7352", "#0A4A37", "#053A2B", "#B9D9A0"];
 const SPARKLE_COLORS_DARK = ["#E5FCC2", "#B9D9A0", "#7DD3A8", "#0B7352"]; // nền tối: dùng màu sáng
+// Mùa Giáng sinh: thêm đỏ berry và vàng ánh kim
+const SPARKLE_COLORS_XMAS = ["#B3202E", "#D9B45A", "#0B7352", "#053A2B"];
+const SPARKLE_COLORS_XMAS_DARK = ["#D9B45A", "#F3D27A", "#E8606B", "#E5FCC2"];
+
+// Đang trong mùa Giáng sinh? (đoạn script trong <head> gắn data-season, xem christmas.css)
+function isChristmas() {
+  return document.documentElement.dataset.season === "christmas";
+}
+
+function sparkleColors() {
+  if (isChristmas()) return isDark() ? SPARKLE_COLORS_XMAS_DARK : SPARKLE_COLORS_XMAS;
+  return isDark() ? SPARKLE_COLORS_DARK : SPARKLE_COLORS;
+}
 const SPARKLE_DELAY = 40;
 let lastSparkle = 0;
 
@@ -119,7 +148,7 @@ function createSparkle(x, y) {
   sparkle.textContent = pickRandom(SPARKLE_SHAPES);
   sparkle.style.left = x + "px";
   sparkle.style.top = y + "px";
-  sparkle.style.color = pickRandom(isDark() ? SPARKLE_COLORS_DARK : SPARKLE_COLORS);
+  sparkle.style.color = pickRandom(sparkleColors());
   sparkle.style.fontSize = 10 + Math.random() * 14 + "px";
   sparkle.style.setProperty("--dx", (Math.random() - 0.5) * 80 + "px");
   document.body.appendChild(sparkle);
@@ -356,6 +385,7 @@ function productCard(p) {
   const name = pName(p);
   return `
     <article class="product-card">
+      ${voucherTip(p)}
       <a class="product-body" href="#san-pham/${p.id}">
         <img src="images/products/${p.id}.jpg" alt="${escapeHTML(pAlt(p))}" loading="lazy" width="400" height="400">
         <span class="name">${name}${p.isNew ? `<span class="tag">${t("card.new")}</span>` : ""}</span>
@@ -887,6 +917,249 @@ viewHome.addEventListener("click", (event) => {
 });
 
 
+// ===== Voucher: cột phải Trang chủ + ô nhắc khi rê chuột vào thẻ sản phẩm =====
+
+const voucherPanel = document.getElementById("voucher-panel");
+const voucherTitleEl = document.getElementById("voucher-title");
+const voucherDesc = document.getElementById("voucher-desc");
+const voucherList = document.getElementById("voucher-list");
+const voucherStatus = document.getElementById("voucher-status");
+const gift = document.getElementById("gift");
+const giftButton = document.getElementById("gift-button");
+const giftLabel = document.getElementById("gift-label");
+
+// Mùa Giáng sinh: voucher nằm trong hộp quà. Mở rồi thì giữ nguyên tới khi đóng tab.
+const GIFT_KEY = "veltra-gift-open";
+let giftOpened = (() => {
+  try {
+    return sessionStorage.getItem(GIFT_KEY) === "1";
+  } catch {
+    return false;
+  }
+})();
+
+// Voucher còn hạn: hết ngày "until" thì tự ẩn
+function activeVouchers() {
+  const now = new Date();
+  return VOUCHERS.filter((v) => !v.until || new Date(v.until + "T23:59:59") >= now);
+}
+
+// Voucher dùng được cho 1 sản phẩm: mã riêng của danh mục đứng trước mã chung
+function vouchersFor(p) {
+  return activeVouchers()
+    .filter((v) => !v.category || v.category === p.category)
+    .sort((a, b) => Boolean(b.category) - Boolean(a.category));
+}
+
+// Số tiền được giảm cho một đơn có giá trị "total"
+function voucherDiscount(v, total) {
+  if (v.type === "percent") return Math.min(Math.round((total * v.value) / 100), v.max ?? Infinity);
+  return Math.min(v.value, total);
+}
+
+// "Giảm 15%" / "Giảm 50.000đ"
+function voucherShort(v) {
+  return v.type === "percent"
+    ? t("voucher.percentShort", { p: v.value })
+    : t("voucher.amount", { v: formatPrice(v.value) });
+}
+
+// "Giảm 15%, tối đa 150.000đ"
+function voucherTitle(v) {
+  return v.type === "percent" && v.max
+    ? t("voucher.percent", { p: v.value, max: formatPrice(v.max) })
+    : voucherShort(v);
+}
+
+function renderVouchers() {
+  const list = activeVouchers();
+  voucherPanel.hidden = list.length === 0;
+  viewHome.classList.toggle("has-vouchers", list.length > 0);
+
+  const inGift = isChristmas() && !giftOpened;
+  gift.hidden = !inGift;
+  voucherList.hidden = inGift;
+  voucherTitleEl.textContent = t(inGift ? "gift.title" : "voucher.title");
+  voucherDesc.textContent = inGift ? t("gift.desc", { n: list.length }) : t("voucher.desc");
+  giftLabel.textContent = t("gift.open");
+
+  voucherList.innerHTML = list
+    .map((v) => {
+      const terms = [];
+      if (v.min) terms.push(t("voucher.min", { v: formatPrice(v.min) }));
+      if (v.category) terms.push(t("voucher.only", { cat: categoryName(v.category) }));
+      if (v.until) {
+        const date = new Date(v.until + "T00:00:00").toLocaleDateString(LANGUAGES[lang].locale, { day: "2-digit", month: "2-digit", year: "numeric" });
+        terms.push(t("voucher.until", { d: date }));
+      }
+      return `
+      <li class="voucher">
+        <div class="voucher-stub" aria-hidden="true">
+          <span class="voucher-value">${v.type === "percent" ? v.value + "%" : v.value / 1000 + "K"}</span>
+          <span class="voucher-off">${t("voucher.off")}</span>
+        </div>
+        <div class="voucher-body">
+          <p class="voucher-title">${voucherTitle(v)}</p>
+          ${terms.map((line) => `<p class="voucher-terms">${line}</p>`).join("")}
+          <button type="button" class="voucher-copy" data-code="${v.code}">
+            <span class="visually-hidden">${t("voucher.copy")}</span>
+            <span class="voucher-code">${v.code}</span>
+            <span class="voucher-done" aria-hidden="true">${t("voucher.done")}</span>
+            <svg class="icon-copy" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
+              <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            <svg class="icon-check" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </li>`;
+    })
+    .join("");
+}
+
+// Ô nhắc voucher trên thẻ sản phẩm (hiện khi rê chuột / chọn bằng bàn phím).
+// Dòng cuối: mua riêng món này đã dùng được mã nào (chọn mã giảm nhiều nhất),
+// chưa đủ thì nhắc cần mua thêm bao nhiêu cho mã gần nhất.
+function voucherTip(p) {
+  const list = vouchersFor(p);
+  if (!list.length) return "";
+
+  const lines = list
+    .slice(0, 3)
+    .map((v) => `<li><span class="tip-code">${v.code}</span> ${voucherShort(v)}</li>`)
+    .join("");
+
+  const usable = list.filter((v) => p.price >= (v.min || 0));
+  let note;
+  if (usable.length) {
+    const best = usable.reduce((a, b) => (voucherDiscount(b, p.price) > voucherDiscount(a, p.price) ? b : a));
+    note = t("tip.save", { code: best.code, v: formatPrice(voucherDiscount(best, p.price)) });
+  } else {
+    const next = list.reduce((a, b) => (b.min < a.min ? b : a));
+    note = t("tip.more", { code: next.code, v: formatPrice(next.min - p.price) });
+  }
+
+  return `
+      <div class="voucher-tip" aria-hidden="true">
+        <p class="voucher-tip-title">${t("tip.title")}</p>
+        <ul>${lines}</ul>
+        <p class="voucher-tip-note">${note}</p>
+      </div>`;
+}
+
+// Chép vào bộ nhớ tạm; trình duyệt chặn (trang không chạy qua https...) thì dùng cách cũ
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const box = document.createElement("textarea");
+    box.value = text;
+    box.setAttribute("readonly", "");
+    box.style.position = "fixed";
+    box.style.opacity = "0";
+    document.body.append(box);
+    box.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch {
+      ok = false;
+    }
+    box.remove();
+    return ok;
+  }
+}
+
+voucherList.addEventListener("click", async (event) => {
+  const button = event.target.closest(".voucher-copy");
+  if (!button) return;
+  const code = button.dataset.code;
+  const ok = await copyText(code);
+  if (document.activeElement !== button) button.focus(); // cách chép cũ làm mất focus của nút
+  button.classList.toggle("copied", ok);
+  voucherStatus.textContent = t(ok ? "voucher.copied" : "voucher.copyFail", { code });
+  clearTimeout(button.resetTimer);
+  button.resetTimer = setTimeout(() => button.classList.remove("copied"), 1500);
+});
+
+
+// ===== Giáng sinh: hộp quà voucher + tuyết rơi =====
+// Mùa Giáng sinh do đoạn script trong <head> bật (data-season="christmas"),
+// trang trí nằm trong christmas.css.
+
+// Bấm hộp quà: hộp nảy, nắp bay, ngôi sao bung ra, rồi voucher lần lượt hiện
+giftButton.addEventListener("click", () => {
+  if (giftButton.classList.contains("opening")) return;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  giftButton.classList.add("opening");
+  if (!reduce) {
+    const box = giftButton.querySelector(".gift-art").getBoundingClientRect();
+    for (let i = 0; i < 16; i++) {
+      createSparkle(box.left + box.width * (0.15 + Math.random() * 0.7), box.top + box.height * (0.2 + Math.random() * 0.3));
+    }
+  }
+  setTimeout(() => {
+    giftOpened = true;
+    try {
+      sessionStorage.setItem(GIFT_KEY, "1");
+    } catch {
+      // trình duyệt chặn lưu: hộp quà vẫn mở trong lần xem này
+    }
+    giftButton.classList.remove("opening");
+    voucherList.classList.add("reveal");
+    renderVouchers();
+    voucherList.focus({ preventScroll: true }); // nút vừa bấm đã ẩn: đưa focus tới danh sách voucher
+    setTimeout(() => voucherList.classList.remove("reveal"), 1000);
+  }, reduce ? 0 : 650);
+});
+
+// Tuyết rơi: 60 bông (giao diện sáng chỉ hiện một nửa), tắt được và nhớ lựa chọn
+const SNOW_KEY = "veltra-snow";
+const SNOW_FLAKES = 60;
+const snowButton = document.getElementById("snow-button");
+
+function snowOn() {
+  return document.documentElement.dataset.snow !== "off";
+}
+
+function renderSnowButton() {
+  snowButton.innerHTML = `<span aria-hidden="true">❄</span> ${t(snowOn() ? "xmas.snowOff" : "xmas.snowOn")}`;
+}
+
+if (isChristmas()) {
+  const layer = document.createElement("div");
+  layer.className = "snow";
+  layer.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < SNOW_FLAKES; i++) {
+    const flake = document.createElement("span");
+    const duration = 9 + Math.random() * 10;
+    flake.style.left = Math.random() * 100 + "%";
+    flake.style.opacity = 0.55 + Math.random() * 0.45;
+    flake.style.setProperty("--size", 3 + Math.random() * 6 + "px");
+    flake.style.setProperty("--drift", (Math.random() - 0.5) * 120 + "px");
+    flake.style.animationDuration = duration + "s";
+    flake.style.animationDelay = -Math.random() * duration + "s"; // bắt đầu giữa chừng: tuyết phủ sẵn cả màn hình
+    layer.append(flake);
+  }
+  document.body.append(layer);
+}
+
+snowButton.addEventListener("click", () => {
+  const turnOff = snowOn();
+  if (turnOff) document.documentElement.dataset.snow = "off";
+  else delete document.documentElement.dataset.snow;
+  try {
+    localStorage.setItem(SNOW_KEY, turnOff ? "off" : "on");
+  } catch {
+    // trình duyệt chặn lưu: vẫn tắt/bật được trong lần xem này
+  }
+  renderSnowButton();
+});
+
+
 // ===== Profile: avatar + tên người mua (nhớ trong trình duyệt) =====
 
 const PROFILE_KEY = "veltra-profile";
@@ -1242,6 +1515,8 @@ function renderLanguage() {
   buyForm.classList.remove("need-size");
   renderAccount();
   renderCart();
+  renderVouchers();
+  renderSnowButton();
   renderNewArrivals();
   renderOutfit();
   if (currentCategory) {

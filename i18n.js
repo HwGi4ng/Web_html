@@ -86,6 +86,33 @@ const TEXT = {
   "outfit.c3":      { vi: "Tự tin bước ra phố thôi!", en: "Step out with confidence!", zh: "自信地出门吧！" },
   "outfit.c4":      { vi: "Phối thế này thì ai cũng phải ngoái nhìn.", en: "A look like this turns every head.", zh: "这样搭配，回头率满分。" },
 
+  // ----- Voucher: cột phải Trang chủ + ô nhắc trên thẻ sản phẩm -----
+  "voucher.title":    { vi: "Voucher", en: "Vouchers", zh: "优惠券" },
+  "voucher.desc":     { vi: "Bấm vào mã để sao chép.", en: "Tap a code to copy it.", zh: "点击优惠码即可复制。" },
+  "voucher.off":      { vi: "GIẢM", en: "OFF", zh: "立减" },
+  "voucher.percent":  { vi: "Giảm {p}%, tối đa {max}", en: "{p}% off, up to {max}", zh: "立减 {p}%，最高 {max}" },
+  "voucher.percentShort": { vi: "Giảm {p}%", en: "{p}% off", zh: "立减 {p}%" },
+  "voucher.amount":   { vi: "Giảm {v}", en: "{v} off", zh: "立减 {v}" },
+  "voucher.min":      { vi: "Đơn từ {v}", en: "Orders from {v}", zh: "满 {v} 可用" },
+  "voucher.only":     { vi: "Chỉ cho {cat}", en: "{cat} only", zh: "仅限{cat}" },
+  "voucher.until":    { vi: "HSD: {d}", en: "Valid until {d}", zh: "有效期至 {d}" },
+  "voucher.copy":     { vi: "Sao chép mã", en: "Copy code", zh: "复制优惠码" },
+  "voucher.done":     { vi: "Đã chép", en: "Copied", zh: "已复制" },
+  "voucher.copied":   { vi: "Đã sao chép mã {code}.", en: "Code {code} copied.", zh: "已复制优惠码 {code}。" },
+  "voucher.copyFail": {
+    vi: "Không sao chép được, bạn hãy ghi lại mã {code}.",
+    en: "Couldn't copy. Please note down the code {code}.",
+    zh: "复制失败，请记下优惠码 {code}。",
+  },
+  "gift.title":       { vi: "Quà Giáng sinh", en: "Christmas gift", zh: "圣诞礼物" },
+  "gift.desc":        { vi: "Có {n} voucher đang chờ bạn trong hộp quà này.", en: "{n} vouchers are waiting for you inside.", zh: "礼盒里有 {n} 张优惠券等你领取。" },
+  "gift.open":        { vi: "Mở quà", en: "Open the gift", zh: "打开礼物" },
+  "xmas.snowOff":     { vi: "Tắt tuyết rơi", en: "Turn off snow", zh: "关闭飘雪" },
+  "xmas.snowOn":      { vi: "Bật tuyết rơi", en: "Turn on snow", zh: "开启飘雪" },
+  "tip.title":        { vi: "🎟 Voucher cho món này", en: "🎟 Vouchers for this item", zh: "🎟 本商品可用优惠券" },
+  "tip.save":         { vi: "Mua riêng món này đã dùng được {code}: giảm {v}", en: "This item alone qualifies for {code}: save {v}", zh: "单买此商品即可用 {code}，立省 {v}" },
+  "tip.more":         { vi: "Mua thêm {v} để dùng {code}", en: "Add {v} more to use {code}", zh: "再买 {v} 即可使用 {code}" },
+
   // ----- Cửa hàng, bộ lọc -----
   "shop.count": {
     vi: ({ n }) => `${n} sản phẩm`,
