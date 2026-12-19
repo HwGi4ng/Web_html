@@ -2374,6 +2374,11 @@ a.product-body:focus-visible {
   border-radius: 999px;
 }
 
+.footer-link {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
 .heart {
   display: inline-block;
   color: var(--accent);
@@ -3003,6 +3008,10 @@ a.product-body:focus-visible {
   }
   .product-body .name {
     font-size: 14px;
+  }
+  /* ô nhắc voucher không rộng hơn thẻ, để trang không tràn ngang */
+  .voucher-tip {
+    width: 100%;
   }
   .hero {
     padding: 8px 16px 20px;

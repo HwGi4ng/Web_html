@@ -3,6 +3,7 @@
 // Các "component": Sparkle, Outfit, Voucher, Advent, Easter egg, Router, Shop (ProductCard,
 // SearchBar, FilterPanel), Cart, Profile, Account, Chat (Messenger), Language.
 // Mọi chữ hiển thị nằm trong i18n.js (3 ngôn ngữ), ở đây lấy ra bằng t("khoá").
+// Sản phẩm nằm trong products.js; trang người bán (#nguoi-ban) nằm trong admin.js, chỉ tải khi cần.
 // =========================================================
 
 
@@ -308,7 +309,7 @@ document.addEventListener("pointermove", (event) => {
 // "order" là thứ tự hiển thị (nếu cần).
 
 const CATEGORIES = {
-  "quan-ao":   { filters: [{ key: "sizes", order: ["S", "M", "L", "XL"] }, { key: "color" }] },
+  "quan-ao":   { filters: [{ key: "sizes", order: ["XS", "S", "M", "L", "XL", "XXL"] }, { key: "color" }] },
   "phu-kien":  { filters: [{ key: "kind" }, { key: "color" }] },
   "giay-dep":  { filters: [{ key: "sizes" }, { key: "color" }] },
   "nhieu-hon": { filters: [{ key: "kind" }, { key: "color" }] },
@@ -327,74 +328,39 @@ const COLORS = {
   vang:  "#D4B04C",
   xanh:  "#4A6E8F",
   reu:   "#6B7352",
+  la:    "#3F8F4F",
+  tim:   "#7B5AA6",
   nhieu: "linear-gradient(135deg, #C0392B, #D4B04C, #4A6E8F)",
 };
 
-const SHOE_SIZES = (from, to) =>
-  Array.from({ length: to - from + 1 }, (_, i) => String(from + i));
-
-// Mỗi sản phẩm: ảnh ở images/products/<id>.jpg
-// Tên, mô tả ảnh và mô tả chi tiết (3 ngôn ngữ) nằm trong PRODUCT_TEXT ở i18n.js.
-// kind: loại sản phẩm, tên hiển thị là "kind.<mã>" trong i18n.js.
-const PRODUCTS = [
-  // Quần áo
-  { id: "ao-len-moc",    category: "quan-ao", price: 359000, isNew: true,  color: "kem",   sizes: ["S", "M", "L"] },
-  { id: "ao-thun-trang", category: "quan-ao", price: 149000, isNew: false, color: "trang", sizes: ["S", "M", "L", "XL"] },
-  { id: "ao-khoac-da",   category: "quan-ao", price: 899000, isNew: false, color: "den",   sizes: ["M", "L", "XL"] },
-  { id: "ao-bomber",     category: "quan-ao", price: 549000, isNew: true,  color: "cam",   sizes: ["S", "M", "L"] },
-  { id: "so-mi-denim",   category: "quan-ao", price: 329000, isNew: false, color: "xanh",  sizes: ["S", "M", "L", "XL"] },
-  { id: "quan-jogger",   category: "quan-ao", price: 279000, isNew: true,  color: "hong",  sizes: ["S", "M"] },
-  { id: "ao-len-nau",     category: "quan-ao", price: 399000, isNew: true,  color: "nau",   sizes: ["S", "M", "L"] },
-  { id: "ao-kimono-hoa",  category: "quan-ao", price: 489000, isNew: true,  color: "do",    sizes: ["S", "M", "L"] },
-  { id: "quan-jean-dung", category: "quan-ao", price: 429000, isNew: false, color: "xanh",  sizes: ["S", "M", "L", "XL"] },
-  { id: "blazer-den",     category: "quan-ao", price: 790000, isNew: false, color: "den",   sizes: ["S", "M", "L", "XL"] },
-
-  // Phụ kiện
-  { id: "kinh-ram-tron",  category: "phu-kien", price: 289000,  kind: "kinh",    color: "vang", isNew: true },
-  { id: "mu-luoi-trai",   category: "phu-kien", price: 159000,  kind: "mu",      color: "xam",  isNew: false },
-  { id: "dong-ho-day-da", category: "phu-kien", price: 1290000, kind: "dong-ho", color: "nau",  isNew: false },
-  { id: "balo-xanh-navy", category: "phu-kien", price: 459000,  kind: "tui",     color: "xanh", isNew: false },
-  { id: "tui-xach-do",    category: "phu-kien", price: 989000,  kind: "tui",     color: "do",   isNew: true },
-  { id: "tui-may-cam",    category: "phu-kien", price: 529000,  kind: "tui",     color: "cam",  isNew: false },
-  { id: "kinh-mat-meo",     category: "phu-kien", price: 319000,  kind: "kinh",    color: "den",  isNew: true },
-  { id: "mu-beret-do",      category: "phu-kien", price: 189000,  kind: "mu",      color: "do",   isNew: true },
-  { id: "dong-ho-mat-xanh", category: "phu-kien", price: 1590000, kind: "dong-ho", color: "vang", isNew: false },
-  { id: "tui-deo-cheo-den", category: "phu-kien", price: 690000,  kind: "tui",     color: "den",  isNew: false },
-
-  // Giày dép
-  { id: "sneaker-chunky",   category: "giay-dep", price: 790000,  color: "xam",   sizes: SHOE_SIZES(36, 42), isNew: true },
-  { id: "sneaker-trang-be", category: "giay-dep", price: 650000,  color: "trang", sizes: SHOE_SIZES(36, 43), isNew: false },
-  { id: "boots-da-nau",     category: "giay-dep", price: 1190000, color: "nau",   sizes: SHOE_SIZES(39, 43), isNew: false },
-  { id: "cao-got-den",      category: "giay-dep", price: 690000,  color: "den",   sizes: SHOE_SIZES(35, 39), isNew: true },
-  { id: "giay-monk-nau",    category: "giay-dep", price: 1090000, color: "nau",   sizes: SHOE_SIZES(39, 43), isNew: false },
-  { id: "cao-got-hoa-tiet", category: "giay-dep", price: 750000,  color: "xanh",  sizes: SHOE_SIZES(35, 39), isNew: false },
-  { id: "chelsea-da-lon",     category: "giay-dep", price: 1250000, color: "cam",  sizes: SHOE_SIZES(39, 43), isNew: true },
-  { id: "dep-xo-ngon-da",     category: "giay-dep", price: 420000,  color: "den",  sizes: SHOE_SIZES(36, 43), isNew: false },
-  { id: "giay-luoi-nhung",    category: "giay-dep", price: 890000,  color: "den",  sizes: SHOE_SIZES(38, 43), isNew: true },
-  { id: "sneaker-canvas-xam", category: "giay-dep", price: 450000,  color: "xam",  sizes: SHOE_SIZES(36, 43), isNew: false },
-
-  // Nhiều hơn thế
-  { id: "khan-len-soc",    category: "nhieu-hon", price: 249000, kind: "khan",      color: "nhieu", isNew: true },
-  { id: "that-lung-da",    category: "nhieu-hon", price: 390000, kind: "that-lung", color: "nau",   isNew: false },
-  { id: "vi-da-nau",       category: "nhieu-hon", price: 450000, kind: "vi",        color: "nau",   isNew: false },
-  { id: "tat-hoa-tiet",    category: "nhieu-hon", price: 89000,  kind: "tat",       color: "trang", isNew: true },
-  { id: "tui-tote-canvas", category: "nhieu-hon", price: 129000, kind: "tui",       color: "kem",   isNew: false },
-  { id: "mu-fedora",       category: "nhieu-hon", price: 320000, kind: "mu",        color: "nhieu", isNew: false },
-  { id: "khan-lua-hoa-tiet",  category: "nhieu-hon", price: 279000, kind: "khan",      color: "nhieu", isNew: true },
-  { id: "that-lung-xanh-reu", category: "nhieu-hon", price: 290000, kind: "that-lung", color: "reu",   isNew: false },
-  { id: "tui-xep-ly-kem",     category: "nhieu-hon", price: 590000, kind: "tui",       color: "kem",   isNew: true },
-  { id: "tat-len-van-thung",  category: "nhieu-hon", price: 99000,  kind: "tat",       color: "xam",   isNew: false },
-];
+// Sản phẩm đang hiện trên trang. Danh sách gốc là SHOP_PRODUCTS trong products.js;
+// khi người bán đang sửa, admin.js thay danh sách này bằng bản có các thay đổi chưa đăng.
+const PRODUCTS = [...SHOP_PRODUCTS];
 
 function findProduct(id) {
   return PRODUCTS.find((p) => p.id === id);
 }
 
 // Chữ của sản phẩm theo ngôn ngữ đang chọn
-const pName = (p) => productText(p.id, "name");
-const pAlt = (p) => productText(p.id, "alt");
-const pDesc = (p) => productText(p.id, "desc");
+const pName = (p) => productText(p, "name");
+const pAlt = (p) => productText(p, "alt") || pName(p);
+const pDesc = (p) => productText(p, "desc");
 const categoryName = (key) => t("cat." + key);
+// Loại: mã có sẵn thì dịch, loại người bán tự đặt thì hiện nguyên chữ
+const kindName = (kind) => (TEXT["kind." + kind] ? t("kind." + kind) : kind);
+
+// Ảnh sản phẩm, size = "small" (400px, thẻ) | "large" (900px, trang chi tiết).
+// sellerImages: ảnh người bán vừa chọn nhưng chưa có trên website (admin.js điền), tên ảnh -> { small, large }
+const sellerImages = new Map();
+function productImage(p, size = "small") {
+  const name = p.image || p.id;
+  return sellerImages.get(name)?.[size] || `images/products/${size === "large" ? "large/" : ""}${encodeURIComponent(name)}.jpg`;
+}
+
+// Chống chèn mã HTML từ chữ người dùng / người bán gõ vào form
+function escapeHTML(text) {
+  return String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
 
 // Giá trị của 1 thuộc tính lọc luôn trả về dạng mảng
 function valuesOf(product, key) {
@@ -412,6 +378,7 @@ const viewDetail = document.getElementById("view-detail");
 const viewSupport = document.getElementById("view-support");
 const viewAccount = document.getElementById("view-account");
 const viewVoucher = document.getElementById("view-voucher");
+const viewSeller = document.getElementById("view-seller");
 let currentCategory = null;
 
 // Mã voucher trong địa chỉ #voucher/<mã> (không phải trang voucher: null)
@@ -427,6 +394,7 @@ function voucherCodeInHash() {
 //   #quan-ao, #nhieu-hon... -> trang danh mục
 //   #san-pham/<id>        -> chi tiết 1 sản phẩm
 //   #voucher/<mã>         -> các sản phẩm dùng được 1 voucher (bấm vào vé voucher)
+//   #nguoi-ban            -> trang người bán: đăng nhập, thêm / sửa / xoá sản phẩm (admin.js)
 function showView() {
   const hash = location.hash.slice(1);
   const product = hash.startsWith("san-pham/") ? findProduct(hash.slice("san-pham/".length)) : null;
@@ -435,18 +403,21 @@ function showView() {
   const support = hash === "ho-tro" || hash.startsWith("ho-tro/");
   const account = hash === "tai-khoan";
   const voucher = voucherCodeInHash() !== null;
+  const seller = hash === "nguoi-ban";
   // menu sáng ở danh mục của sản phẩm khi đang xem chi tiết;
   // trang voucher thuộc Trang chủ (nơi có cột Voucher)
   const current = product
     ? product.category
-    : category || (support ? "ho-tro" : account ? "tai-khoan" : "trang-chu");
+    : category || (support ? "ho-tro" : account ? "tai-khoan" : seller ? "" : "trang-chu");
 
-  viewHome.hidden = Boolean(category || product || support || account || voucher);
+  viewHome.hidden = Boolean(category || product || support || account || voucher || seller);
   viewShop.hidden = !category;
   viewDetail.hidden = !product;
   viewSupport.hidden = !support;
   viewAccount.hidden = !account;
   viewVoucher.hidden = !voucher;
+  viewSeller.hidden = !seller;
+  if (seller) loadSeller();
   updateTitle();
 
   document.querySelectorAll(".nav a").forEach((link) => {
@@ -486,6 +457,7 @@ function updateTitle() {
   const code = voucherCodeInHash();
   if (product) document.title = `${pName(product)} – Veltra Atelier`;
   else if (hash === "tai-khoan") document.title = `${t("nav.account")} – Veltra Atelier`;
+  else if (hash === "nguoi-ban") document.title = `${t("footer.seller")} – Veltra Atelier`;
   else if (code) document.title = `${pageVoucher() ? t("vpage.tab", { code }) : t("vpage.missing")} – Veltra Atelier`;
   else document.title = "Veltra Atelier";
 }
@@ -514,13 +486,13 @@ let activeFilter = {}; // bộ lọc đã "Áp dụng", ví dụ { sizes: ["M"],
 // Tên hiển thị của 1 lựa chọn lọc: màu và loại thì dịch, size thì giữ nguyên
 function optionText(key, value) {
   if (key === "color") return t("color." + value);
-  if (key === "kind") return t("kind." + value);
+  if (key === "kind") return kindName(value);
   return value;
 }
 
 function optionLabel(key, value) {
   const swatch = key === "color" && COLORS[value] ? `<i class="swatch" style="background:${COLORS[value]}"></i>` : "";
-  return swatch + optionText(key, value);
+  return swatch + escapeHTML(optionText(key, value));
 }
 
 // Tạo các nhóm lọc của danh mục hiện tại, lựa chọn lấy từ chính sản phẩm.
@@ -534,14 +506,14 @@ function renderFilters() {
     .map(({ key, order }) => {
       const found = new Set(products.flatMap((p) => valuesOf(p, key)));
       const options = order
-        ? order.filter((o) => found.has(o))
+        ? [...order, ...[...found].filter((f) => !order.includes(f))].filter((o) => found.has(o))
         : [...found].sort((a, b) => optionText(key, a).localeCompare(optionText(key, b), locale, { numeric: true }));
       const chosen = activeFilter[key] || [];
       const chips = options
         .map(
           (value) => `
           <label class="chip">
-            <input type="checkbox" name="${key}" value="${value}" ${chosen.includes(value) ? "checked" : ""}>
+            <input type="checkbox" name="${key}" value="${escapeHTML(value)}" ${chosen.includes(value) ? "checked" : ""}>
             <span>${optionLabel(key, value)}</span>
           </label>`
         )
@@ -554,23 +526,27 @@ function renderFilters() {
 // badge: nhãn nhỏ nằm trên ảnh (trang voucher: số tiền được giảm / cần mua thêm)
 // deal: giá sau voucher hiện trên thẻ (mặc định: mã giảm nhiều nhất; trang voucher: mã đang xem)
 function productCard(p, badge = "", deal = voucherDeal(p)) {
-  const name = pName(p);
+  const name = escapeHTML(pName(p));
   return `
     <article class="product-card">
       ${voucherTip(p)}
       <a class="product-body" href="#san-pham/${p.id}">
         ${badge}
-        <img src="images/products/${p.id}.jpg" alt="${escapeHTML(pAlt(p))}" loading="lazy" width="400" height="400">
+        <img src="${productImage(p)}" alt="${escapeHTML(pAlt(p))}" loading="lazy" width="400" height="400">
         <span class="name">${name}${p.isNew ? `<span class="tag">${t("card.new")}</span>` : ""}</span>
         <span class="price${deal ? " has-deal" : ""}">${priceHTML(p, deal)}</span>
       </a>
-      <button class="add-to-cart" data-id="${p.id}" aria-label="${escapeHTML(t("card.add", { name }))}">+</button>
+      <button class="add-to-cart" data-id="${p.id}" aria-label="${t("card.add", { name })}">+</button>
+      ${sellerTools(p)}
     </article>`;
 }
 
+// Nút "Sửa" trên thẻ và ở trang chi tiết: chỉ có khi người bán đã đăng nhập (admin.js gán lại hàm này)
+let sellerTools = () => "";
+
 // Tìm theo tên ở cả 3 ngôn ngữ: khách gõ "bag", "túi" hay "包" đều ra
 function matchesSearch(p, keyword) {
-  return Object.keys(LANGUAGES).some((code) => normalize(productText(p.id, "name", code)).includes(keyword));
+  return Object.keys(LANGUAGES).some((code) => normalize(productText(p, "name", code)).includes(keyword));
 }
 
 function renderProducts() {
@@ -635,12 +611,13 @@ const detailImg = document.getElementById("detail-img");
 const detailPrice = document.getElementById("detail-price");
 const detailDeal = document.getElementById("detail-deal");
 const detailName = document.getElementById("detail-name");
+const detailSeller = document.getElementById("detail-seller");
 const detailDesc = document.getElementById("detail-desc");
 const detailSpecs = document.getElementById("detail-specs");
 const suggestList = document.getElementById("suggest-list");
 
 function renderDetail(p) {
-  detailImg.src = `images/products/large/${p.id}.jpg`;
+  detailImg.src = productImage(p, "large");
   renderDetailText(p);
   renderBuyBox(p);
 }
@@ -656,15 +633,16 @@ function renderDetailText(p) {
   detailDeal.hidden = !deal;
   detailDeal.innerHTML = deal ? `<span>${t("deal.note", { v: formatPrice(deal.save) })}</span>${copyButton(deal.v.code, "price-copy")}` : "";
 
-  detailName.innerHTML = pName(p) + (p.isNew ? `<span class="tag">${t("card.new")}</span>` : "");
+  detailName.innerHTML = escapeHTML(pName(p)) + (p.isNew ? `<span class="tag">${t("card.new")}</span>` : "");
+  detailSeller.innerHTML = sellerTools(p);
   detailDesc.textContent = pDesc(p);
 
   // Bảng thông tin: chỉ hiện những dòng sản phẩm có
   const specs = [[t("detail.category"), categoryName(p.category)]];
-  if (p.kind) specs.push([t("detail.kind"), t("kind." + p.kind)]);
+  if (p.kind) specs.push([t("detail.kind"), kindName(p.kind)]);
   if (p.sizes) specs.push([t("detail.sizes"), p.sizes.join(", ")]);
   if (p.color && COLORS[p.color]) specs.push([t("detail.color"), t("color." + p.color)]);
-  detailSpecs.innerHTML = specs.map(([label, value]) => `<dt>${label}</dt><dd>${value}</dd>`).join("");
+  detailSpecs.innerHTML = specs.map(([label, value]) => `<dt>${label}</dt><dd>${escapeHTML(value)}</dd>`).join("");
 
   // Gợi ý: các món cùng danh mục trước, sau đó thêm hàng mới của danh mục khác
   const sameCategory = PRODUCTS.filter((x) => x.category === p.category && x.id !== p.id);
@@ -676,9 +654,9 @@ function renderDetailText(p) {
       (x) => `
       <li>
         <a class="suggest-item" href="#san-pham/${x.id}">
-          <img src="images/products/${x.id}.jpg" alt="" loading="lazy" width="64" height="64">
+          <img src="${productImage(x)}" alt="" loading="lazy" width="64" height="64">
           <span>
-            <span class="suggest-name">${pName(x)}</span>
+            <span class="suggest-name">${escapeHTML(pName(x))}</span>
             <span class="suggest-price">${priceHTML(x)}</span>
           </span>
         </a>
@@ -834,9 +812,14 @@ Object.keys(cart).forEach((key) => {
 });
 saveJSON(CART_KEY, cart);
 
+// Size mà shop không còn bán thì coi như chưa chọn, để khách chọn lại trước khi đặt
 function cartLines() {
   return Object.entries(cart)
-    .map(([key, qty]) => ({ key, ...parseKey(key), qty, product: findProduct(parseKey(key).id) }))
+    .map(([key, qty]) => {
+      const { id, size } = parseKey(key);
+      const product = findProduct(id);
+      return { key, id, size: product?.sizes?.includes(size) ? size : "", qty, product };
+    })
     .filter((line) => line.product && line.qty > 0);
 }
 
@@ -885,26 +868,26 @@ function renderCart() {
 
   cartItems.innerHTML = lines
     .map(({ key, size, qty, product: p }) => {
-      const name = pName(p);
+      const name = escapeHTML(pName(p));
       // Món có size: hiện ô chọn size (viền đỏ nếu chưa chọn)
       const sizeControl = p.sizes
-        ? `<select class="size-select${size ? "" : " missing"}" data-key="${key}" aria-label="${escapeHTML(t("cart.sizeOf", { name }))}">
+        ? `<select class="size-select${size ? "" : " missing"}" data-key="${key}" aria-label="${t("cart.sizeOf", { name })}">
              <option value="" ${size ? "" : "selected"}>${t("buy.chooseSize")}</option>
              ${p.sizes.map((s) => `<option value="${s}" ${s === size ? "selected" : ""}>${t("cart.sizeOption", { s })}</option>`).join("")}
            </select>`
         : "";
       return `
         <li class="cart-item">
-          <img src="images/products/${p.id}.jpg" alt="">
+          <img src="${productImage(p)}" alt="">
           <div>
             <div class="item-name">${name}</div>
             <div class="item-price">${formatPrice(p.price * qty)}</div>
             ${sizeControl}
           </div>
           <div class="qty">
-            <button class="icon-button" data-key="${key}" data-delta="-1" aria-label="${escapeHTML(t("cart.less", { name }))}">−</button>
+            <button class="icon-button" data-key="${key}" data-delta="-1" aria-label="${t("cart.less", { name })}">−</button>
             <span>${qty}</span>
-            <button class="icon-button" data-key="${key}" data-delta="1" aria-label="${escapeHTML(t("cart.more", { name }))}">+</button>
+            <button class="icon-button" data-key="${key}" data-delta="1" aria-label="${t("cart.more", { name })}">+</button>
           </div>
         </li>`;
     })
@@ -957,12 +940,7 @@ const checkoutForm = document.getElementById("checkout-form");
 let pendingOrder = null; // { lines, source: "cart" | "buy-now" }
 
 function orderLineText(l) {
-  return `${pName(l.product)}${l.size ? t("order.size", { s: l.size }) : ""} × ${l.qty}`;
-}
-
-// Chống chèn mã HTML từ chữ người dùng gõ vào form
-function escapeHTML(text) {
-  return String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  return `${escapeHTML(pName(l.product))}${l.size ? t("order.size", { s: l.size }) : ""} × ${l.qty}`;
 }
 
 function orderSubtotal(lines) {
@@ -1146,9 +1124,9 @@ function renderOutfit() {
   const total = currentOutfit.reduce((sum, p) => sum + p.price, 0);
   const slots = currentOutfit
     .map(
-      (p, i) => `
+      (p) => `
       <div class="outfit-slot">
-        <span class="slot-label">${categoryName(OUTFIT_SLOTS[i])}</span>
+        <span class="slot-label">${categoryName(p.category)}</span>
         ${productCard(p)}
       </div>`
     )
@@ -1172,7 +1150,7 @@ outfitButton.addEventListener("click", () => {
     const previous = currentOutfit.find((p) => p.category === category);
     const pool = options.filter((p) => p !== previous);
     return pickRandom(pool.length ? pool : options);
-  });
+  }).filter(Boolean); // danh mục không còn món nào: bỏ qua
   outfitComment = Math.floor(Math.random() * OUTFIT_COMMENT_COUNT);
   renderOutfit();
 
@@ -1751,7 +1729,7 @@ function renderAdventReveal() {
   } else if (type === "tip") {
     body = `<p class="advent-tip">${t("advent.tip" + item.tip)}</p>`;
   } else {
-    const p = findProduct(item.pick);
+    const p = findProduct(item.pick) || PRODUCTS.find((x) => x.isNew); // món gợi ý đã bị xoá: đổi sang 1 món mới
     if (p) body = `<div class="advent-pick">${productCard(p)}<p class="advent-note">${t("advent.pickNote")}</p></div>`;
   }
   let next = "";
@@ -2363,11 +2341,16 @@ function renderLanguage() {
   buyError.hidden = true;
   buyForm.classList.remove("need-size");
   renderAccount();
-  renderCart();
   renderVouchers();
   renderSnowButton();
-  renderAdvent();
   if (!eggCard.hidden) renderEggCard();
+  renderCatalog();
+}
+
+// Vẽ lại mọi chỗ có sản phẩm (khi đổi ngôn ngữ, hoặc khi người bán vừa sửa hàng)
+function renderCatalog() {
+  renderCart();
+  renderAdvent();
   renderNewArrivals();
   renderOutfit();
   if (currentCategory) {
@@ -2422,9 +2405,41 @@ document.addEventListener("click", (event) => {
 });
 
 
+// ===== Người bán: tải admin.js + admin.css khi mở #nguoi-ban hoặc khi máy này đã đăng nhập người bán =====
+// Khách mua hàng không phải tải phần này.
+
+const SELLER_KEY = "veltra-seller"; // có giá trị = máy này đang ở chế độ người bán
+let sellerLoading = false;
+
+function loadSeller() {
+  if (sellerLoading) return;
+  sellerLoading = true;
+  const css = document.createElement("link");
+  css.rel = "stylesheet";
+  css.href = "admin.css";
+  const js = document.createElement("script");
+  js.src = "admin.js";
+  js.onerror = () => {
+    sellerLoading = false; // mất mạng: lần mở sau thử tải lại
+    js.remove();
+    css.remove();
+  };
+  document.head.append(css, js);
+}
+
+function sellerSignedIn() {
+  try {
+    return Boolean(localStorage.getItem(SELLER_KEY) || sessionStorage.getItem(SELLER_KEY));
+  } catch {
+    return false;
+  }
+}
+
+
 // ===== Khởi động =====
 window.addEventListener("hashchange", showView);
 renderContact();
 renderLanguage(); // chữ theo ngôn ngữ + tài khoản, hồ sơ, giỏ hàng, hàng mới về
 showView();
 document.documentElement.classList.remove("i18n-pending"); // đã dịch xong: hiện trang
+if (sellerSignedIn()) loadSeller();

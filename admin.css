@@ -1,0 +1,581 @@
+/* =========================================================
+   Veltra Atelier – admin.css: phần dành riêng cho người bán
+   Chỉ được tải cùng admin.js. Màu lấy từ các biến trong style.css.
+   ========================================================= */
+
+.seller-bar[hidden],
+.seller-editor [hidden],
+.seller-review [hidden] {
+  display: none;
+}
+
+/* ===== Nút "Sửa" trên thẻ sản phẩm và ở trang chi tiết ===== */
+.product-card .seller-tools {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.detail-seller .seller-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.seller-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--strong-text);
+  background-color: var(--strong);
+  border: 2px solid var(--strong-text); /* tách khỏi ảnh sáng lẫn ảnh tối */
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.seller-edit:hover {
+  background-color: var(--strong-hover);
+}
+
+.seller-draft,
+.seller-tag {
+  display: inline-block;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  border-radius: 999px;
+}
+
+.seller-draft {
+  color: #3D2B00;
+  background-color: #F2D27A;
+}
+
+.seller-tag {
+  color: var(--veltra-forest);
+  background-color: var(--veltra-sage);
+}
+
+/* nhãn trên ảnh ở trang voucher: chừa chỗ cho nút Sửa */
+.has-seller-bar .card-badge {
+  max-width: calc(100% - 100px);
+}
+
+/* ===== Thanh người bán ở cuối màn hình ===== */
+.seller-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: 25; /* trên nút chat, dưới danh sách ngôn ngữ / giao diện */
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 8px;
+  color: var(--text);
+  background-color: var(--dialog);
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 10px 30px rgba(var(--shadow), 0.35);
+  transform: translateX(-50%);
+}
+
+.seller-status {
+  padding: 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.seller-bar .btn-primary,
+.seller-bar .btn-secondary {
+  padding-inline: 16px;
+  white-space: nowrap;
+}
+
+/* chừa chỗ để thanh này không che chân trang */
+.has-seller-bar .page {
+  padding-bottom: 100px;
+}
+
+.seller-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 92px;
+  z-index: 26;
+  display: flex;
+  align-items: center;
+  gap: 4px 12px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 8px 18px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--veltra-lime);
+  background-color: var(--veltra-forest);
+  border-radius: var(--radius-md);
+  box-shadow: 0 10px 30px rgba(var(--shadow), 0.35);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 8px);
+  transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+}
+
+.seller-toast.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+.seller-toast .link-button,
+.seller-toast .link-button:hover {
+  flex: none;
+  color: var(--veltra-white);
+}
+
+/* ===== Trang người bán ===== */
+.seller {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.seller-login,
+.seller-manage,
+.seller-session {
+  padding: 24px;
+}
+
+.seller-login {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.seller-login > p,
+.seller-session > p {
+  margin: 8px 0 0;
+  line-height: 1.6;
+}
+
+.seller-session > .btn-secondary {
+  margin-top: 16px;
+}
+
+.seller-session .auth-form {
+  max-width: 520px;
+}
+
+.seller-try {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.seller-try p {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.seller-help {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.seller-help summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.seller-help summary::before {
+  content: "›";
+  margin-right: 8px;
+  font-size: 18px;
+  transition: transform 0.2s;
+}
+
+.seller-help[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.seller-help ol {
+  margin: 0;
+  padding-left: 22px;
+}
+
+.seller-help li {
+  margin-top: 6px;
+}
+
+.seller-help a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.seller-help .field {
+  margin-top: 12px;
+  font-size: 16px;
+}
+
+.seller-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.seller-head .shop-heading {
+  margin: 0;
+}
+
+.seller-filter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  gap: 8px;
+  margin: 16px 0 8px;
+}
+
+.seller-filter select,
+.seller-editor select {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0 12px;
+  font: inherit;
+  font-weight: 400;
+  color: var(--text);
+  background-color: var(--surface-2);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.seller-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seller-item {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.seller-item img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+.seller-name {
+  margin-right: 6px;
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.seller-name:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.seller-facts,
+.seller-price {
+  margin: 2px 0 0;
+  font-size: 14px;
+}
+
+.seller-price {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.seller-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.seller-danger {
+  color: var(--error);
+}
+
+/* ===== Cửa sổ thêm / sửa sản phẩm: ảnh bên trái, thông tin bên phải ===== */
+.seller-editor {
+  width: min(860px, calc(100vw - 32px));
+}
+
+.seller-editor form {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: 12px;
+}
+
+.seller-photo {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.photo-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background-color: var(--surface-2);
+  border: 2px dashed var(--muted);
+  border-radius: var(--radius-lg);
+}
+
+.photo-stage[tabindex="0"] {
+  border-style: solid;
+  cursor: move;
+  touch-action: none; /* kéo ảnh bằng ngón tay, không cuộn cửa sổ */
+}
+
+.photo-stage canvas,
+.photo-stage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.photo-empty {
+  margin: 0;
+  padding: 16px;
+  font-size: 14px;
+  text-align: center;
+}
+
+.photo-adjust input[type="range"] {
+  min-height: var(--tap);
+  padding: 0;
+  background: none;
+  border: none;
+  accent-color: var(--primary);
+}
+
+.photo-adjust input[type="range"]:focus-visible {
+  outline: 3px solid var(--accent);
+}
+
+.photo-warning:empty,
+.price-hint:empty {
+  display: none;
+}
+
+.seller-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.seller-fields .price-hint {
+  margin-top: -8px;
+}
+
+.kind-field {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.seller-group {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.seller-group legend {
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.seller-group .profile-note {
+  margin-top: 6px;
+}
+
+/* nút Lưu luôn nằm trong tầm mắt khi cuộn */
+.seller-submit {
+  grid-column: 1 / -1;
+  position: sticky;
+  bottom: -20px; /* sát mép dưới cửa sổ (bù phần padding của .dialog) */
+  z-index: 1;
+  margin: 0 -20px -20px;
+  padding: 12px 20px;
+  background-color: var(--dialog);
+  border-top: 1px solid var(--line-soft);
+}
+
+.seller-submit .form-error {
+  margin: 0 0 8px;
+}
+
+.seller-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.seller-buttons .seller-danger {
+  margin-right: auto;
+}
+
+/* ===== Cửa sổ xem lại và đăng ===== */
+.seller-review {
+  width: min(520px, calc(100vw - 32px));
+}
+
+.review-list {
+  margin: 8px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.review-list li {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.review-list p {
+  margin: 2px 0 0;
+  font-size: 14px;
+}
+
+.review-type {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.seller-review.busy .link-button,
+.seller-review.busy .icon-button {
+  visibility: hidden;
+}
+
+.seller-review .btn-primary:disabled,
+.seller-editor .btn-primary:disabled,
+.auth-submit:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+/* ===== Màn hình nhỏ ===== */
+@media (max-width: 900px) {
+  /* nút chat nhấc lên trên thanh người bán */
+  .has-seller-bar .chat-button {
+    bottom: 96px;
+  }
+}
+
+@media (max-width: 720px) {
+  .seller-bar {
+    left: 16px;
+    right: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: auto;
+    max-width: none;
+    transform: none;
+  }
+  .seller-bar .btn-primary,
+  .seller-bar .btn-secondary {
+    flex: 1;
+    padding-inline: 10px;
+    font-size: 14px;
+  }
+  .seller-status {
+    flex-basis: 100%;
+    font-size: 13px;
+    text-align: center;
+  }
+  .wide-only {
+    display: none;
+  }
+  .has-seller-bar .page {
+    padding-bottom: 150px;
+  }
+  .has-seller-bar .chat-button {
+    bottom: 118px;
+  }
+  .seller-toast {
+    bottom: 118px;
+    z-index: 27;
+  }
+  /* thẻ nhỏ: nút Sửa chỉ còn cây bút */
+  .product-card .seller-edit {
+    padding: 0;
+  }
+  .product-card .seller-edit span {
+    display: none;
+  }
+  .has-seller-bar .card-badge {
+    max-width: calc(100% - 66px);
+  }
+  .seller-login,
+  .seller-manage,
+  .seller-session {
+    padding: 16px;
+  }
+  .seller-filter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .seller-item {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+  .seller-actions {
+    grid-column: 2;
+  }
+  .seller-editor form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .seller-photo {
+    position: static;
+  }
+  .photo-stage {
+    width: min(100%, 300px);
+    justify-self: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seller-toast,
+  .seller-help summary::before {
+    transition: none;
+  }
+}
