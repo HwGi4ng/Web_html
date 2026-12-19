@@ -3,7 +3,7 @@
 // Các "component": Sparkle, Outfit, Voucher, Advent, Easter egg, Router, Shop (ProductCard,
 // SearchBar, FilterPanel), Cart, Profile, Account, Chat (Messenger), Language.
 // Mọi chữ hiển thị nằm trong i18n.js (3 ngôn ngữ), ở đây lấy ra bằng t("khoá").
-// Sản phẩm nằm trong products.js; trang người bán (#nguoi-ban) nằm trong admin.js, chỉ tải khi cần.
+// Sản phẩm nằm trong products.js, voucher trong vouchers.js; trang người bán (#nguoi-ban) nằm trong admin.js, chỉ tải khi cần.
 // =========================================================
 
 
@@ -16,42 +16,18 @@
 const SHOP_FANPAGE = "https://www.facebook.com/profile.php?id=61597376874207";
 
 
-// ===== VOUCHER ĐANG CHẠY =====
-// Hiện ở cột phải Trang chủ và trong ô nhắc khi rê chuột vào thẻ sản phẩm.
-//   type: "percent" = giảm theo %, max = số tiền giảm tối đa
-//         "amount"  = giảm một số tiền cố định
-//   min: giá trị đơn tối thiểu (đồng)
-//   category: chỉ áp dụng cho 1 danh mục (bỏ dòng này = mọi sản phẩm)
-//   until: ngày hết hạn (năm-tháng-ngày), qua ngày này voucher tự ẩn và không nhập được nữa
-//   from: ngày bắt đầu dùng được (bỏ dòng này = dùng được ngay); trước ngày này nhập mã sẽ báo "mã không đúng"
-//   secret: true = mã bí mật: không hiện ở cột Voucher / ô nhắc, khách chỉ thấy trong lịch Advent hoặc Easter egg
-// Khách nhập mã ở bước đặt hàng; mã riêng của 1 danh mục chỉ tính trên các món thuộc danh mục đó.
-const VOUCHERS = [
-  { code: "NOEL15",    type: "percent", value: 15,     max: 150000, min: 599000, until: "2026-12-25" },
-  { code: "GIAY100K",  type: "amount",  value: 100000, min: 990000, category: "giay-dep", until: "2026-12-31" },
-  { code: "PHUKIEN10", type: "percent", value: 10,     max: 100000, min: 300000, category: "phu-kien", until: "2026-12-31" },
-  { code: "VELTRA50K", type: "amount",  value: 50000,  min: 399000, until: "2026-12-31" },
-
-  // Mã bí mật trong lịch Advent: mỗi mã nằm sau 1 ô (xem ADVENT bên dưới), dùng được từ ngày của ô tới hết 25/12
-  { code: "XMAS1",     type: "amount",  value: 20000,  min: 199000, from: "2026-12-01", until: "2026-12-25", secret: true },
-  { code: "TUYETROI",  type: "percent", value: 8,      max: 80000,  min: 349000, from: "2026-12-05", until: "2026-12-25", secret: true },
-  { code: "THONGXANH", type: "amount",  value: 30000,  min: 299000, from: "2026-12-08", until: "2026-12-25", secret: true },
-  { code: "SALE1212",  type: "percent", value: 12,     max: 120000, min: 399000, from: "2026-12-12", until: "2026-12-25", secret: true },
-  { code: "CHUONGBAC", type: "amount",  value: 40000,  min: 349000, from: "2026-12-15", until: "2026-12-25", secret: true },
-  { code: "PHUKIEN18", type: "percent", value: 18,     max: 90000,  min: 199000, category: "phu-kien", from: "2026-12-18", until: "2026-12-25", secret: true },
-  { code: "TUANLOC",   type: "amount",  value: 50000,  min: 450000, from: "2026-12-21", until: "2026-12-25", secret: true },
-  { code: "DEMTHANH",  type: "percent", value: 24,     max: 240000, min: 799000, from: "2026-12-24", until: "2026-12-25", secret: true },
-  // Mã bí mật của Easter egg: bấm ngôi sao trên đỉnh cây thông (hoặc gõ "hohoho") -> ông già Noel bay qua và thả mã này
-  { code: "HOHOHO",    type: "amount",  value: 66000,  min: 399000, until: "2027-01-06", secret: true },
-];
+// ===== VOUCHER =====
+// Voucher đang có trên trang. Danh sách gốc là SHOP_VOUCHERS trong vouchers.js;
+// khi người bán đang sửa, admin.js thay danh sách này bằng bản có các thay đổi chưa đăng.
+const VOUCHERS = [...SHOP_VOUCHERS];
 
 
 // ===== LỊCH ADVENT (Trang chủ, 1–25/12, khi đang trang trí Giáng sinh) =====
 // Mỗi ngày từ 1 đến 24/12 mở được thêm 1 ô (ô của những ngày đã qua vẫn mở được, tới hết 25/12).
-//   voucher: mã bí mật (phải có trong VOUCHERS ở trên)
+//   voucher: mã bí mật (phải có trong vouchers.js)
 //   tip:     mẹo phối đồ, chữ là "advent.tip<số>" trong i18n.js
 //   pick:    gợi ý 1 sản phẩm (mã sản phẩm trong PRODUCTS)
-// Năm sau: đổi ADVENT_YEAR và ngày from / until của các mã bí mật.
+// Năm sau: đổi ADVENT_YEAR và ngày bắt đầu / hết hạn của các mã bí mật.
 const ADVENT_YEAR = 2026;
 const ADVENT = {
   1:  { voucher: "XMAS1" },          2:  { tip: 1 },                  3:  { pick: "khan-len-soc" },
@@ -394,7 +370,7 @@ function voucherCodeInHash() {
 //   #quan-ao, #nhieu-hon... -> trang danh mục
 //   #san-pham/<id>        -> chi tiết 1 sản phẩm
 //   #voucher/<mã>         -> các sản phẩm dùng được 1 voucher (bấm vào vé voucher)
-//   #nguoi-ban            -> trang người bán: đăng nhập, thêm / sửa / xoá sản phẩm (admin.js)
+//   #nguoi-ban            -> trang người bán: đăng nhập, thêm / sửa / xoá sản phẩm và voucher (admin.js)
 function showView() {
   const hash = location.hash.slice(1);
   const product = hash.startsWith("san-pham/") ? findProduct(hash.slice("san-pham/".length)) : null;
@@ -1002,7 +978,7 @@ checkoutForm.addEventListener("submit", (event) => {
 });
 
 
-// ===== Mã voucher ở bước đặt hàng (danh sách mã: VOUCHERS ở đầu file) =====
+// ===== Mã voucher ở bước đặt hàng (danh sách mã: vouchers.js) =====
 
 const voucherInput = document.getElementById("voucher-input");
 const voucherApply = document.getElementById("voucher-apply");
@@ -1270,6 +1246,9 @@ function copyButton(code, extraClass = "") {
           </button>`;
 }
 
+// Nút "Sửa" trên vé voucher: chỉ có khi người bán đã đăng nhập (admin.js gán lại hàm này)
+let sellerVoucherTools = () => "";
+
 // 1 vé voucher có nút bấm để sao chép mã (cột Voucher, lịch Advent, Easter egg).
 // withLink: cả vé là đường dẫn tới trang "sản phẩm dùng được mã" (#voucher/<mã>);
 // nút sao chép nằm phía trên đường dẫn nên vẫn bấm riêng được.
@@ -1288,7 +1267,7 @@ function voucherTicket(v, withLink = true) {
           <p class="voucher-title">${voucherTitle(v)}</p>
           ${terms.map((line) => `<p class="voucher-terms">${line}</p>`).join("")}
           ${withLink ? `<a class="voucher-link" href="#voucher/${v.code}">${t("voucher.view")}<span class="visually-hidden"> (${v.code})</span><span aria-hidden="true"> ›</span></a>` : ""}
-          ${copyButton(v.code)}
+          ${copyButton(v.code)}${sellerVoucherTools(v)}
         </div>
       </li>`;
 }
@@ -1424,7 +1403,8 @@ function renderVoucherCart() {
   const eligible = orderSubtotal(cartLines().filter((l) => !v.category || l.product.category === v.category));
   let key = "vpage.cartEmpty";
   let vars = {};
-  if (result.voucher) {
+  const usable = Boolean(result.voucher) && eligible > 0; // mã không cần đơn tối thiểu: giỏ trống vẫn chưa tính
+  if (usable) {
     key = "vpage.cartOk";
     vars = { v: formatPrice(result.discount) };
   } else if (eligible > 0) {
@@ -1432,7 +1412,7 @@ function renderVoucherCart() {
     vars = { v: formatPrice(v.min - eligible) };
   }
   voucherPageCart.textContent = t(key, vars);
-  voucherPageCart.classList.toggle("ok", Boolean(result.voucher));
+  voucherPageCart.classList.toggle("ok", usable);
 }
 
 function renderVoucherPage() {

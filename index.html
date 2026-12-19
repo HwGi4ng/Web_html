@@ -68,6 +68,7 @@
 <link rel="stylesheet" href="christmas.css">
 <script src="i18n.js" defer></script>
 <script src="products.js" defer></script>
+<script src="vouchers.js" defer></script>
 <script src="script.js" defer></script>
 </head>
 <body>
@@ -196,7 +197,7 @@
         <div id="new-grid" class="product-grid"></div>
       </section>
 
-      <!-- Cột phải: voucher đang chạy (danh sách mã nằm trong VOUCHERS ở script.js).
+      <!-- Cột phải: voucher đang chạy (danh sách mã nằm trong vouchers.js).
            Mùa Giáng sinh: voucher nằm trong hộp quà, bấm để mở. Tiêu đề và mô tả do script.js điền. -->
       <aside id="voucher-panel" class="panel home-section voucher-panel" aria-labelledby="voucher-title">
         <h2 id="voucher-title" class="shop-title">Voucher</h2>
@@ -557,7 +558,7 @@
       </section>
     </main>
 
-    <!-- ===== Người bán: đăng nhập, thêm / sửa / xoá sản phẩm (nội dung do admin.js vẽ, chỉ tải khi mở trang này) ===== -->
+    <!-- ===== Người bán: đăng nhập, thêm / sửa / xoá sản phẩm và voucher (nội dung do admin.js vẽ, chỉ tải khi mở trang này) ===== -->
     <main id="view-seller" class="view seller" lang="vi" hidden></main>
 
     <footer class="footer">

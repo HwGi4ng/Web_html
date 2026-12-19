@@ -6,8 +6,8 @@
 //
 // Cách hoạt động:
 //   1. Người bán đăng nhập bằng mã truy cập GitHub có quyền ghi vào kho SHOP_REPO.
-//   2. Thêm / sửa / xoá sản phẩm: lưu thành BẢN NHÁP trong trình duyệt (IndexedDB), khách chưa thấy.
-//   3. Bấm "Đăng lên website": ghi products.js + ảnh mới vào kho GitHub trong 1 commit,
+//   2. Thêm / sửa / xoá sản phẩm, voucher: lưu thành BẢN NHÁP trong trình duyệt (IndexedDB), khách chưa thấy.
+//   3. Bấm "Đăng lên website": ghi products.js, vouchers.js + ảnh mới vào kho GitHub trong 1 commit,
 //      website tự cập nhật theo kho.
 // Website không có máy chủ riêng nên chính GitHub là nơi kiểm tra quyền: không có mã thì không đăng được.
 // =========================================================
@@ -62,12 +62,54 @@ function saveSeller(value, remember) {
 }
 
 
+// ===== Hai loại dữ liệu người bán sửa được: sản phẩm và voucher =====
+// Các trường luôn xếp theo đúng thứ tự trong file (để so sánh và ghi file)
+
+function tidyProduct({ id, category, price, isNew, color, kind, sizes, image, name, alt, desc, ...rest }) {
+  return { id, category, price, isNew, color, kind, sizes, image, name, alt, desc, ...rest };
+}
+
+function tidyVoucher({ code, type, value, max, min, category, from, until, secret, ...rest }) {
+  return { code, type, value, max, min, category, from, until, secret, ...rest };
+}
+
+const printFields = (item) =>
+  Object.entries(item)
+    .filter(([, value]) => value !== undefined)
+    .map(([key, value]) => `${JSON.stringify(key)}: ${JSON.stringify(value)}`);
+
+// path, variable: file và tên danh sách trong file; list: danh sách khách đang tải; key: trường định danh;
+// print: cách viết 1 món ra file (gọn mà vẫn dễ xem lịch sử thay đổi)
+const SOURCES = {
+  products: {
+    path: "products.js", variable: "SHOP_PRODUCTS", list: SHOP_PRODUCTS, key: "id", tidy: tidyProduct,
+    print: (p) => `  {\n    ${printFields(p).join(",\n    ")}\n  }`,
+  },
+  vouchers: {
+    path: "vouchers.js", variable: "SHOP_VOUCHERS", list: SHOP_VOUCHERS, key: "code", tidy: tidyVoucher,
+    print: (v) => `  { ${printFields(v).join(", ")} }`,
+  },
+};
+const KINDS = Object.keys(SOURCES);
+
+
 // ===== Bản nháp: các thay đổi chưa đăng =====
-// drafts.changes:  id -> sản phẩm (thêm / sửa) hoặc null (xoá)
-// drafts.deployed: { at, changes } = đã đăng, đang chờ website cập nhật
+// drafts.products: id -> sản phẩm (thêm / sửa) hoặc null (xoá)
+// drafts.vouchers: mã -> voucher (thêm / sửa) hoặc null (xoá)
+// drafts.deployed: { at, products, vouchers } = đã đăng, đang chờ website cập nhật
 // Ảnh mới lưu riêng trong ngăn "images": tên ảnh -> { small, large } (Blob)
 
-let drafts = { changes: new Map(), deployed: null };
+const emptyDrafts = () => ({ products: new Map(), vouchers: new Map(), deployed: null });
+let drafts = emptyDrafts();
+
+const draftCount = (state = drafts) => KINDS.reduce((sum, kind) => sum + state[kind].size, 0);
+
+// Bản nháp lưu từ lúc trang người bán chưa có voucher: sản phẩm nằm ở "changes"
+function upgradeDrafts(saved) {
+  const upgrade = ({ changes, ...part }) => ({ ...part, products: part.products || changes || new Map(), vouchers: part.vouchers || new Map() });
+  if (!saved) return emptyDrafts();
+  return { ...upgrade(saved), deployed: saved.deployed ? upgrade(saved.deployed) : null };
+}
 const imageBlobs = new Map();
 
 const draftDB = new Promise((resolve, reject) => {
@@ -80,45 +122,43 @@ const draftDB = new Promise((resolve, reject) => {
   request.onerror = () => reject(request.error);
 });
 
-// Sản phẩm với các trường theo đúng thứ tự trong products.js (để so sánh và ghi file)
-function tidyProduct({ id, category, price, isNew, color, kind, sizes, image, name, alt, desc, ...rest }) {
-  return { id, category, price, isNew, color, kind, sizes, image, name, alt, desc, ...rest };
-}
-
-const sameProduct = (a, b) => Boolean(a && b) && JSON.stringify(tidyProduct(a)) === JSON.stringify(tidyProduct(b));
-
-// Áp các thay đổi lên 1 danh sách sản phẩm; món mới đứng đầu danh mục của nó
-function applyChanges(list, changes) {
-  const result = list.filter((p) => changes.get(p.id) !== null).map((p) => changes.get(p.id) || p);
-  changes.forEach((p, id) => {
-    if (!p || list.some((x) => x.id === id)) return;
-    const first = result.findIndex((x) => x.category === p.category);
-    result.splice(first < 0 ? result.length : first, 0, p);
+// Áp các thay đổi lên 1 danh sách. Món mới: sản phẩm đứng đầu danh mục của nó, voucher đứng đầu danh sách
+function applyChanges(kind, list, changes) {
+  const { key } = SOURCES[kind];
+  const result = list.filter((x) => changes.get(x[key]) !== null).map((x) => changes.get(x[key]) || x);
+  changes.forEach((item, id) => {
+    if (!item || list.some((x) => x[key] === id)) return;
+    const first = kind === "vouchers" ? 0 : result.findIndex((x) => x.category === item.category);
+    result.splice(first < 0 ? result.length : first, 0, item);
   });
   return result;
 }
 
 // Danh sách khách đang thấy (kể cả phần vừa đăng mà website chưa kịp cập nhật)
-function publishedProducts(state = drafts) {
-  return state.deployed ? applyChanges(SHOP_PRODUCTS, state.deployed.changes) : SHOP_PRODUCTS;
+function publishedList(kind, state = drafts) {
+  const { list } = SOURCES[kind];
+  return state.deployed ? applyChanges(kind, list, state.deployed[kind]) : list;
 }
 
 // Bỏ những thay đổi đã có trên website, hoặc sửa xong lại y như cũ
 function settle(state) {
-  const dropSame = (changes, list) =>
-    changes.forEach((p, id) => {
-      const live = list.find((x) => x.id === id);
-      if (p ? sameProduct(p, live) : !live) changes.delete(id);
+  const dropSame = (kind, changes, list) => {
+    const { key, tidy } = SOURCES[kind];
+    const same = (a, b) => JSON.stringify(tidy(a)) === JSON.stringify(tidy(b));
+    changes.forEach((item, id) => {
+      const live = list.find((x) => x[key] === id);
+      if (item ? live && same(item, live) : !live) changes.delete(id);
     });
+  };
   if (state.deployed) {
-    dropSame(state.deployed.changes, SHOP_PRODUCTS);
-    if (!state.deployed.changes.size || Date.now() - state.deployed.at > DEPLOY_WAIT) state.deployed = null;
+    KINDS.forEach((kind) => dropSame(kind, state.deployed[kind], SOURCES[kind].list));
+    if (!draftCount(state.deployed) || Date.now() - state.deployed.at > DEPLOY_WAIT) state.deployed = null;
   }
-  dropSame(state.changes, publishedProducts(state));
+  KINDS.forEach((kind) => dropSame(kind, state[kind], publishedList(kind, state)));
 }
 
 function draftImageNames(state) {
-  return new Set([...state.changes.values(), ...(state.deployed?.changes.values() || [])].map((p) => p?.image).filter(Boolean));
+  return new Set([...state.products.values(), ...(state.deployed?.products.values() || [])].map((p) => p?.image).filter(Boolean));
 }
 
 // Đọc – sửa – ghi bản nháp trong 1 lượt, nên mở 2 tab cùng sửa cũng không ghi đè lên nhau.
@@ -132,7 +172,7 @@ async function updateDrafts(change = () => {}, image = null) {
     let state;
     const read = store.get("state");
     read.onsuccess = () => {
-      state = read.result || { changes: new Map(), deployed: null };
+      state = upgradeDrafts(read.result);
       change(state);
       settle(state);
       store.put(state, "state");
@@ -184,15 +224,15 @@ async function saveDrafts(change, image) {
   refreshCatalog();
 }
 
-// Thêm / sửa (product) hoặc xoá (null) 1 món, kèm nút "Hoàn tác"
-async function changeProduct(id, product, message, image = null) {
-  const had = drafts.changes.has(id);
-  const before = drafts.changes.get(id);
+// Thêm / sửa (item) hoặc xoá (null) 1 sản phẩm / voucher, kèm nút "Hoàn tác"
+async function changeItem(kind, id, item, message, image = null) {
+  const had = drafts[kind].has(id);
+  const before = drafts[kind].get(id);
   const blobs = imageBlobs.get(before?.image);
-  await saveDrafts((state) => state.changes.set(id, product), image);
+  await saveDrafts((state) => state[kind].set(id, item), image);
   showToast(message, "Hoàn tác", () =>
     saveDrafts(
-      (state) => (had ? state.changes.set(id, before) : state.changes.delete(id)),
+      (state) => (had ? state[kind].set(id, before) : state[kind].delete(id)),
       blobs ? { name: before.image, blobs } : null
     )
   );
@@ -202,7 +242,9 @@ async function changeProduct(id, product, message, image = null) {
 // ===== Đưa bản nháp lên trang đang mở =====
 
 function refreshCatalog() {
-  PRODUCTS.splice(0, PRODUCTS.length, ...(seller ? applyChanges(publishedProducts(), drafts.changes) : SHOP_PRODUCTS));
+  const current = (kind) => (seller ? applyChanges(kind, publishedList(kind), drafts[kind]) : SOURCES[kind].list);
+  PRODUCTS.splice(0, PRODUCTS.length, ...current("products"));
+  VOUCHERS.splice(0, VOUCHERS.length, ...current("vouchers"));
   currentOutfit = currentOutfit.map((p) => findProduct(p.id)).filter(Boolean);
 
   // đang mở trang chi tiết: vẽ lại món đó; món vừa bị xoá thì về danh mục của nó
@@ -211,6 +253,8 @@ function refreshCatalog() {
   else if (shown) renderDetail(shown);
   else if (!viewDetail.hidden) location.replace("#" + buyProduct.category);
 
+  renderVouchers();
+  if (!eggCard.hidden) renderEggCard();
   renderCatalog();
   renderSellerBar();
   renderSellerPage();
@@ -221,9 +265,20 @@ function sellerToolsHTML(p) {
   return `
       <div class="seller-tools" lang="vi">
         <button type="button" class="seller-edit" data-seller-edit="${p.id}" aria-label="Sửa ${escapeHTML(p.name.vi)}">✎ <span>Sửa</span></button>
-        ${drafts.changes.has(p.id) ? `<span class="seller-draft">Chưa đăng</span>` : ""}
+        ${draftTag("products", p.id)}
       </div>`;
 }
+
+// Nút "Sửa" trên mỗi vé voucher (script.js gọi khi vẽ)
+function sellerVoucherHTML(v) {
+  return `
+          <div class="seller-voucher" lang="vi">
+            <button type="button" class="link-button" data-voucher-edit="${v.code}" aria-label="Sửa voucher ${v.code}">✎ Sửa</button>
+            ${draftTag("vouchers", v.code)}
+          </div>`;
+}
+
+const draftTag = (kind, id) => (drafts[kind].has(id) ? `<span class="seller-draft">Chưa đăng</span>` : "");
 
 
 // ===== Thanh người bán ở cuối màn hình =====
@@ -245,7 +300,7 @@ function renderSellerBar() {
   sellerBar.hidden = !seller;
   document.body.classList.toggle("has-seller-bar", Boolean(seller));
   if (!seller) return;
-  const n = drafts.changes.size;
+  const n = draftCount();
   const status = n ? `${n} thay đổi chưa đăng` : drafts.deployed ? "Đã đăng, website đang cập nhật" : "Chế độ người bán";
   sellerBar.innerHTML = `
     <span class="seller-status">${status}</span>
@@ -309,6 +364,7 @@ const loginFormHTML = () => `
   </details>`;
 
 let pageShown = ""; // khung đang vẽ: "login" | "github" | "local"
+let sellerTab = "products"; // thẻ đang mở: "products" | "vouchers"
 
 function renderSellerPage() {
   const page = !seller ? "login" : seller.local ? "local" : "github";
@@ -316,14 +372,19 @@ function renderSellerPage() {
     pageShown = page;
     viewSeller.innerHTML = page === "login" ? loginPageHTML() : managePageHTML();
   }
-  if (seller) renderSellerList();
+  if (!seller) return;
+  viewSeller.querySelectorAll("[data-seller-tab]").forEach((tab) => tab.setAttribute("aria-pressed", String(tab.dataset.sellerTab === sellerTab)));
+  document.getElementById("seller-products").hidden = sellerTab !== "products";
+  document.getElementById("seller-vouchers").hidden = sellerTab !== "vouchers";
+  renderSellerList();
+  renderVoucherList();
 }
 
 function loginPageHTML() {
   return `
     <section class="panel seller-login" aria-labelledby="seller-title">
       <h1 id="seller-title" class="shop-title">Dành cho người bán</h1>
-      <p>Đăng nhập để thêm, sửa, xoá sản phẩm ngay trên website. Khách mua hàng không cần trang này.</p>
+      <p>Đăng nhập để thêm, sửa, xoá sản phẩm và voucher ngay trên website. Khách mua hàng không cần trang này.</p>
       ${loginFormHTML()}
       ${IS_LOCAL ? `
       <div class="seller-try">
@@ -336,7 +397,12 @@ function loginPageHTML() {
 function managePageHTML() {
   const categories = Object.keys(CATEGORIES).map((key) => `<option value="${key}">${viText("cat." + key)}</option>`).join("");
   return `
-    <section class="panel seller-manage" aria-labelledby="seller-title">
+    <div class="auth-switch seller-tabs" role="group" aria-label="Chọn phần cần quản lý">
+      <button type="button" class="auth-switch-btn" data-seller-tab="products">Sản phẩm</button>
+      <button type="button" class="auth-switch-btn" data-seller-tab="vouchers">Voucher</button>
+    </div>
+
+    <section id="seller-products" class="panel seller-manage" aria-labelledby="seller-title">
       <div class="seller-head">
         <div class="shop-heading">
           <h1 id="seller-title" class="shop-title">Sản phẩm của shop</h1>
@@ -352,6 +418,17 @@ function managePageHTML() {
       </div>
       <ul id="seller-list" class="seller-list"></ul>
       <p id="seller-empty" class="no-result" hidden>Không có sản phẩm nào khớp.</p>
+    </section>
+
+    <section id="seller-vouchers" class="panel seller-manage" aria-labelledby="voucher-manage-title">
+      <div class="seller-head">
+        <div class="shop-heading">
+          <h1 id="voucher-manage-title" class="shop-title">Voucher của shop</h1>
+          <span id="voucher-manage-count" class="shop-count"></span>
+        </div>
+        <button type="button" class="btn-primary" data-voucher-add>+ Thêm voucher</button>
+      </div>
+      <ul id="voucher-manage-list" class="seller-list"></ul>
     </section>
 
     <section class="panel seller-session" aria-label="Đăng nhập người bán">
@@ -380,7 +457,7 @@ function renderSellerList() {
         <div class="seller-info">
           <a class="seller-name" href="#san-pham/${p.id}">${name}</a>
           ${p.isNew ? `<span class="seller-tag">Mới</span>` : ""}
-          ${drafts.changes.has(p.id) ? `<span class="seller-draft">Chưa đăng</span>` : ""}
+          ${draftTag("products", p.id)}
           <p class="seller-facts">${escapeHTML(facts)}</p>
           <p class="seller-price">${formatPrice(p.price)}</p>
         </div>
@@ -426,6 +503,7 @@ async function startSelling(value, remember) {
   await loadDrafts();
   saveSeller(value, remember);
   sellerTools = sellerToolsHTML;
+  sellerVoucherTools = sellerVoucherHTML;
   refreshCatalog();
 }
 
@@ -440,9 +518,10 @@ async function loadDrafts() {
 }
 
 function stopSelling() {
-  const n = drafts.changes.size;
+  const n = draftCount();
   saveSeller(null);
   sellerTools = () => "";
+  sellerVoucherTools = () => "";
   refreshCatalog();
   showToast(n ? `Đã thoát. ${n} thay đổi chưa đăng vẫn được giữ trên máy này.` : "Đã thoát chế độ người bán.");
 }
@@ -610,14 +689,20 @@ function renderKindOther() {
 // --- Giá: tự chấm hàng nghìn khi gõ, và cho biết khách sẽ thấy giá nào ---
 
 const formatDigits = (number) => Number(number).toLocaleString("vi-VN");
-const priceValue = () => Number(formField("price").value.replace(/\D/g, ""));
+const moneyValue = (input) => Number(input.value.replace(/\D/g, ""));
+const priceValue = () => moneyValue(formField("price"));
 
-function onPriceInput() {
-  const input = formField("price");
-  const fromEnd = input.value.length - input.selectionStart; // giữ con trỏ đúng chỗ đang gõ
-  input.value = priceValue() ? formatDigits(priceValue()) : "";
-  const caret = Math.max(0, input.value.length - fromEnd);
+// Viết lại chữ trong ô đang gõ mà con trỏ vẫn ở đúng chỗ
+function rewriteInput(input, text) {
+  const fromEnd = input.value.length - input.selectionStart;
+  input.value = text;
+  const caret = Math.max(0, text.length - fromEnd);
   input.setSelectionRange(caret, caret);
+}
+
+function formatMoneyInput(input) {
+  const number = moneyValue(input);
+  rewriteInput(input, number ? formatDigits(number) : "");
 }
 
 function renderPriceHint() {
@@ -642,7 +727,7 @@ sellerForm.addEventListener("input", (event) => {
   editorDirty = true;
   showAuthError(sellerForm, "");
   const { name } = event.target;
-  if (name === "price") onPriceInput();
+  if (name === "price") formatMoneyInput(event.target);
   if (name === "category") renderCategoryFields({ kind: formValue("kind"), category: "" });
   if (name === "kind") renderKindOther();
   if (name === "zoom") drawPhoto();
@@ -771,7 +856,7 @@ async function photoBlobs() {
 // "Áo len móc" -> "ao-len-moc"; trùng thì thêm đuôi
 function newProductId(name) {
   const slug = normalize(name).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50) || "san-pham";
-  const taken = (id) => [...SHOP_PRODUCTS, ...publishedProducts(), ...PRODUCTS].some((p) => p.id === id) || drafts.changes.has(id);
+  const taken = (id) => [...SHOP_PRODUCTS, ...publishedList("products"), ...PRODUCTS].some((p) => p.id === id) || drafts.products.has(id);
   return taken(slug) ? `${slug}-${Date.now().toString(36)}` : slug;
 }
 
@@ -835,10 +920,10 @@ sellerForm.addEventListener("submit", async (event) => {
   button.disabled = true;
   try {
     const image = photo ? { name: product.image, blobs: await photoBlobs() } : null;
-    await changeProduct(product.id, product, `Đã lưu bản nháp “${product.name.vi}”. Khách chưa thấy cho tới khi bạn đăng.`, image);
+    await changeItem("products", product.id, product, `Đã lưu bản nháp “${product.name.vi}”. Khách chưa thấy cho tới khi bạn đăng.`, image);
     editorDirty = false;
     editor.close();
-    focusEditButton(product.id);
+    focusVisible(`[data-seller-edit="${CSS.escape(product.id)}"]`);
   } catch (failure) {
     console.error(failure);
     showAuthError(sellerForm, SAVE_FAILED);
@@ -847,9 +932,9 @@ sellerForm.addEventListener("submit", async (event) => {
   }
 });
 
-// Thẻ sản phẩm vừa được vẽ lại: đưa focus về nút "Sửa" của món vừa lưu
-function focusEditButton(id) {
-  document.querySelector(`.view:not([hidden]) [data-seller-edit="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+// Trang vừa được vẽ lại: đưa focus về nút "Sửa" của món vừa lưu
+function focusVisible(selector) {
+  [...document.querySelectorAll(selector)].find((el) => el.offsetParent)?.focus({ preventScroll: true });
 }
 
 const canCloseEditor = () => !editorDirty || confirm("Bỏ những gì vừa nhập?");
@@ -869,7 +954,272 @@ editor.addEventListener("click", (event) => {
 function deleteProduct(id) {
   const product = findProduct(id);
   if (!product) return;
-  changeProduct(id, null, `Đã xoá “${product.name.vi}” trong bản nháp.`).catch(showSaveError);
+  changeItem("products", id, null, `Đã xoá “${product.name.vi}” trong bản nháp.`).catch(showSaveError);
+}
+
+
+// ===== Voucher: danh sách, cửa sổ thêm / sửa =====
+
+// "15%, tối đa 150.000đ" / "50.000đ"
+const discountText = (v) =>
+  v.type === "percent" ? `${v.value}%${v.max ? `, tối đa ${formatPrice(v.max)}` : ""}` : formatPrice(v.value);
+const minText = (v) => (v.min ? `đơn từ ${formatPrice(v.min)}` : "đơn nào cũng dùng được");
+const scopeText = (v) => (v.category ? `chỉ ${viText("cat." + v.category)}` : "mọi sản phẩm");
+
+// Mã đang nằm trong lịch Advent hoặc là quà của ông già Noel: xoá đi thì chỗ đó trống, nên không cho xoá
+function voucherPlace(code) {
+  if (code === EGG_CODE) return "quà ông già Noel thả xuống";
+  const day = Object.keys(ADVENT).find((d) => ADVENT[d].voucher === code);
+  const adventOver = new Date() >= new Date(ADVENT_YEAR, 11, 26);
+  return day && !adventOver ? `lịch Advent, ô ngày ${day}/12` : "";
+}
+
+function voucherState(v) {
+  if (voucherExpired(v)) return { order: 2, text: "Đã hết hạn" };
+  if (!voucherStarted(v)) return { order: 1, text: "Chưa tới ngày" };
+  return { order: 0, text: "Đang chạy" };
+}
+
+function renderVoucherList() {
+  // đang chạy trước, rồi tới mã chưa tới ngày, cuối cùng là mã hết hạn
+  const list = [...VOUCHERS].sort((a, b) => voucherState(a).order - voucherState(b).order);
+  document.getElementById("voucher-manage-count").textContent = `${list.length} mã, ${activeVouchers().length} mã đang hiện cho khách`;
+  document.getElementById("voucher-manage-list").innerHTML = list
+    .map((v) => {
+      const { order, text } = voucherState(v);
+      const start = v.from ? `Từ ${formatDate(v.from)}, ` : "";
+      const end = v.until ? `hết hạn ${formatDate(v.until)}` : "không hết hạn";
+      const place = voucherPlace(v.code);
+      return `
+      <li class="seller-item">
+        <span class="voucher-item-value" aria-hidden="true">${v.type === "percent" ? v.value + "%" : v.value / 1000 + "K"}</span>
+        <div class="seller-info">
+          <a class="seller-name" href="#voucher/${v.code}">${v.code}</a>
+          <span class="seller-tag${order ? " off" : ""}">${text}</span>
+          ${v.secret ? `<span class="seller-tag off">Bí mật</span>` : ""}
+          ${draftTag("vouchers", v.code)}
+          <p class="seller-facts">Giảm ${discountText(v)} · ${minText(v)} · ${scopeText(v)}</p>
+          <p class="seller-facts">${start || "Dùng được ngay, "}${end}${place ? ` · nằm trong ${place}` : ""}</p>
+        </div>
+        <div class="seller-actions">
+          <button type="button" class="btn-secondary" data-voucher-edit="${v.code}" aria-label="Sửa voucher ${v.code}">Sửa</button>
+          <button type="button" class="btn-secondary seller-danger" data-voucher-delete="${v.code}" aria-label="Xoá voucher ${v.code}">Xoá</button>
+        </div>
+      </li>`;
+    })
+    .join("");
+}
+
+const voucherEditor = addDialog("voucher-editor", "seller-editor voucher-editor", `
+  <div class="dialog-header">
+    <h2 id="voucher-editor-title"></h2>
+    <button type="button" class="icon-button" data-voucher-close aria-label="Đóng">✕</button>
+  </div>
+  <form id="voucher-form" novalidate>
+    <div class="voucher-preview">
+      <p class="voucher-preview-title">Vé khách nhận được</p>
+      <ul class="voucher-list" inert></ul>
+      <p class="voucher-impact profile-note" role="status"></p>
+    </div>
+
+    <div class="seller-fields">
+      <label class="field"><span>Mã *</span>
+        <input name="code" type="text" maxlength="20" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="Ví dụ: TET2027"></label>
+      <p class="profile-note voucher-code-note"></p>
+
+      <fieldset class="seller-group"><legend>Kiểu giảm</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="type" value="percent"><span>Theo %</span></label>
+          <label class="chip"><input type="radio" name="type" value="amount"><span>Số tiền cố định</span></label>
+        </div></fieldset>
+
+      <div class="kind-field">
+        <label class="field"><span class="voucher-value-label"></span>
+          <input name="value" type="text" inputmode="numeric" maxlength="13" autocomplete="off"></label>
+        <label class="field voucher-max"><span>Giảm tối đa (đồng)</span>
+          <input name="max" type="text" inputmode="numeric" maxlength="13" autocomplete="off" placeholder="Không giới hạn"></label>
+      </div>
+
+      <label class="field"><span>Đơn tối thiểu (đồng)</span>
+        <input name="min" type="text" inputmode="numeric" maxlength="13" autocomplete="off" placeholder="Đơn nào cũng dùng được"></label>
+
+      <label class="field"><span>Áp dụng cho</span>
+        <select name="category"><option value="">Mọi sản phẩm</option>${Object.keys(CATEGORIES).map((key) => `<option value="${key}">Chỉ ${viText("cat." + key)}</option>`).join("")}</select></label>
+
+      <div class="kind-field">
+        <label class="field"><span>Dùng từ ngày</span><input name="from" type="date"></label>
+        <label class="field"><span>Dùng đến hết ngày</span><input name="until" type="date"></label>
+      </div>
+      <p class="profile-note voucher-date-note">Để trống ngày đầu thì dùng được ngay. Để trống ngày cuối thì không hết hạn.</p>
+
+      <label class="check"><input name="secret" type="checkbox"> <span>Mã bí mật: không hiện trên website, khách phải biết mã mới nhập được</span></label>
+    </div>
+
+    <div class="seller-submit">
+      <p class="form-error" role="alert" hidden></p>
+      <div class="seller-buttons">
+        <button type="button" class="btn-secondary seller-danger" data-voucher-remove>Xoá voucher</button>
+        <button type="submit" class="btn-primary">Lưu bản nháp</button>
+      </div>
+    </div>
+  </form>`);
+
+const voucherForm = voucherEditor.querySelector("form");
+const voucherField = (name) => voucherForm.elements[name];
+let editingVoucher = null; // voucher đang sửa (null = đang thêm mới)
+let voucherDirty = false;
+
+function openVoucherEditor(voucher = null) {
+  editingVoucher = voucher;
+  voucherDirty = false;
+  voucherForm.reset();
+  showAuthError(voucherForm, "");
+  voucherEditor.querySelector("h2").textContent = voucher ? `Sửa voucher ${voucher.code}` : "Thêm voucher";
+
+  const v = voucher || { code: "", type: "percent" };
+  const place = voucherPlace(v.code);
+  voucherField("code").value = v.code;
+  voucherField("code").readOnly = Boolean(voucher); // khách có thể đã chép mã: muốn mã khác thì tạo voucher mới
+  voucherEditor.querySelector(".voucher-code-note").textContent = !voucher
+    ? "Chữ không dấu và số, từ 3 đến 20 ký tự. Lưu rồi thì không đổi tên mã được."
+    : place
+      ? `Mã này nằm trong ${place}, nên không đổi tên hay xoá được. Muốn ngừng, hãy đặt lại ô Dùng đến hết ngày.`
+      : "Không đổi tên mã được. Muốn mã khác, hãy thêm voucher mới rồi xoá voucher này.";
+  voucherEditor.querySelector("[data-voucher-remove]").hidden = !voucher || Boolean(place);
+
+  voucherField("type").value = v.type;
+  voucherField("value").value = v.value ? formatDigits(v.value) : "";
+  voucherField("max").value = v.max ? formatDigits(v.max) : "";
+  voucherField("min").value = v.min ? formatDigits(v.min) : "";
+  voucherField("category").value = v.category || "";
+  voucherField("from").value = v.from || "";
+  voucherField("until").value = v.until || "";
+  voucherField("secret").checked = Boolean(v.secret);
+  renderVoucherType();
+  renderVoucherPreview();
+  voucherEditor.showModal();
+  voucherEditor.scrollTop = 0;
+}
+
+function renderVoucherType() {
+  const percent = voucherField("type").value === "percent";
+  voucherEditor.querySelector(".voucher-max").hidden = !percent;
+  voucherEditor.querySelector(".voucher-value-label").textContent = percent ? "Giảm bao nhiêu % *" : "Giảm bao nhiêu đồng *";
+  voucherField("value").placeholder = percent ? "Ví dụ: 15" : "Ví dụ: 50.000";
+}
+
+// Voucher theo những gì đang có trong form; trường trống thì bỏ hẳn
+function voucherFromForm() {
+  const type = voucherField("type").value;
+  const voucher = tidyVoucher({
+    ...editingVoucher,
+    code: voucherField("code").value,
+    type,
+    value: moneyValue(voucherField("value")),
+    max: (type === "percent" && moneyValue(voucherField("max"))) || undefined,
+    min: moneyValue(voucherField("min")) || undefined,
+    category: voucherField("category").value || undefined,
+    from: voucherField("from").value || undefined,
+    until: voucherField("until").value || undefined,
+    secret: voucherField("secret").checked || undefined,
+  });
+  return Object.fromEntries(Object.entries(voucher).filter(([, value]) => value !== undefined));
+}
+
+// Trả về { error, focus } nếu có chỗ chưa đúng
+function checkVoucherForm(v) {
+  if (!/^[A-Z0-9]{3,20}$/.test(v.code)) return { error: "Mã cần từ 3 đến 20 ký tự, gồm chữ không dấu và số.", focus: "code" };
+  if (!editingVoucher && VOUCHERS.some((x) => x.code === v.code)) return { error: `Đã có voucher ${v.code}. Hãy đặt mã khác, hoặc sửa voucher đó.`, focus: "code" };
+  if (!v.value) return { error: "Bạn chưa nhập mức giảm.", focus: "value" };
+  if (v.type === "percent" && v.value > 100) return { error: "Mức giảm theo % không quá 100.", focus: "value" };
+  const low = [["value", v.type === "amount" && v.value], ["max", v.max], ["min", v.min]].find(([, money]) => money && money < 1000);
+  if (low) return { error: `Số tiền ${formatPrice(low[1])} quá thấp. Hãy gõ đủ số, ví dụ 50.000.`, focus: low[0] };
+  if (v.type === "amount" && v.min && v.value >= v.min) {
+    return { error: `Giảm ${formatPrice(v.value)} cho đơn từ ${formatPrice(v.min)} thì có đơn khách không phải trả gì. Hãy tăng đơn tối thiểu hoặc bớt mức giảm.`, focus: "min" };
+  }
+  if (v.from && v.until && v.from > v.until) return { error: "Ngày kết thúc đang trước ngày bắt đầu.", focus: "until" };
+  return {};
+}
+
+// Vé xem trước + món bị giảm mạnh nhất, để thấy ngay nếu gõ nhầm số
+function renderVoucherPreview() {
+  const v = voucherFromForm();
+  voucherEditor.querySelector(".voucher-list").innerHTML = voucherTicket({ ...v, code: v.code || "MÃ" }, false);
+
+  const impact = voucherEditor.querySelector(".voucher-impact");
+  const deals = v.value ? PRODUCTS.map((p) => ({ p, deal: voucherDeal(p, v) })).filter(({ deal }) => deal) : [];
+  const share = ({ p, deal }) => deal.save / p.price;
+  const top = deals.reduce((best, item) => (!best || share(item) > share(best) ? item : best), null);
+  const steep = Boolean(top) && share(top) > 0.5;
+  impact.classList.toggle("warn", steep);
+  if (!v.value) impact.textContent = "";
+  else if (!top) impact.textContent = "Không món nào đủ điều kiện khi mua riêng. Khách phải mua nhiều món mới dùng được.";
+  else {
+    impact.textContent =
+      `${deals.length} sản phẩm dùng được mã này khi mua riêng. Giảm mạnh nhất: ${top.p.name.vi}, từ ${formatPrice(top.p.price)} còn ${formatPrice(top.deal.after)}.` +
+      (steep ? " Giảm hơn nửa giá, bạn nên kiểm tra lại." : "");
+  }
+}
+
+voucherForm.addEventListener("input", (event) => {
+  voucherDirty = true;
+  showAuthError(voucherForm, "");
+  const input = event.target;
+  // mã: tự bỏ dấu, bỏ khoảng trắng, viết hoa
+  if (input.name === "code") rewriteInput(input, normalize(input.value).toUpperCase().replace(/[^A-Z0-9]/g, ""));
+  if (["value", "max", "min"].includes(input.name)) formatMoneyInput(input);
+  if (input.name === "type") {
+    voucherField("value").value = ""; // 15% khác hẳn 15đ: đổi kiểu thì nhập lại
+    renderVoucherType();
+  }
+  renderVoucherPreview();
+});
+
+voucherForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!voucherDirty && editingVoucher) {
+    voucherEditor.close();
+    return;
+  }
+  const voucher = voucherFromForm();
+  const { error, focus } = checkVoucherForm(voucher);
+  if (error) {
+    showAuthError(voucherForm, error);
+    voucherField(focus).focus();
+    return;
+  }
+  try {
+    await changeItem("vouchers", voucher.code, voucher, `Đã lưu bản nháp voucher ${voucher.code}. Khách chưa thấy cho tới khi bạn đăng.`);
+    voucherDirty = false;
+    voucherEditor.close();
+    focusVisible(`[data-voucher-edit="${voucher.code}"]`);
+  } catch (failure) {
+    console.error(failure);
+    showAuthError(voucherForm, SAVE_FAILED);
+  }
+});
+
+const canCloseVoucher = () => !voucherDirty || confirm("Bỏ những gì vừa nhập?");
+
+voucherEditor.addEventListener("cancel", (event) => {
+  if (!canCloseVoucher()) event.preventDefault();
+});
+
+voucherEditor.addEventListener("click", (event) => {
+  if (event.target.closest("[data-voucher-close]") && canCloseVoucher()) voucherEditor.close();
+  if (event.target.closest("[data-voucher-remove]")) {
+    voucherEditor.close();
+    deleteVoucher(editingVoucher.code);
+  }
+});
+
+function deleteVoucher(code) {
+  const place = voucherPlace(code);
+  if (place) {
+    showToast(`Không xoá được ${code} vì mã này nằm trong ${place}. Muốn ngừng, hãy bấm Sửa và đặt lại ô Dùng đến hết ngày.`);
+    return;
+  }
+  changeItem("vouchers", code, null, `Đã xoá voucher ${code} trong bản nháp.`).catch(showSaveError);
 }
 
 
@@ -893,8 +1243,30 @@ const FIELD_LABELS = {
   image: "ảnh", name: "tên", desc: "mô tả", alt: "mô tả ảnh",
 };
 
-function describeChange(id, product) {
-  const live = publishedProducts().find((p) => p.id === id);
+// Mọi thay đổi trong bản nháp, kèm mô tả ngắn
+const describeDrafts = (state = drafts) => [
+  ...[...state.products].map(([id, product]) => ({ kind: "products", id, ...describeProduct(id, product) })),
+  ...[...state.vouchers].map(([id, voucher]) => ({ kind: "vouchers", id, ...describeVoucher(id, voucher) })),
+];
+
+function describeVoucher(code, voucher) {
+  const live = publishedList("vouchers").find((v) => v.code === code);
+  const name = "Voucher " + code;
+  if (!voucher) return { type: "Xoá", name, detail: "" };
+  if (!live) return { type: "Thêm", name, detail: `giảm ${discountText(voucher)}, ${minText(voucher)}, ${scopeText(voucher)}` };
+  const day = (date) => (date ? formatDate(date) : "không đặt");
+  const changed = [];
+  if (discountText(voucher) !== discountText(live)) changed.push(`giảm ${discountText(live)} → ${discountText(voucher)}`);
+  if (minText(voucher) !== minText(live)) changed.push(`${minText(live)} → ${minText(voucher)}`);
+  if (voucher.category !== live.category) changed.push(`${scopeText(live)} → ${scopeText(voucher)}`);
+  if (voucher.from !== live.from) changed.push(`ngày đầu: ${day(live.from)} → ${day(voucher.from)}`);
+  if (voucher.until !== live.until) changed.push(`ngày cuối: ${day(live.until)} → ${day(voucher.until)}`);
+  if (Boolean(voucher.secret) !== Boolean(live.secret)) changed.push(voucher.secret ? "chuyển thành mã bí mật" : "hiện cho mọi khách");
+  return { type: "Sửa", name, detail: changed.join(", ") };
+}
+
+function describeProduct(id, product) {
+  const live = publishedList("products").find((p) => p.id === id);
   if (!product) return { type: "Xoá", name: live.name.vi, detail: "" };
   if (!live) return { type: "Thêm", name: product.name.vi, detail: formatPrice(product.price) };
   const changed = Object.keys(FIELD_LABELS)
@@ -905,15 +1277,14 @@ function describeChange(id, product) {
 }
 
 function renderReview() {
-  const n = drafts.changes.size;
-  review.querySelector(".review-list").innerHTML = [...drafts.changes]
-    .map(([id, product]) => {
-      const { type, name, detail } = describeChange(id, product);
+  const n = draftCount();
+  review.querySelector(".review-list").innerHTML = describeDrafts()
+    .map(({ kind, id, type, name, detail }) => {
       return `
       <li>
         <span class="review-type">${type}</span>
         <div><strong>${escapeHTML(name)}</strong>${detail ? `<p>${escapeHTML(detail)}</p>` : ""}</div>
-        <button type="button" class="link-button" data-review-undo="${escapeHTML(id)}" aria-label="Bỏ thay đổi: ${type} ${escapeHTML(name)}">Bỏ</button>
+        <button type="button" class="link-button" data-review-undo="${escapeHTML(id)}" data-kind="${kind}" aria-label="Bỏ thay đổi: ${type} ${escapeHTML(name)}">Bỏ</button>
       </li>`;
     })
     .join("");
@@ -943,8 +1314,8 @@ review.addEventListener("click", async (event) => {
   const undo = event.target.closest("[data-review-undo]");
   if (undo) {
     try {
-      await saveDrafts((state) => state.changes.delete(undo.dataset.reviewUndo));
-      if (drafts.changes.size) renderReview();
+      await saveDrafts((state) => state[undo.dataset.kind].delete(undo.dataset.reviewUndo));
+      if (draftCount()) renderReview();
       else review.close();
     } catch (error) {
       console.error(error);
@@ -981,7 +1352,7 @@ window.addEventListener("beforeunload", (event) => {
 });
 
 
-// ===== GitHub: kiểm tra mã truy cập, ghi products.js và ảnh =====
+// ===== GitHub: kiểm tra mã truy cập, ghi products.js, vouchers.js và ảnh =====
 
 async function github(path, { method = "GET", body, raw = false, token = seller.token } = {}) {
   const headers = { Authorization: `Bearer ${token}`, Accept: raw ? "application/vnd.github.raw+json" : "application/vnd.github+json" };
@@ -1024,31 +1395,22 @@ async function checkToken(token) {
   await github("/git/blobs", { method: "POST", token, body: { content: "ok", encoding: "utf-8" } });
 }
 
-const LIST_START = "const SHOP_PRODUCTS = [";
-
-function parseProducts(text) {
+// Nội dung mới của products.js / vouchers.js: áp các thay đổi lên bản đang có trên GitHub, giữ phần ghi chú đầu file
+function updatedFile(kind, oldText, changes) {
+  const { path, variable, tidy, print } = SOURCES[kind];
+  const start = `const ${variable} = [`;
   let list = null;
   try {
     // cùng một file mà website vẫn chạy bằng thẻ <script>
-    list = new Function(text + "\nreturn SHOP_PRODUCTS;")();
+    list = new Function(`${oldText}\nreturn ${variable};`)();
   } catch (error) {
     console.error(error);
   }
-  if (!Array.isArray(list) || !text.includes(LIST_START)) {
-    throw new Error("File products.js trên GitHub bị lỗi nên chưa đăng được. Hãy sửa file đó trước; bản nháp vẫn được giữ.");
+  if (!Array.isArray(list) || !oldText.includes(start)) {
+    throw new Error(`File ${path} trên GitHub bị lỗi nên chưa đăng được. Hãy sửa file đó trước; bản nháp vẫn được giữ.`);
   }
-  return list;
-}
-
-// Ghi lại products.js: giữ phần ghi chú đầu file, mỗi trường 1 dòng để dễ xem lịch sử thay đổi
-function productsFile(oldText, list) {
-  const items = list.map((p) => {
-    const lines = Object.entries(tidyProduct(p))
-      .filter(([, value]) => value !== undefined)
-      .map(([key, value]) => `    ${JSON.stringify(key)}: ${JSON.stringify(value)}`);
-    return `  {\n${lines.join(",\n")}\n  }`;
-  });
-  return `${oldText.slice(0, oldText.indexOf(LIST_START))}${LIST_START}\n${items.join(",\n")}\n];\n`;
+  const items = applyChanges(kind, list, changes).map((item) => print(tidy(item)));
+  return `${oldText.slice(0, oldText.indexOf(start))}${start}\n${items.join(",\n")}\n];\n`;
 }
 
 const toBase64 = (blob) =>
@@ -1059,26 +1421,31 @@ const toBase64 = (blob) =>
     reader.readAsDataURL(blob);
   });
 
-function commitMessage(changes) {
-  const items = [...changes].map(([id, product]) => describeChange(id, product));
-  const summary = ["Thêm", "Sửa", "Xoá"]
-    .map((type) => [type.toLowerCase(), items.filter((item) => item.type === type).length])
-    .filter(([, n]) => n)
-    .map(([type, n]) => `${type} ${n}`)
-    .join(", ");
-  return `Trang người bán: ${summary} sản phẩm\n\n` +
+function commitMessage(state) {
+  const items = describeDrafts(state);
+  const summary = [["products", "sản phẩm"], ["vouchers", "voucher"]]
+    .map(([kind, label]) => {
+      const counts = ["Thêm", "Sửa", "Xoá"]
+        .map((type) => [type.toLowerCase(), items.filter((item) => item.kind === kind && item.type === type).length])
+        .filter(([, n]) => n)
+        .map(([type, n]) => `${type} ${n}`);
+      return counts.length ? `${counts.join(", ")} ${label}` : "";
+    })
+    .filter(Boolean)
+    .join("; ");
+  return `Trang người bán: ${summary}\n\n` +
     items.map((item) => `- ${item.type} ${item.name}${item.detail ? ` (${item.detail})` : ""}`).join("\n");
 }
 
 async function publishDrafts(onStep) {
   onStep("Đang chuẩn bị...");
   await loadDrafts(); // lấy cả thay đổi vừa lưu ở tab khác
-  const changes = new Map(drafts.changes);
-  if (!changes.size) return;
-  const message = commitMessage(changes);
+  const sent = { products: new Map(drafts.products), vouchers: new Map(drafts.vouchers) };
+  if (!draftCount(sent)) return;
+  const message = commitMessage(sent);
 
   // 1. Tải ảnh mới lên trước
-  const uploads = [...changes.values()].filter((p) => p && imageBlobs.has(p.image)).flatMap((p) => {
+  const uploads = [...sent.products.values()].filter((p) => p && imageBlobs.has(p.image)).flatMap((p) => {
     const { small, large } = imageBlobs.get(p.image);
     return [[`images/products/${p.image}.jpg`, small], [`images/products/large/${p.image}.jpg`, large]];
   });
@@ -1089,21 +1456,23 @@ async function publishDrafts(onStep) {
     files.push({ path, mode: "100644", type: "blob", sha });
   }
 
-  // 2. Áp thay đổi lên bản products.js MỚI NHẤT trên GitHub (không phải bản đang mở), gộp tất cả vào 1 commit.
+  // 2. Áp thay đổi lên bản MỚI NHẤT của từng file trên GitHub (không phải bản đang mở), gộp tất cả vào 1 commit.
   //    Vừa có người khác ghi vào kho (422) thì lấy bản mới rồi làm lại.
   onStep("Đang đăng...");
   for (let attempt = 1; ; attempt++) {
     const head = (await github(`/git/ref/heads/${SHOP_BRANCH}`)).object.sha;
     const base = (await github(`/git/commits/${head}`)).tree.sha;
-    const text = await github(`/contents/products.js?ref=${head}`, { raw: true }).catch((error) => {
-      if (error.status !== 404) throw error;
-      throw new Error("Trên GitHub chưa có file products.js. Hãy đẩy (git push) bản website mới này lên trước.");
-    });
-    const content = productsFile(text, applyChanges(parseProducts(text), changes));
-    const tree = await github("/git/trees", {
-      method: "POST",
-      body: { base_tree: base, tree: [...files, { path: "products.js", mode: "100644", type: "blob", content }] },
-    });
+    const lists = await Promise.all(
+      KINDS.filter((kind) => sent[kind].size).map(async (kind) => {
+        const { path } = SOURCES[kind];
+        const text = await github(`/contents/${path}?ref=${head}`, { raw: true }).catch((error) => {
+          if (error.status !== 404) throw error;
+          throw new Error(`Trên GitHub chưa có file ${path}. Hãy đẩy (git push) bản website mới này lên trước.`);
+        });
+        return { path, mode: "100644", type: "blob", content: updatedFile(kind, text, sent[kind]) };
+      })
+    );
+    const tree = await github("/git/trees", { method: "POST", body: { base_tree: base, tree: [...files, ...lists] } });
     const commit = await github("/git/commits", { method: "POST", body: { message, tree: tree.sha, parents: [head] } });
     try {
       await github(`/git/refs/heads/${SHOP_BRANCH}`, { method: "PATCH", body: { sha: commit.sha } });
@@ -1115,11 +1484,14 @@ async function publishDrafts(onStep) {
 
   // 3. Chuyển các thay đổi từ "chưa đăng" sang "đã đăng, chờ website cập nhật"
   await saveDrafts((state) => {
-    const waiting = new Map([...(state.deployed?.changes || []), ...changes]);
-    changes.forEach((product, id) => {
-      if (JSON.stringify(state.changes.get(id)) === JSON.stringify(product)) state.changes.delete(id);
+    const deployed = { at: Date.now() };
+    KINDS.forEach((kind) => {
+      deployed[kind] = new Map([...(state.deployed?.[kind] || []), ...sent[kind]]);
+      sent[kind].forEach((item, id) => {
+        if (JSON.stringify(state[kind].get(id)) === JSON.stringify(item)) state[kind].delete(id);
+      });
     });
-    state.deployed = { at: Date.now(), changes: waiting };
+    state.deployed = deployed;
   });
 }
 
@@ -1129,8 +1501,18 @@ async function publishDrafts(onStep) {
 document.addEventListener("click", (event) => {
   const edit = event.target.closest("[data-seller-edit]");
   const remove = event.target.closest("[data-seller-delete]");
+  const voucherEdit = event.target.closest("[data-voucher-edit]");
+  const voucherDelete = event.target.closest("[data-voucher-delete]");
+  const tab = event.target.closest("[data-seller-tab]");
   if (edit) openEditor(findProduct(edit.dataset.sellerEdit));
   else if (remove) deleteProduct(remove.dataset.sellerDelete);
+  else if (voucherEdit) openVoucherEditor(VOUCHERS.find((v) => v.code === voucherEdit.dataset.voucherEdit));
+  else if (voucherDelete) deleteVoucher(voucherDelete.dataset.voucherDelete);
+  else if (event.target.closest("[data-voucher-add]")) openVoucherEditor();
+  else if (tab) {
+    sellerTab = tab.dataset.sellerTab;
+    renderSellerPage();
+  }
   else if (event.target.closest("[data-seller-add]")) openEditor();
   else if (event.target.closest("[data-seller-review]")) openReview();
   else if (event.target.closest("[data-seller-logout]")) stopSelling();
