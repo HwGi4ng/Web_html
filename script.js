@@ -18,7 +18,7 @@ const SHOP_FANPAGE = "https://www.facebook.com/profile.php?id=61597376874207";
 
 // ===== VOUCHER =====
 // Voucher đang có trên trang. Danh sách gốc là SHOP_VOUCHERS trong vouchers.js;
-// khi người bán đang sửa, admin.js thay danh sách này bằng bản có các thay đổi chưa đăng.
+// khi người bán đang sửa, admin.js thay danh sách này bằng bản có các thay đổi trên máy này.
 const VOUCHERS = [...SHOP_VOUCHERS];
 
 
@@ -310,7 +310,7 @@ const COLORS = {
 };
 
 // Sản phẩm đang hiện trên trang. Danh sách gốc là SHOP_PRODUCTS trong products.js;
-// khi người bán đang sửa, admin.js thay danh sách này bằng bản có các thay đổi chưa đăng.
+// khi người bán đang sửa, admin.js thay danh sách này bằng bản có các thay đổi trên máy này.
 const PRODUCTS = [...SHOP_PRODUCTS];
 
 function findProduct(id) {
@@ -370,7 +370,7 @@ function voucherCodeInHash() {
 //   #quan-ao, #nhieu-hon... -> trang danh mục
 //   #san-pham/<id>        -> chi tiết 1 sản phẩm
 //   #voucher/<mã>         -> các sản phẩm dùng được 1 voucher (bấm vào vé voucher)
-//   #nguoi-ban            -> trang người bán: đăng nhập, thêm / sửa / xoá sản phẩm và voucher (admin.js)
+//   #nguoi-ban            -> trang người bán: thêm / sửa / xoá sản phẩm và voucher (admin.js), cần tài khoản kinh doanh
 function showView() {
   const hash = location.hash.slice(1);
   const product = hash.startsWith("san-pham/") ? findProduct(hash.slice("san-pham/".length)) : null;
@@ -380,6 +380,11 @@ function showView() {
   const account = hash === "tai-khoan";
   const voucher = voucherCodeInHash() !== null;
   const seller = hash === "nguoi-ban";
+  if (seller && !isSeller()) {
+    showAccountType("business"); // chưa đăng nhập tài khoản kinh doanh: mở trang đăng nhập
+    location.replace("#tai-khoan");
+    return;
+  }
   // menu sáng ở danh mục của sản phẩm khi đang xem chi tiết;
   // trang voucher thuộc Trang chủ (nơi có cột Voucher)
   const current = product
@@ -2060,6 +2065,8 @@ profileForm.addEventListener("submit", (event) => {
 
 // ===== Account: đăng nhập / đăng ký (bản thử nghiệm, lưu trong trình duyệt) =====
 // Tài khoản: { "<email hoặc sđt>": { name, salt, hash, created } }
+// Tài khoản kinh doanh có khoá "kinh-doanh:<email hoặc sđt>", nên 1 email có thể có cả 2 loại tài khoản.
+// Đăng nhập tài khoản kinh doanh thì có thêm nút "Người bán" (menu, trang Tài khoản, cuối trang).
 // Mật khẩu không lưu dạng chữ thường mà lưu mã băm SHA-256 (kèm salt ngẫu nhiên).
 // Phiên đăng nhập: localStorage nếu "Ghi nhớ đăng nhập", không thì sessionStorage (đóng tab là thoát).
 
@@ -2071,6 +2078,8 @@ const registerForm = document.getElementById("register-form");
 const accountInfo = document.getElementById("account-info");
 const forgotNote = document.getElementById("forgot-note");
 
+const accountKey = (id, type) => (type === "business" ? "kinh-doanh:" + id : id);
+
 let accounts = loadJSON(ACCOUNTS_KEY, {});
 if (typeof accounts !== "object" || Array.isArray(accounts)) accounts = {};
 
@@ -2078,7 +2087,8 @@ function loadSession() {
   try {
     const raw = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
     const s = JSON.parse(raw);
-    return s && accounts[s.id] ? s : null; // tài khoản đã bị xoá -> coi như chưa đăng nhập
+    // tài khoản đã bị xoá -> coi như chưa đăng nhập; phiên lưu từ trước chưa có type -> khách hàng
+    return s && accounts[accountKey(s.id, s.type)] ? { type: "customer", ...s } : null;
   } catch {
     return null;
   }
@@ -2094,7 +2104,18 @@ function saveSession(value, remember) {
   }
 }
 
-let session = loadSession();
+let session = loadSession(); // { id, name, type: "customer" | "business" }
+const isSeller = () => session?.type === "business";
+
+// Đổi phiên đăng nhập (null = đăng xuất) và cập nhật mọi chỗ phụ thuộc
+function setSession(value, remember) {
+  session = value;
+  saveSession(value, remember);
+  renderAccount();
+  if (isSeller()) loadSeller();
+  sellerChanged();
+  if (location.hash === "#nguoi-ban") showView();
+}
 
 const isPhone = (id) => /^0\d{9}$/.test(id);
 const isEmail = (id) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id);
@@ -2122,32 +2143,21 @@ function showAuthError(form, message) {
   error.hidden = !message;
 }
 
-// Chuyển giữa tài khoản Khách hàng và Kinh doanh. Phần Kinh doanh do admin.js vẽ, chỉ tải khi mở.
+// Chuyển giữa tài khoản Khách hàng và Kinh doanh: dùng chung form, chỉ khác loại tài khoản
 const accountType = document.getElementById("account-type");
-const customerPanel = document.getElementById("customer-panel");
-const businessPanel = document.getElementById("business-panel");
+let authType = session?.type || "customer"; // thẻ đang mở
 
 function showAccountType(type) {
-  customerPanel.hidden = type !== "customer";
-  businessPanel.hidden = type !== "business";
-  accountType.querySelectorAll("[data-account-type]").forEach((btn) =>
-    btn.setAttribute("aria-pressed", String(btn.dataset.accountType === type))
-  );
-  if (type === "business") loadSeller();
+  authType = type;
+  showAuthError(loginForm, "");
+  showAuthError(registerForm, "");
+  renderAccount();
 }
 
 accountType.addEventListener("click", (event) => {
   const target = event.target.closest("[data-account-type]");
   if (target) showAccountType(target.dataset.accountType);
 });
-
-// Dòng chữ trong lúc chờ admin.js (tải xong thì admin.js thay bằng phần đăng nhập)
-function showBusinessStatus(key) {
-  const status = document.getElementById("business-status");
-  if (!status) return;
-  status.dataset.i18n = key;
-  status.textContent = t(key);
-}
 
 // Chuyển giữa thẻ Đăng nhập và Đăng ký
 function switchAuth(mode) {
@@ -2188,23 +2198,35 @@ document.getElementById("forgot-button").addEventListener("click", () => {
 });
 
 function renderAccount() {
-  authForms.hidden = Boolean(session);
-  accountInfo.hidden = !session;
+  // đã đăng nhập loại này thì hiện thông tin, chưa thì hiện form (đang là khách vẫn mở được thẻ Kinh doanh)
+  const signedIn = session?.type === authType;
+  authForms.hidden = signedIn;
+  accountInfo.hidden = !signedIn;
+  document.getElementById("business-note").hidden = signedIn || authType !== "business";
+  accountType.querySelectorAll("[data-account-type]").forEach((btn) =>
+    btn.setAttribute("aria-pressed", String(btn.dataset.accountType === authType))
+  );
+  showSellerLinks(isSeller());
   if (session) {
-    const acc = accounts[session.id];
+    const acc = accounts[accountKey(session.id, session.type)];
     document.getElementById("account-name").textContent = acc.name;
+    document.getElementById("account-kind").textContent = t("auth." + session.type);
     document.getElementById("account-id").textContent = session.id;
     document.getElementById("account-since").textContent = new Date(acc.created).toLocaleDateString(LANGUAGES[lang].locale);
   }
   renderProfile();
 }
 
-function logIn(id, remember) {
-  session = { id, name: accounts[id].name };
-  saveSession(session, remember);
+function logIn(id, type, remember) {
+  authType = type;
   loginForm.reset();
   registerForm.reset();
-  renderAccount();
+  setSession({ id, name: accounts[accountKey(id, type)].name, type }, remember);
+}
+
+function logOut() {
+  setSession(null);
+  switchAuth("login");
 }
 
 loginForm.addEventListener("submit", async (event) => {
@@ -2217,7 +2239,13 @@ loginForm.addEventListener("submit", async (event) => {
     showAuthError(loginForm, t("err.loginEmpty"));
     return;
   }
-  const acc = accounts[id];
+  const type = authType;
+  const acc = accounts[accountKey(id, type)];
+  const other = type === "business" ? "customer" : "business";
+  if (!acc && accounts[accountKey(id, other)]) {
+    showAuthError(loginForm, t(type === "business" ? "err.noBusiness" : "err.noCustomer"));
+    return;
+  }
   try {
     if (!acc || (await hashPassword(password, acc.salt)) !== acc.hash) {
       showAuthError(loginForm, t("err.loginWrong"));
@@ -2227,7 +2255,7 @@ loginForm.addEventListener("submit", async (event) => {
     showAuthError(loginForm, t("err.crypto"));
     return;
   }
-  logIn(id, data.get("remember") === "on");
+  logIn(id, type, data.get("remember") === "on");
 });
 
 registerForm.addEventListener("submit", async (event) => {
@@ -2235,12 +2263,14 @@ registerForm.addEventListener("submit", async (event) => {
   const data = new FormData(registerForm);
   const name = data.get("name").trim();
   const id = cleanId(data.get("id"));
+  const type = authType;
+  const key = accountKey(id, type);
   const password = data.get("password");
 
   let error = "";
   if (!name) error = "err.nameEmpty";
   else if (!isEmail(id) && !isPhone(id)) error = "err.idInvalid";
-  else if (accounts[id]) error = "err.idTaken";
+  else if (accounts[key]) error = "err.idTaken";
   else if (password.length < 6) error = "err.passShort";
   else if (password !== data.get("confirm")) error = "err.passMismatch";
   if (error) {
@@ -2256,21 +2286,16 @@ registerForm.addEventListener("submit", async (event) => {
     showAuthError(registerForm, t("err.crypto"));
     return;
   }
-  accounts[id] = { name, salt, hash, created: Date.now() };
+  accounts[key] = { name, salt, hash, created: Date.now() };
   if (!saveJSON(ACCOUNTS_KEY, accounts)) {
-    delete accounts[id];
+    delete accounts[key];
     showAuthError(registerForm, t("err.storage"));
     return;
   }
-  logIn(id, true);
+  logIn(id, type, true);
 });
 
-document.getElementById("logout-button").addEventListener("click", () => {
-  session = null;
-  saveSession(null);
-  renderAccount();
-  switchAuth("login");
-});
+document.getElementById("logout-button").addEventListener("click", logOut);
 
 
 // ===== Chat: nút chat nổi + khung "Chat với shop" ở trang Hỗ trợ =====
@@ -2412,17 +2437,16 @@ document.addEventListener("click", (event) => {
 });
 
 
-// ===== Người bán: tải admin.js + admin.css khi mở #nguoi-ban, khi chọn Tài khoản > Kinh doanh,
-// hoặc khi máy này đã đăng nhập người bán =====
+// ===== Người bán: tải admin.js + admin.css khi đã đăng nhập tài khoản kinh doanh =====
 // Khách mua hàng không phải tải phần này.
 
-const SELLER_KEY = "veltra-seller"; // có giá trị = máy này đang ở chế độ người bán
 let sellerLoading = false;
+let sellerChanged = () => {}; // đăng nhập / đăng xuất: admin.js gán lại hàm này để bật / tắt phần sửa hàng
 
 function loadSeller() {
   if (sellerLoading) return;
   sellerLoading = true;
-  showBusinessStatus("auth.businessLoading");
+  showSellerStatus("seller.loading");
   const css = document.createElement("link");
   css.rel = "stylesheet";
   css.href = "admin.css";
@@ -2432,21 +2456,18 @@ function loadSeller() {
     sellerLoading = false; // mất mạng: lần mở sau thử tải lại
     js.remove();
     css.remove();
-    showBusinessStatus("auth.businessError");
+    showSellerStatus("seller.loadError");
   };
   document.head.append(css, js);
 }
 
-function sellerSignedIn() {
-  try {
-    return Boolean(localStorage.getItem(SELLER_KEY) || sessionStorage.getItem(SELLER_KEY));
-  } catch {
-    return false;
-  }
+// Dòng chữ ở trang người bán trong lúc chờ admin.js (tải xong thì admin.js thay bằng danh sách)
+function showSellerStatus(key) {
+  const status = document.getElementById("seller-status");
+  if (status) status.textContent = t(key);
 }
 
-// Đường vào trang người bán ở menu và cuối trang (data-seller-link): khách không thấy, chỉ hiện khi máy này
-// đã đăng nhập người bán. Lần đầu, người bán vào bằng Tài khoản > Kinh doanh hoặc địa chỉ #nguoi-ban.
+// Nút "Người bán" ở menu, trang Tài khoản và cuối trang (data-seller-link): chỉ hiện với tài khoản kinh doanh
 function showSellerLinks(show) {
   document.querySelectorAll("[data-seller-link]").forEach((link) => {
     link.hidden = !show;
@@ -2460,8 +2481,12 @@ renderContact();
 renderLanguage(); // chữ theo ngôn ngữ + tài khoản, hồ sơ, giỏ hàng, hàng mới về
 showView();
 document.documentElement.classList.remove("i18n-pending"); // đã dịch xong: hiện trang
-if (sellerSignedIn()) {
-  showSellerLinks(true);
-  if (!session) showAccountType("business"); // máy của người bán: trang Tài khoản mở sẵn thẻ Kinh doanh
-  loadSeller();
+if (isSeller()) loadSeller();
+
+// Bản trước từng lưu mã GitHub của người bán trong trình duyệt: không dùng nữa nên xoá đi
+try {
+  localStorage.removeItem("veltra-seller");
+  sessionStorage.removeItem("veltra-seller");
+} catch {
+  // trình duyệt chặn lưu trữ: không có gì để xoá
 }

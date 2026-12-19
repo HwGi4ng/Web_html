@@ -1430,27 +1430,6 @@ html:lang(zh) body,
   border-bottom-color: var(--accent);
 }
 
-/* Nội dung của từng loại tài khoản */
-.auth-panel {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.auth-panel[hidden] {
-  display: none;
-}
-
-.auth-panel > p {
-  margin: 0;
-  line-height: 1.6;
-}
-
-.auth-panel > .auth-form {
-  margin-top: 0;
-}
-
 /* 2 nút chuyển Đăng nhập / Đăng ký */
 .auth-switch {
   display: grid;
@@ -1556,6 +1535,12 @@ html:lang(zh) body,
   accent-color: var(--veltra-green);
 }
 
+/* Trang người bán trong lúc chờ tải admin.js */
+.seller-status-text {
+  margin: 0;
+  padding: 24px;
+}
+
 /* Nút trông như link chữ */
 .link-button {
   min-height: var(--tap);
@@ -1630,7 +1615,12 @@ a.btn-secondary {
   text-decoration: none;
 }
 
-.auth-panel > .profile-note {
+a.btn-primary[hidden],
+a.btn-secondary[hidden] {
+  display: none;
+}
+
+.auth-main > .profile-note {
   margin-top: auto;
   padding-top: 8px;
 }

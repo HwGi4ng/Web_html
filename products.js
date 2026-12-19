@@ -1,8 +1,8 @@
 // =========================================================
 // Veltra Atelier – products.js: toàn bộ sản phẩm của shop
 //
-// File này do trang người bán (#nguoi-ban, admin.js) ghi lại mỗi lần bấm "Đăng lên website".
-// Vẫn sửa tay được, nhưng ghi chú đặt giữa các sản phẩm sẽ mất ở lần đăng kế tiếp.
+// Khách thấy đúng những gì có trong file này. Trang người bán (#nguoi-ban, admin.js) chỉ lưu thay đổi
+// trên trình duyệt của người bán, không ghi vào đây.
 //
 //   id:       mã sản phẩm, nằm trong link #san-pham/<id> (không đổi sau khi đã bán)
 //   category: mã danh mục (CATEGORIES trong script.js)

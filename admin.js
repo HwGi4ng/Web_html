@@ -1,20 +1,15 @@
 // =========================================================
 // Veltra Atelier – admin.js: phần dành riêng cho người bán
 //
-// Chỉ được tải khi mở #nguoi-ban, khi chọn Tài khoản > Kinh doanh, hoặc khi máy này đã đăng nhập người bán
-// (loadSeller trong script.js).
+// Chỉ được tải khi đã đăng nhập tài khoản kinh doanh (loadSeller trong script.js).
 // Giao diện người bán chỉ có tiếng Việt.
 //
 // Cách hoạt động:
-//   1. Người bán đăng nhập bằng mã truy cập GitHub có quyền ghi vào kho SHOP_REPO.
-//   2. Thêm / sửa / xoá sản phẩm, voucher: lưu thành BẢN NHÁP trong trình duyệt (IndexedDB), khách chưa thấy.
-//   3. Bấm "Đăng lên website": ghi products.js, vouchers.js + ảnh mới vào kho GitHub trong 1 commit,
-//      website tự cập nhật theo kho.
-// Website không có máy chủ riêng nên chính GitHub là nơi kiểm tra quyền: không có mã thì không đăng được.
+//   1. Người bán đăng nhập tài khoản kinh doanh ở trang Tài khoản (script.js).
+//   2. Thêm / sửa / xoá sản phẩm, voucher: lưu trong trình duyệt này (IndexedDB) và hiện ngay trên trang.
+// Website không có máy chủ riêng nên các thay đổi chỉ nằm trên máy người bán, khách KHÔNG thấy.
+// Muốn khách thấy thì phải sửa products.js / vouchers.js rồi đưa website lên lại.
 // =========================================================
-
-const SHOP_REPO = "HwGi4ng/Web_html"; // kho GitHub chứa website
-const SHOP_BRANCH = "main";           // nhánh mà website đang chạy
 
 // Size cho người bán chọn, theo danh mục (danh mục không có ở đây = sản phẩm không có size)
 const SIZE_CHOICES = {
@@ -26,46 +21,12 @@ const SIZE_CHOICES = {
 const PHOTO_LARGE = 900;
 const PHOTO_SMALL = 400;
 
-// Vừa đăng xong, website và bộ nhớ đệm trình duyệt cần một lúc mới có bản mới. Trong lúc đó
-// người bán vẫn thấy bản vừa đăng; quá thời gian này thì tin vào products.js đang có.
-const DEPLOY_WAIT = 15 * 60 * 1000;
-
-// Mở file trên máy hoặc chạy thử ở localhost: cho dùng thử không cần mã (không đăng được)
-const IS_LOCAL = location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
-
 const viText = (key) => TEXT[key]?.vi ?? key;
 const viKind = (kind) => TEXT["kind." + kind]?.vi ?? kind;
 
 
-// ===== Phiên đăng nhập người bán =====
-// { token } = đã đăng nhập bằng mã GitHub, { local: true } = dùng thử trên máy, null = chưa đăng nhập
-
-let seller = readSeller();
-
-function readSeller() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(SELLER_KEY) || sessionStorage.getItem(SELLER_KEY));
-    return saved?.token || (saved?.local && IS_LOCAL) ? saved : null;
-  } catch {
-    return null;
-  }
-}
-
-function saveSeller(value, remember) {
-  seller = value;
-  showSellerLinks(Boolean(value));
-  try {
-    localStorage.removeItem(SELLER_KEY);
-    sessionStorage.removeItem(SELLER_KEY);
-    if (value) (remember ? localStorage : sessionStorage).setItem(SELLER_KEY, JSON.stringify(value));
-  } catch {
-    // trình duyệt chặn lưu: vẫn đăng nhập trong lần xem này
-  }
-}
-
-
 // ===== Hai loại dữ liệu người bán sửa được: sản phẩm và voucher =====
-// Các trường luôn xếp theo đúng thứ tự trong file (để so sánh và ghi file)
+// Các trường luôn xếp theo đúng thứ tự trong products.js / vouchers.js (để so sánh)
 
 function tidyProduct({ id, category, price, isNew, color, kind, sizes, image, name, alt, desc, ...rest }) {
   return { id, category, price, isNew, color, kind, sizes, image, name, alt, desc, ...rest };
@@ -75,43 +36,29 @@ function tidyVoucher({ code, type, value, max, min, category, from, until, secre
   return { code, type, value, max, min, category, from, until, secret, ...rest };
 }
 
-const printFields = (item) =>
-  Object.entries(item)
-    .filter(([, value]) => value !== undefined)
-    .map(([key, value]) => `${JSON.stringify(key)}: ${JSON.stringify(value)}`);
-
-// path, variable: file và tên danh sách trong file; list: danh sách khách đang tải; key: trường định danh;
-// print: cách viết 1 món ra file (gọn mà vẫn dễ xem lịch sử thay đổi)
+// list: danh sách khách đang thấy; key: trường định danh
 const SOURCES = {
-  products: {
-    path: "products.js", variable: "SHOP_PRODUCTS", list: SHOP_PRODUCTS, key: "id", tidy: tidyProduct,
-    print: (p) => `  {\n    ${printFields(p).join(",\n    ")}\n  }`,
-  },
-  vouchers: {
-    path: "vouchers.js", variable: "SHOP_VOUCHERS", list: SHOP_VOUCHERS, key: "code", tidy: tidyVoucher,
-    print: (v) => `  { ${printFields(v).join(", ")} }`,
-  },
+  products: { list: SHOP_PRODUCTS, key: "id", tidy: tidyProduct },
+  vouchers: { list: SHOP_VOUCHERS, key: "code", tidy: tidyVoucher },
 };
 const KINDS = Object.keys(SOURCES);
 
 
-// ===== Bản nháp: các thay đổi chưa đăng =====
+// ===== Các thay đổi của người bán, lưu trên máy này =====
 // drafts.products: id -> sản phẩm (thêm / sửa) hoặc null (xoá)
 // drafts.vouchers: mã -> voucher (thêm / sửa) hoặc null (xoá)
-// drafts.deployed: { at, products, vouchers } = đã đăng, đang chờ website cập nhật
 // Ảnh mới lưu riêng trong ngăn "images": tên ảnh -> { small, large } (Blob)
 
-const emptyDrafts = () => ({ products: new Map(), vouchers: new Map(), deployed: null });
+const emptyDrafts = () => ({ products: new Map(), vouchers: new Map() });
 let drafts = emptyDrafts();
 
 const draftCount = (state = drafts) => KINDS.reduce((sum, kind) => sum + state[kind].size, 0);
 
-// Bản nháp lưu từ lúc trang người bán chưa có voucher: sản phẩm nằm ở "changes"
+// Thay đổi lưu từ lúc trang người bán chưa có voucher: sản phẩm nằm ở "changes"
 function upgradeDrafts(saved) {
-  const upgrade = ({ changes, ...part }) => ({ ...part, products: part.products || changes || new Map(), vouchers: part.vouchers || new Map() });
-  if (!saved) return emptyDrafts();
-  return { ...upgrade(saved), deployed: saved.deployed ? upgrade(saved.deployed) : null };
+  return { products: saved?.products || saved?.changes || new Map(), vouchers: saved?.vouchers || new Map() };
 }
+
 const imageBlobs = new Map();
 
 const draftDB = new Promise((resolve, reject) => {
@@ -136,34 +83,26 @@ function applyChanges(kind, list, changes) {
   return result;
 }
 
-// Danh sách khách đang thấy (kể cả phần vừa đăng mà website chưa kịp cập nhật)
-function publishedList(kind, state = drafts) {
-  const { list } = SOURCES[kind];
-  return state.deployed ? applyChanges(kind, list, state.deployed[kind]) : list;
-}
+// Danh sách khách đang thấy
+const publishedList = (kind) => SOURCES[kind].list;
 
 // Bỏ những thay đổi đã có trên website, hoặc sửa xong lại y như cũ
 function settle(state) {
-  const dropSame = (kind, changes, list) => {
+  KINDS.forEach((kind) => {
     const { key, tidy } = SOURCES[kind];
     const same = (a, b) => JSON.stringify(tidy(a)) === JSON.stringify(tidy(b));
-    changes.forEach((item, id) => {
-      const live = list.find((x) => x[key] === id);
-      if (item ? live && same(item, live) : !live) changes.delete(id);
+    state[kind].forEach((item, id) => {
+      const live = publishedList(kind).find((x) => x[key] === id);
+      if (item ? live && same(item, live) : !live) state[kind].delete(id);
     });
-  };
-  if (state.deployed) {
-    KINDS.forEach((kind) => dropSame(kind, state.deployed[kind], SOURCES[kind].list));
-    if (!draftCount(state.deployed) || Date.now() - state.deployed.at > DEPLOY_WAIT) state.deployed = null;
-  }
-  KINDS.forEach((kind) => dropSame(kind, state[kind], publishedList(kind, state)));
+  });
 }
 
 function draftImageNames(state) {
-  return new Set([...state.products.values(), ...(state.deployed?.products.values() || [])].map((p) => p?.image).filter(Boolean));
+  return new Set([...state.products.values()].map((p) => p?.image).filter(Boolean));
 }
 
-// Đọc – sửa – ghi bản nháp trong 1 lượt, nên mở 2 tab cùng sửa cũng không ghi đè lên nhau.
+// Đọc – sửa – ghi các thay đổi trong 1 lượt, nên mở 2 tab cùng sửa cũng không ghi đè lên nhau.
 // image: { name, blobs } = ảnh mới kèm theo. Ảnh không còn món nào dùng thì xoá luôn.
 async function updateDrafts(change = () => {}, image = null) {
   const database = await draftDB;
@@ -184,11 +123,11 @@ async function updateDrafts(change = () => {}, image = null) {
       names.onsuccess = () => names.result.filter((name) => !used.has(name)).forEach((name) => images.delete(name));
     };
     tx.oncomplete = () => resolve(state);
-    tx.onerror = tx.onabort = () => reject(tx.error || new Error("Không lưu được bản nháp"));
+    tx.onerror = tx.onabort = () => reject(tx.error || new Error("Không lưu được thay đổi"));
   });
 }
 
-// Đưa ảnh trong bản nháp vào sellerImages (script.js) để trang hiện được
+// Đưa ảnh người bán đã chọn vào sellerImages (script.js) để trang hiện được
 async function syncImages() {
   const used = draftImageNames(drafts);
   [...sellerImages].forEach(([name, urls]) => {
@@ -241,10 +180,10 @@ async function changeItem(kind, id, item, message, image = null) {
 }
 
 
-// ===== Đưa bản nháp lên trang đang mở =====
+// ===== Áp các thay đổi lên trang đang mở =====
 
 function refreshCatalog() {
-  const current = (kind) => (seller ? applyChanges(kind, publishedList(kind), drafts[kind]) : SOURCES[kind].list);
+  const current = (kind) => (isSeller() ? applyChanges(kind, publishedList(kind), drafts[kind]) : SOURCES[kind].list);
   PRODUCTS.splice(0, PRODUCTS.length, ...current("products"));
   VOUCHERS.splice(0, VOUCHERS.length, ...current("vouchers"));
   currentOutfit = currentOutfit.map((p) => findProduct(p.id)).filter(Boolean);
@@ -280,7 +219,12 @@ function sellerVoucherHTML(v) {
           </div>`;
 }
 
-const draftTag = (kind, id) => (drafts[kind].has(id) ? `<span class="seller-draft">Chưa đăng</span>` : "");
+// Nhãn cho món đã sửa hoặc mới thêm trên máy này
+function draftTag(kind, id) {
+  if (!drafts[kind].has(id)) return "";
+  const live = publishedList(kind).some((x) => x[SOURCES[kind].key] === id);
+  return `<span class="seller-draft">${live ? "Đã sửa" : "Mới thêm"}</span>`;
+}
 
 
 // ===== Thanh người bán ở cuối màn hình =====
@@ -299,16 +243,16 @@ sellerToast.setAttribute("role", "status");
 document.body.append(sellerToast, sellerBar);
 
 function renderSellerBar() {
-  sellerBar.hidden = !seller;
-  document.body.classList.toggle("has-seller-bar", Boolean(seller));
-  if (!seller) return;
+  sellerBar.hidden = !isSeller();
+  document.body.classList.toggle("has-seller-bar", isSeller());
+  if (!isSeller()) return;
   const n = draftCount();
-  const status = n ? `${n} thay đổi chưa đăng` : drafts.deployed ? "Đã đăng, website đang cập nhật" : "Chế độ người bán";
+  const status = n ? `${n} thay đổi trên máy này` : "Chế độ người bán";
   sellerBar.innerHTML = `
     <span class="seller-status">${status}</span>
     <a class="btn-secondary" href="#nguoi-ban">Danh sách</a>
     <button type="button" class="btn-secondary" data-seller-add>+ Thêm<span class="wide-only"> sản phẩm</span></button>
-    ${n ? `<button type="button" class="btn-primary" data-seller-review>Xem và đăng<span class="wide-only"> (${n})</span></button>` : ""}`;
+    ${n ? `<button type="button" class="btn-primary" data-seller-review>Xem thay đổi<span class="wide-only"> (${n})</span></button>` : ""}`;
 }
 
 let toastTimer = 0;
@@ -334,90 +278,25 @@ function showSaveError(error) {
   console.error(error);
   showToast(SAVE_FAILED);
 }
-const SAVE_FAILED = "Trình duyệt không cho lưu bản nháp (đang ở chế độ ẩn danh, hoặc bộ nhớ máy đã đầy).";
+const SAVE_FAILED = "Trình duyệt không cho lưu thay đổi (đang ở chế độ ẩn danh, hoặc bộ nhớ máy đã đầy).";
 
 
-// ===== Trang người bán (#nguoi-ban): đăng nhập, hoặc danh sách sản phẩm =====
+// ===== Trang người bán (#nguoi-ban): danh sách sản phẩm và voucher =====
 
-const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Veltra+shop&contents=write";
-const [SHOP_OWNER, SHOP_REPO_NAME] = SHOP_REPO.split("/");
-
-const loginFormHTML = () => `
-  <form class="auth-form seller-login-form" novalidate>
-    <label class="field">
-      <span>Mã truy cập GitHub</span>
-      <input name="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_...">
-    </label>
-    <label class="check"><input name="remember" type="checkbox" checked> <span>Ghi nhớ trên máy này (bỏ chọn nếu dùng máy chung)</span></label>
-    <p class="form-error" role="alert" hidden></p>
-    <button type="submit" class="btn-primary auth-submit">Đăng nhập</button>
-  </form>
-  <details class="seller-help">
-    <summary>Cách lấy mã truy cập (làm một lần)</summary>
-    <ol>
-      <li>Đăng nhập GitHub bằng tài khoản <strong>${SHOP_OWNER}</strong>, rồi mở trang
-        <a href="${TOKEN_URL}" target="_blank" rel="noopener">tạo mã truy cập</a>.</li>
-      <li>Ở <strong>Expiration</strong>, chọn thời hạn dùng. Hết hạn thì tạo mã khác.</li>
-      <li>Ở <strong>Repository access</strong>, chọn <strong>Only select repositories</strong>, rồi chọn <strong>${SHOP_REPO_NAME}</strong>.</li>
-      <li>Ở <strong>Permissions</strong>, mục <strong>Contents</strong> phải là <strong>Read and write</strong>.</li>
-      <li>Bấm <strong>Generate token</strong>, sao chép mã và dán vào ô bên trên.</li>
-    </ol>
-    <p>Ai có mã này đều sửa được website. Đừng gửi mã cho người khác.</p>
-  </details>`;
-
-// Phần đăng nhập dùng chung cho trang #nguoi-ban và Tài khoản > Kinh doanh
-const signInHTML = () => `
-  ${loginFormHTML()}
-  ${IS_LOCAL ? `
-  <div class="seller-try">
-    <button type="button" class="btn-secondary" data-seller-try>Dùng thử trên máy này</button>
-    <p>Trang đang chạy trên máy của bạn nên sửa thử được mà không cần mã. Muốn đăng cho khách thấy thì vẫn cần.</p>
-  </div>` : ""}`;
-
-let pageShown = ""; // khung đang vẽ: "login" | "github" | "local"
+let pageShown = false; // đã vẽ khung trang chưa
 let sellerTab = "products"; // thẻ đang mở: "products" | "vouchers"
 
 function renderSellerPage() {
-  const page = !seller ? "login" : seller.local ? "local" : "github";
-  if (page !== pageShown) {
-    pageShown = page;
-    viewSeller.innerHTML = page === "login" ? loginPageHTML() : managePageHTML();
-    businessPanel.innerHTML = page === "login" ? businessLoginHTML() : businessInfoHTML();
+  if (pageShown !== isSeller()) {
+    pageShown = isSeller();
+    viewSeller.innerHTML = pageShown ? managePageHTML() : "";
   }
-  if (!seller) return;
+  if (!pageShown) return;
   viewSeller.querySelectorAll("[data-seller-tab]").forEach((tab) => tab.setAttribute("aria-pressed", String(tab.dataset.sellerTab === sellerTab)));
   document.getElementById("seller-products").hidden = sellerTab !== "products";
   document.getElementById("seller-vouchers").hidden = sellerTab !== "vouchers";
   renderSellerList();
   renderVoucherList();
-}
-
-function loginPageHTML() {
-  return `
-    <section class="panel seller-login" aria-labelledby="seller-title">
-      <h1 id="seller-title" class="shop-title">Dành cho người bán</h1>
-      <p>Đăng nhập để thêm, sửa, xoá sản phẩm và voucher ngay trên website. Lần sau bạn cũng có thể vào từ trang Tài khoản, thẻ Kinh doanh.</p>
-      ${signInHTML()}
-    </section>`;
-}
-
-// Trang Tài khoản, thẻ Kinh doanh: chưa đăng nhập / đã đăng nhập
-function businessLoginHTML() {
-  return `
-    <p>Dành cho chủ shop: đăng nhập để thêm, sửa, xoá sản phẩm và voucher ngay trên website.</p>
-    ${signInHTML()}`;
-}
-
-function businessInfoHTML() {
-  return `
-    <div class="account-info">
-      <div class="done-icon" aria-hidden="true">✓</div>
-      <p class="account-hello">${seller.local ? "Đang dùng thử trên máy này" : "Đã đăng nhập tài khoản kinh doanh"}</p>
-      <div class="account-actions">
-        <a href="#nguoi-ban" class="btn-primary">Quản lý sản phẩm và voucher</a>
-        <button type="button" class="btn-secondary" data-seller-logout>${seller.local ? "Thoát dùng thử" : "Đăng xuất"}</button>
-      </div>
-    </div>`;
 }
 
 function managePageHTML() {
@@ -457,12 +336,9 @@ function managePageHTML() {
       <ul id="voucher-manage-list" class="seller-list"></ul>
     </section>
 
-    <section class="panel seller-session" aria-label="Đăng nhập người bán">
-      ${seller.local ? `
-      <p><strong>Đang dùng thử trên máy này.</strong> Các thay đổi chỉ nằm trong trình duyệt này. Để đăng cho khách thấy, hãy nhập mã truy cập GitHub.</p>
-      ${loginFormHTML()}` : `
-      <p>Đã đăng nhập. Bản nháp chỉ lưu trong trình duyệt này; bấm <strong>Xem và đăng</strong> thì khách mới thấy.</p>`}
-      <button type="button" class="btn-secondary" data-seller-logout>${seller.local ? "Thoát dùng thử" : "Đăng xuất người bán"}</button>
+    <section class="panel seller-session" aria-label="Tài khoản kinh doanh">
+      <p>Các thay đổi chỉ lưu và hiện trong trình duyệt này, khách chưa thấy.</p>
+      <button type="button" class="btn-secondary" data-seller-logout>Đăng xuất</button>
     </section>`;
 }
 
@@ -500,42 +376,23 @@ viewSeller.addEventListener("input", (event) => {
   if (event.target.matches("#seller-search, #seller-category")) renderSellerList();
 });
 
-// Form đăng nhập nằm ở 2 nơi: trang #nguoi-ban và Tài khoản > Kinh doanh
-document.addEventListener("submit", async (event) => {
-  const form = event.target;
-  if (!form.matches(".seller-login-form")) return;
-  event.preventDefault();
-  const token = form.elements.token.value.trim();
-  const remember = form.elements.remember.checked;
-  if (!token) {
-    showAuthError(form, "Bạn chưa nhập mã truy cập.");
-    form.elements.token.focus();
+// Bật / tắt phần sửa hàng theo tài khoản đang đăng nhập (script.js gọi sellerChanged khi đăng nhập / đăng xuất)
+let selling = false;
+
+sellerChanged = () => {
+  if (isSeller()) startSelling();
+  else if (selling) stopSelling();
+};
+
+async function startSelling() {
+  try {
+    await loadDrafts();
+  } catch (error) {
+    showToast(error.message);
     return;
   }
-  const button = form.querySelector("[type=submit]");
-  showAuthError(form, "");
-  button.disabled = true;
-  button.textContent = "Đang kiểm tra...";
-  try {
-    await checkToken(token);
-    await signInSeller({ token }, remember);
-  } catch (error) {
-    showAuthError(form, explainError(error));
-  } finally {
-    button.disabled = false;
-    button.textContent = "Đăng nhập";
-  }
-});
-
-// Đăng nhập từ trang Tài khoản thì chuyển luôn sang trang quản lý
-async function signInSeller(value, remember) {
-  await startSelling(value, remember);
-  if (!viewAccount.hidden) location.hash = "#nguoi-ban";
-}
-
-async function startSelling(value, remember) {
-  await loadDrafts();
-  saveSeller(value, remember);
+  if (!isSeller()) return; // vừa đăng xuất trong lúc chờ
+  selling = true;
   sellerTools = sellerToolsHTML;
   sellerVoucherTools = sellerVoucherHTML;
   refreshCatalog();
@@ -553,11 +410,11 @@ async function loadDrafts() {
 
 function stopSelling() {
   const n = draftCount();
-  saveSeller(null);
+  selling = false;
   sellerTools = () => "";
   sellerVoucherTools = () => "";
   refreshCatalog();
-  showToast(n ? `Đã thoát. ${n} thay đổi chưa đăng vẫn được giữ trên máy này.` : "Đã thoát chế độ người bán.");
+  showToast(n ? `Đã thoát. ${n} thay đổi vẫn được giữ trên máy này.` : "Đã thoát chế độ người bán.");
 }
 
 
@@ -645,7 +502,7 @@ const editor = addDialog("seller-editor", "seller-editor", `
       <p class="form-error" role="alert" hidden></p>
       <div class="seller-buttons">
         <button type="button" class="btn-secondary seller-danger" data-editor-delete>Xoá sản phẩm</button>
-        <button type="submit" class="btn-primary">Lưu bản nháp</button>
+        <button type="submit" class="btn-primary">Lưu</button>
       </div>
     </div>
   </form>`);
@@ -890,7 +747,7 @@ async function photoBlobs() {
 // "Áo len móc" -> "ao-len-moc"; trùng thì thêm đuôi
 function newProductId(name) {
   const slug = normalize(name).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50) || "san-pham";
-  const taken = (id) => [...SHOP_PRODUCTS, ...publishedList("products"), ...PRODUCTS].some((p) => p.id === id) || drafts.products.has(id);
+  const taken = (id) => [...SHOP_PRODUCTS, ...PRODUCTS].some((p) => p.id === id) || drafts.products.has(id);
   return taken(slug) ? `${slug}-${Date.now().toString(36)}` : slug;
 }
 
@@ -954,7 +811,7 @@ sellerForm.addEventListener("submit", async (event) => {
   button.disabled = true;
   try {
     const image = photo ? { name: product.image, blobs: await photoBlobs() } : null;
-    await changeItem("products", product.id, product, `Đã lưu bản nháp “${product.name.vi}”. Khách chưa thấy cho tới khi bạn đăng.`, image);
+    await changeItem("products", product.id, product, `Đã lưu “${product.name.vi}”. Thay đổi chỉ hiện trên máy này.`, image);
     editorDirty = false;
     editor.close();
     focusVisible(`[data-seller-edit="${CSS.escape(product.id)}"]`);
@@ -988,7 +845,7 @@ editor.addEventListener("click", (event) => {
 function deleteProduct(id) {
   const product = findProduct(id);
   if (!product) return;
-  changeItem("products", id, null, `Đã xoá “${product.name.vi}” trong bản nháp.`).catch(showSaveError);
+  changeItem("products", id, null, `Đã xoá “${product.name.vi}” trên máy này.`).catch(showSaveError);
 }
 
 
@@ -1093,7 +950,7 @@ const voucherEditor = addDialog("voucher-editor", "seller-editor voucher-editor"
       <p class="form-error" role="alert" hidden></p>
       <div class="seller-buttons">
         <button type="button" class="btn-secondary seller-danger" data-voucher-remove>Xoá voucher</button>
-        <button type="submit" class="btn-primary">Lưu bản nháp</button>
+        <button type="submit" class="btn-primary">Lưu</button>
       </div>
     </div>
   </form>`);
@@ -1223,7 +1080,7 @@ voucherForm.addEventListener("submit", async (event) => {
     return;
   }
   try {
-    await changeItem("vouchers", voucher.code, voucher, `Đã lưu bản nháp voucher ${voucher.code}. Khách chưa thấy cho tới khi bạn đăng.`);
+    await changeItem("vouchers", voucher.code, voucher, `Đã lưu voucher ${voucher.code}. Thay đổi chỉ hiện trên máy này.`);
     voucherDirty = false;
     voucherEditor.close();
     focusVisible(`[data-voucher-edit="${voucher.code}"]`);
@@ -1253,34 +1110,30 @@ function deleteVoucher(code) {
     showToast(`Không xoá được ${code} vì mã này nằm trong ${place}. Muốn ngừng, hãy bấm Sửa và đặt lại ô Dùng đến hết ngày.`);
     return;
   }
-  changeItem("vouchers", code, null, `Đã xoá voucher ${code} trong bản nháp.`).catch(showSaveError);
+  changeItem("vouchers", code, null, `Đã xoá voucher ${code} trên máy này.`).catch(showSaveError);
 }
 
 
-// ===== Xem lại các thay đổi rồi đăng lên website =====
+// ===== Xem lại các thay đổi, bỏ bớt nếu muốn =====
 
 const review = addDialog("seller-review", "seller-review", `
   <div class="dialog-header">
-    <h2 id="seller-review-title">Thay đổi chưa đăng</h2>
+    <h2 id="seller-review-title">Thay đổi trên máy này</h2>
     <button type="button" class="icon-button" data-review-close aria-label="Đóng">✕</button>
   </div>
   <ul class="review-list"></ul>
-  <p class="review-note profile-note"></p>
-  <p class="form-error" role="alert" hidden></p>
-  <button type="button" class="btn-primary dialog-cta" data-review-publish></button>
-  <a class="btn-primary dialog-cta" href="#nguoi-ban" data-review-login>Nhập mã truy cập để đăng</a>`);
-
-let publishing = false;
+  <p class="profile-note">Các thay đổi này chỉ hiện trong trình duyệt này, khách chưa thấy. Bấm Bỏ để trả lại như cũ.</p>
+  <p class="form-error" role="alert" hidden></p>`);
 
 const FIELD_LABELS = {
   category: "danh mục", isNew: "nhãn Mới", color: "màu", kind: "loại", sizes: "size",
   image: "ảnh", name: "tên", desc: "mô tả", alt: "mô tả ảnh",
 };
 
-// Mọi thay đổi trong bản nháp, kèm mô tả ngắn
-const describeDrafts = (state = drafts) => [
-  ...[...state.products].map(([id, product]) => ({ kind: "products", id, ...describeProduct(id, product) })),
-  ...[...state.vouchers].map(([id, voucher]) => ({ kind: "vouchers", id, ...describeVoucher(id, voucher) })),
+// Mọi thay đổi, kèm mô tả ngắn
+const describeDrafts = () => [
+  ...[...drafts.products].map(([id, product]) => ({ kind: "products", id, ...describeProduct(id, product) })),
+  ...[...drafts.vouchers].map(([id, voucher]) => ({ kind: "vouchers", id, ...describeVoucher(id, voucher) })),
 ];
 
 function describeVoucher(code, voucher) {
@@ -1311,7 +1164,6 @@ function describeProduct(id, product) {
 }
 
 function renderReview() {
-  const n = draftCount();
   review.querySelector(".review-list").innerHTML = describeDrafts()
     .map(({ kind, id, type, name, detail }) => {
       return `
@@ -1322,13 +1174,6 @@ function renderReview() {
       </li>`;
     })
     .join("");
-  review.querySelector(".review-note").textContent = seller.local
-    ? "Bạn đang dùng thử trên máy này. Đăng nhập xong thì các thay đổi vẫn còn nguyên."
-    : "Sau khi đăng, website cần vài phút để cập nhật. Khách đang mở trang sẽ thấy khi tải lại.";
-  const publishButton = review.querySelector("[data-review-publish]");
-  publishButton.textContent = `Đăng ${n} thay đổi lên website`;
-  publishButton.hidden = Boolean(seller.local);
-  review.querySelector("[data-review-login]").hidden = !seller.local;
 }
 
 function openReview() {
@@ -1337,13 +1182,8 @@ function openReview() {
   review.showModal();
 }
 
-review.addEventListener("cancel", (event) => {
-  if (publishing) event.preventDefault();
-});
-
 review.addEventListener("click", async (event) => {
-  if (publishing) return;
-  if (event.target.closest("[data-review-close], [data-review-login]")) review.close();
+  if (event.target.closest("[data-review-close]")) review.close();
 
   const undo = event.target.closest("[data-review-undo]");
   if (undo) {
@@ -1356,178 +1196,7 @@ review.addEventListener("click", async (event) => {
       showAuthError(review, SAVE_FAILED);
     }
   }
-
-  const button = event.target.closest("[data-review-publish]");
-  if (button) {
-    publishing = true;
-    showAuthError(review, "");
-    button.disabled = true;
-    review.classList.add("busy");
-    try {
-      await publishDrafts((step) => (button.textContent = step));
-      review.close();
-      showToast(IS_LOCAL
-        ? "Đã đăng lên GitHub. Nhớ chạy git pull để thư mục trên máy có bản mới."
-        : "Đã đăng. Website sẽ cập nhật sau vài phút.");
-    } catch (error) {
-      console.error(error);
-      renderReview();
-      showAuthError(review, explainError(error));
-    } finally {
-      publishing = false;
-      button.disabled = false;
-      review.classList.remove("busy");
-    }
-  }
 });
-
-window.addEventListener("beforeunload", (event) => {
-  if (publishing) event.preventDefault();
-});
-
-
-// ===== GitHub: kiểm tra mã truy cập, ghi products.js, vouchers.js và ảnh =====
-
-async function github(path, { method = "GET", body, raw = false, token = seller.token } = {}) {
-  const headers = { Authorization: `Bearer ${token}`, Accept: raw ? "application/vnd.github.raw+json" : "application/vnd.github+json" };
-  if (body) headers["Content-Type"] = "application/json";
-  let response;
-  try {
-    response = await fetch(`https://api.github.com/repos/${SHOP_REPO}${path}`, {
-      method,
-      headers,
-      cache: "no-store",
-      body: body && JSON.stringify(body),
-    });
-  } catch {
-    throw new Error("Không kết nối được tới GitHub. Kiểm tra mạng rồi thử lại.");
-  }
-  if (!response.ok) {
-    const error = new Error((await response.json().catch(() => ({}))).message || "GitHub báo lỗi " + response.status);
-    error.status = response.status;
-    throw error;
-  }
-  return raw ? response.text() : response.json();
-}
-
-const NO_WRITE = `Mã này chưa có quyền ghi vào ${SHOP_REPO_NAME}. Khi tạo mã, mục Contents phải là Read and write.`;
-
-function explainError(error) {
-  if (error.status === 401) return "Mã truy cập không đúng hoặc đã hết hạn. Hãy tạo mã mới rồi đăng nhập lại; bản nháp vẫn được giữ.";
-  if (error.status === 403) return NO_WRITE;
-  if (error.status === 404) return `Mã này không mở được kho ${SHOP_REPO}. Khi tạo mã, hãy chọn đúng kho ở Repository access.`;
-  if (error.status) return "GitHub không nhận: " + error.message;
-  return error.message;
-}
-
-async function checkToken(token) {
-  // header HTTP chỉ nhận ký tự thường: dán nhầm chữ có dấu thì báo luôn
-  if (!/^[\w-]+$/.test(token)) throw new Error("Mã truy cập chỉ gồm chữ không dấu, số và dấu gạch dưới. Hãy sao chép lại mã.");
-  const repo = await github("", { token });
-  if (!repo.permissions?.push) throw new Error(NO_WRITE);
-  // Thử quyền ghi thật sự: gửi 1 mẩu chữ rời, không gắn vào website (GitHub tự dọn)
-  await github("/git/blobs", { method: "POST", token, body: { content: "ok", encoding: "utf-8" } });
-}
-
-// Nội dung mới của products.js / vouchers.js: áp các thay đổi lên bản đang có trên GitHub, giữ phần ghi chú đầu file
-function updatedFile(kind, oldText, changes) {
-  const { path, variable, tidy, print } = SOURCES[kind];
-  const start = `const ${variable} = [`;
-  let list = null;
-  try {
-    // cùng một file mà website vẫn chạy bằng thẻ <script>
-    list = new Function(`${oldText}\nreturn ${variable};`)();
-  } catch (error) {
-    console.error(error);
-  }
-  if (!Array.isArray(list) || !oldText.includes(start)) {
-    throw new Error(`File ${path} trên GitHub bị lỗi nên chưa đăng được. Hãy sửa file đó trước; bản nháp vẫn được giữ.`);
-  }
-  const items = applyChanges(kind, list, changes).map((item) => print(tidy(item)));
-  return `${oldText.slice(0, oldText.indexOf(start))}${start}\n${items.join(",\n")}\n];\n`;
-}
-
-const toBase64 = (blob) =>
-  new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result.split(",")[1]);
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(blob);
-  });
-
-function commitMessage(state) {
-  const items = describeDrafts(state);
-  const summary = [["products", "sản phẩm"], ["vouchers", "voucher"]]
-    .map(([kind, label]) => {
-      const counts = ["Thêm", "Sửa", "Xoá"]
-        .map((type) => [type.toLowerCase(), items.filter((item) => item.kind === kind && item.type === type).length])
-        .filter(([, n]) => n)
-        .map(([type, n]) => `${type} ${n}`);
-      return counts.length ? `${counts.join(", ")} ${label}` : "";
-    })
-    .filter(Boolean)
-    .join("; ");
-  return `Trang người bán: ${summary}\n\n` +
-    items.map((item) => `- ${item.type} ${item.name}${item.detail ? ` (${item.detail})` : ""}`).join("\n");
-}
-
-async function publishDrafts(onStep) {
-  onStep("Đang chuẩn bị...");
-  await loadDrafts(); // lấy cả thay đổi vừa lưu ở tab khác
-  const sent = { products: new Map(drafts.products), vouchers: new Map(drafts.vouchers) };
-  if (!draftCount(sent)) return;
-  const message = commitMessage(sent);
-
-  // 1. Tải ảnh mới lên trước
-  const uploads = [...sent.products.values()].filter((p) => p && imageBlobs.has(p.image)).flatMap((p) => {
-    const { small, large } = imageBlobs.get(p.image);
-    return [[`images/products/${p.image}.jpg`, small], [`images/products/large/${p.image}.jpg`, large]];
-  });
-  const files = [];
-  for (const [path, blob] of uploads) {
-    onStep(`Đang tải ảnh ${files.length + 1}/${uploads.length}...`);
-    const { sha } = await github("/git/blobs", { method: "POST", body: { content: await toBase64(blob), encoding: "base64" } });
-    files.push({ path, mode: "100644", type: "blob", sha });
-  }
-
-  // 2. Áp thay đổi lên bản MỚI NHẤT của từng file trên GitHub (không phải bản đang mở), gộp tất cả vào 1 commit.
-  //    Vừa có người khác ghi vào kho (422) thì lấy bản mới rồi làm lại.
-  onStep("Đang đăng...");
-  for (let attempt = 1; ; attempt++) {
-    const head = (await github(`/git/ref/heads/${SHOP_BRANCH}`)).object.sha;
-    const base = (await github(`/git/commits/${head}`)).tree.sha;
-    const lists = await Promise.all(
-      KINDS.filter((kind) => sent[kind].size).map(async (kind) => {
-        const { path } = SOURCES[kind];
-        const text = await github(`/contents/${path}?ref=${head}`, { raw: true }).catch((error) => {
-          if (error.status !== 404) throw error;
-          throw new Error(`Trên GitHub chưa có file ${path}. Hãy đẩy (git push) bản website mới này lên trước.`);
-        });
-        return { path, mode: "100644", type: "blob", content: updatedFile(kind, text, sent[kind]) };
-      })
-    );
-    const tree = await github("/git/trees", { method: "POST", body: { base_tree: base, tree: [...files, ...lists] } });
-    const commit = await github("/git/commits", { method: "POST", body: { message, tree: tree.sha, parents: [head] } });
-    try {
-      await github(`/git/refs/heads/${SHOP_BRANCH}`, { method: "PATCH", body: { sha: commit.sha } });
-      break;
-    } catch (error) {
-      if (error.status !== 422 || attempt === 3) throw error;
-    }
-  }
-
-  // 3. Chuyển các thay đổi từ "chưa đăng" sang "đã đăng, chờ website cập nhật"
-  await saveDrafts((state) => {
-    const deployed = { at: Date.now() };
-    KINDS.forEach((kind) => {
-      deployed[kind] = new Map([...(state.deployed?.[kind] || []), ...sent[kind]]);
-      sent[kind].forEach((item, id) => {
-        if (JSON.stringify(state[kind].get(id)) === JSON.stringify(item)) state[kind].delete(id);
-      });
-    });
-    state.deployed = deployed;
-  });
-}
 
 
 // ===== Các nút người bán nằm rải trên trang =====
@@ -1549,18 +1218,11 @@ document.addEventListener("click", (event) => {
   }
   else if (event.target.closest("[data-seller-add]")) openEditor();
   else if (event.target.closest("[data-seller-review]")) openReview();
-  else if (event.target.closest("[data-seller-logout]")) stopSelling();
-  else if (event.target.closest("[data-seller-try]")) signInSeller({ local: true }, true).catch(showSaveError);
+  else if (event.target.closest("[data-seller-logout]")) logOut();
 });
 
 
 // ===== Khởi động =====
 
-businessPanel.lang = "vi";
 renderSellerPage();
-if (seller) {
-  startSelling(seller, Boolean(localStorage.getItem(SELLER_KEY))).catch((error) => {
-    console.error(error);
-    showToast(error.message);
-  });
-}
+sellerChanged();

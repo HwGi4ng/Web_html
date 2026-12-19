@@ -431,11 +431,10 @@ const TEXT = {
   "auth.type":      { vi: "Chọn loại tài khoản", en: "Choose account type", zh: "选择账户类型" },
   "auth.customer":  { vi: "Khách hàng", en: "Customer", zh: "顾客" },
   "auth.business":  { vi: "Kinh doanh", en: "Business", zh: "商家" },
-  "auth.businessLoading": { vi: "Đang mở phần kinh doanh...", en: "Opening the business section...", zh: "正在打开商家页面..." },
-  "auth.businessError": {
-    vi: "Không tải được phần kinh doanh. Hãy kiểm tra mạng rồi bấm Kinh doanh lần nữa.",
-    en: "Couldn't load the business section. Check your connection, then press Business again.",
-    zh: "无法加载商家页面。请检查网络，然后再次点击“商家”。",
+  "auth.businessNote": {
+    vi: "Tài khoản kinh doanh có thêm nút Người bán để thêm, sửa, xoá sản phẩm và voucher.",
+    en: "Business accounts get an extra Seller button for adding, editing and removing products and vouchers.",
+    zh: "商家账户多一个“卖家入口”按钮，可以添加、编辑和删除商品与优惠券。",
   },
   "auth.switch":    { vi: "Chọn đăng nhập hoặc đăng ký", en: "Choose sign in or sign up", zh: "选择登录或注册" },
   "auth.login":     { vi: "Đăng nhập", en: "Sign in", zh: "登录" },
@@ -468,6 +467,7 @@ const TEXT = {
   "auth.create":      { vi: "Tạo tài khoản", en: "Create account", zh: "创建账户" },
   "auth.haveAccount": { vi: "Đã có tài khoản?", en: "Already have an account?", zh: "已有账户？" },
   "account.helloEnd": { vi: "!", en: "!", zh: "！" },
+  "account.type":     { vi: "Loại tài khoản", en: "Account type", zh: "账户类型" },
   "account.via":      { vi: "Đăng nhập bằng", en: "Signed in with", zh: "登录方式" },
   "account.since":    { vi: "Thành viên từ", en: "Member since", zh: "注册时间" },
   "account.logout":   { vi: "Đăng xuất", en: "Sign out", zh: "退出登录" },
@@ -480,6 +480,16 @@ const TEXT = {
 
   "err.loginEmpty":   { vi: "Vui lòng nhập email/số điện thoại và mật khẩu.", en: "Please enter your email/phone number and password.", zh: "请输入邮箱/手机号和密码。" },
   "err.loginWrong":   { vi: "Email/số điện thoại hoặc mật khẩu không đúng.", en: "Incorrect email/phone number or password.", zh: "邮箱/手机号或密码不正确。" },
+  "err.noBusiness": {
+    vi: "Email/số điện thoại này chưa có tài khoản kinh doanh. Bạn hãy bấm Đăng ký để tạo.",
+    en: "This email/phone number has no business account yet. Press Sign up to create one.",
+    zh: "该邮箱/手机号还没有商家账户，请点击“注册”创建。",
+  },
+  "err.noCustomer": {
+    vi: "Email/số điện thoại này chỉ có tài khoản kinh doanh. Bạn hãy chọn thẻ Kinh doanh.",
+    en: "This email/phone number only has a business account. Please choose the Business tab.",
+    zh: "该邮箱/手机号只有商家账户，请选择“商家”标签。",
+  },
   "err.nameEmpty":    { vi: "Vui lòng nhập họ và tên.", en: "Please enter your full name.", zh: "请输入姓名。" },
   "err.idInvalid": {
     vi: "Email chưa đúng, hoặc số điện thoại chưa đủ 10 chữ số (bắt đầu bằng 0).",
@@ -507,6 +517,12 @@ const TEXT = {
   // ----- Footer -----
   "footer.love":    { vi: "yêu thương", en: "love", zh: "爱" },
   "footer.seller":  { vi: "Người bán", en: "Seller", zh: "卖家入口" },
+  "seller.loading": { vi: "Đang mở trang người bán...", en: "Opening the seller page...", zh: "正在打开卖家页面..." },
+  "seller.loadError": {
+    vi: "Không tải được trang người bán. Hãy kiểm tra mạng rồi tải lại trang.",
+    en: "Couldn't load the seller page. Check your connection and reload.",
+    zh: "无法加载卖家页面，请检查网络后刷新。",
+  },
   "footer.photos":  { vi: "Ảnh:", en: "Photos:", zh: "图片：" },
 
   // ----- Giỏ hàng -----

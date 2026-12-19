@@ -480,7 +480,8 @@
             <button type="button" data-account-type="business" aria-pressed="false" data-i18n="auth.business">Kinh doanh</button>
           </div>
 
-          <div id="customer-panel" class="auth-panel">
+          <p id="business-note" class="auth-note" data-i18n="auth.businessNote" hidden>Tài khoản kinh doanh có thêm nút Người bán để thêm, sửa, xoá sản phẩm và voucher.</p>
+
           <!-- Chưa đăng nhập: 2 nút chuyển giữa Đăng nhập và Đăng ký -->
           <div id="auth-forms">
             <div class="auth-switch" role="group" aria-label="Chọn đăng nhập hoặc đăng ký" data-i18n-attr="aria-label:auth.switch">
@@ -551,10 +552,12 @@
             <div class="done-icon" aria-hidden="true">✓</div>
             <p class="account-hello"><span data-i18n="greeting.hello">Xin chào, </span><strong id="account-name"></strong><span data-i18n="account.helloEnd">!</span></p>
             <dl class="detail-specs">
+              <dt data-i18n="account.type">Loại tài khoản</dt><dd id="account-kind"></dd>
               <dt data-i18n="account.via">Đăng nhập bằng</dt><dd id="account-id"></dd>
               <dt data-i18n="account.since">Thành viên từ</dt><dd id="account-since"></dd>
             </dl>
             <div class="account-actions">
+              <a href="#nguoi-ban" class="btn-primary" data-i18n="footer.seller" data-seller-link hidden>Người bán</a>
               <a href="#trang-chu" class="btn-primary" data-i18n="common.continue">Tiếp tục mua sắm</a>
               <button type="button" id="logout-button" class="btn-secondary" data-i18n="account.logout">Đăng xuất</button>
             </div>
@@ -562,18 +565,12 @@
 
           <p class="profile-note" data-i18n="account.note">Bản thử nghiệm: tài khoản chỉ được lưu trên trình duyệt này, mật khẩu được mã hoá
           (băm) trước khi lưu và không gửi đi đâu cả.</p>
-          </div>
-
-          <!-- Kinh doanh: đăng nhập người bán (nội dung do admin.js vẽ, chỉ tải khi mở thẻ này) -->
-          <div id="business-panel" class="auth-panel" hidden>
-            <p id="business-status" role="status" data-i18n="auth.businessLoading">Đang mở phần kinh doanh...</p>
-          </div>
         </div>
       </section>
     </main>
 
-    <!-- ===== Người bán: đăng nhập, thêm / sửa / xoá sản phẩm và voucher (nội dung do admin.js vẽ, chỉ tải khi mở trang này) ===== -->
-    <main id="view-seller" class="view seller" lang="vi" hidden></main>
+    <!-- ===== Người bán: thêm / sửa / xoá sản phẩm và voucher (nội dung do admin.js vẽ, chỉ tải khi đăng nhập tài khoản kinh doanh) ===== -->
+    <main id="view-seller" class="view seller" lang="vi" hidden><p id="seller-status" class="panel seller-status-text" role="status"></p></main>
 
     <footer class="footer">
       Made with <span class="heart" aria-label="yêu thương" data-i18n-attr="aria-label:footer.love">♥</span> by Veltra Atelier · © 2026 ·

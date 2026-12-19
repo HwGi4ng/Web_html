@@ -1,8 +1,8 @@
 // =========================================================
 // Veltra Atelier – vouchers.js: toàn bộ voucher của shop
 //
-// File này do trang người bán (#nguoi-ban, admin.js) ghi lại mỗi lần bấm "Đăng lên website".
-// Vẫn sửa tay được, nhưng ghi chú đặt giữa các voucher sẽ mất ở lần đăng kế tiếp.
+// Khách thấy đúng những gì có trong file này. Trang người bán (#nguoi-ban, admin.js) chỉ lưu thay đổi
+// trên trình duyệt của người bán, không ghi vào đây.
 //
 //   code:     mã khách nhập khi đặt hàng (chữ in hoa không dấu và số)
 //   type:     "percent" = giảm theo %, "amount" = giảm một số tiền cố định

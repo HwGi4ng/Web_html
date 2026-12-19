@@ -172,42 +172,18 @@
   gap: var(--gap);
 }
 
-.seller-login,
 .seller-manage,
 .seller-session {
   padding: 24px;
 }
 
-.seller-login {
-  width: 100%;
-  max-width: 560px;
-  margin: 0 auto;
-}
-
-.seller-login > p,
 .seller-session > p {
-  margin: 8px 0 0;
+  margin: 0;
   line-height: 1.6;
 }
 
 .seller-session > .btn-secondary {
   margin-top: 16px;
-}
-
-.seller-session .auth-form {
-  max-width: 520px;
-}
-
-.seller-try {
-  margin-top: 20px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line-soft);
-}
-
-.seller-try p {
-  margin: 8px 0 0;
-  font-size: 14px;
-  line-height: 1.6;
 }
 
 .seller-help {
@@ -234,20 +210,6 @@
 
 .seller-help[open] summary::before {
   transform: rotate(90deg);
-}
-
-.seller-help ol {
-  margin: 0;
-  padding-left: 22px;
-}
-
-.seller-help li {
-  margin-top: 6px;
-}
-
-.seller-help a {
-  color: var(--accent);
-  font-weight: 600;
 }
 
 .seller-help .field {
@@ -532,7 +494,7 @@
   margin-top: -8px;
 }
 
-/* ===== Cửa sổ xem lại và đăng ===== */
+/* ===== Cửa sổ xem lại các thay đổi ===== */
 .seller-review {
   width: min(520px, calc(100vw - 32px));
 }
@@ -563,14 +525,7 @@
   color: var(--accent);
 }
 
-.seller-review.busy .link-button,
-.seller-review.busy .icon-button {
-  visibility: hidden;
-}
-
-.seller-review .btn-primary:disabled,
-.seller-editor .btn-primary:disabled,
-.auth-submit:disabled {
+.seller-editor .btn-primary:disabled {
   cursor: progress;
   opacity: 0.7;
 }
@@ -627,7 +582,6 @@
   .has-seller-bar .card-badge {
     max-width: calc(100% - 66px);
   }
-  .seller-login,
   .seller-manage,
   .seller-session {
     padding: 16px;
