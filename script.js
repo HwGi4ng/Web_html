@@ -2415,6 +2415,14 @@ function sellerSignedIn() {
   }
 }
 
+// Đường vào trang người bán ở menu và cuối trang (data-seller-link): khách không thấy, chỉ hiện khi máy này
+// đã đăng nhập người bán. Lần đầu, người bán vào bằng địa chỉ #nguoi-ban.
+function showSellerLinks(show) {
+  document.querySelectorAll("[data-seller-link]").forEach((link) => {
+    link.hidden = !show;
+  });
+}
+
 
 // ===== Khởi động =====
 window.addEventListener("hashchange", showView);
@@ -2422,4 +2430,7 @@ renderContact();
 renderLanguage(); // chữ theo ngôn ngữ + tài khoản, hồ sơ, giỏ hàng, hàng mới về
 showView();
 document.documentElement.classList.remove("i18n-pending"); // đã dịch xong: hiện trang
-if (sellerSignedIn()) loadSeller();
+if (sellerSignedIn()) {
+  showSellerLinks(true);
+  loadSeller();
+}

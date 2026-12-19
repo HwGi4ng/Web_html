@@ -544,6 +544,11 @@ button.avatar:focus-visible {
   transform: translateX(4px);
 }
 
+/* Mục "Người bán": khách không thấy, chỉ hiện khi đã đăng nhập người bán (showSellerLinks trong script.js) */
+.nav a[hidden] {
+  display: none;
+}
+
 .nav a:focus-visible {
   outline-color: var(--veltra-lime);
 }

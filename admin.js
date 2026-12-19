@@ -52,6 +52,7 @@ function readSeller() {
 
 function saveSeller(value, remember) {
   seller = value;
+  showSellerLinks(Boolean(value));
   try {
     localStorage.removeItem(SELLER_KEY);
     sessionStorage.removeItem(SELLER_KEY);
@@ -384,7 +385,7 @@ function loginPageHTML() {
   return `
     <section class="panel seller-login" aria-labelledby="seller-title">
       <h1 id="seller-title" class="shop-title">Dành cho người bán</h1>
-      <p>Đăng nhập để thêm, sửa, xoá sản phẩm và voucher ngay trên website. Khách mua hàng không cần trang này.</p>
+      <p>Đăng nhập để thêm, sửa, xoá sản phẩm và voucher ngay trên website. Khách không thấy trang này trong menu, nên bạn hãy lưu địa chỉ trang vào dấu trang.</p>
       ${loginFormHTML()}
       ${IS_LOCAL ? `
       <div class="seller-try">
