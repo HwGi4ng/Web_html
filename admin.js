@@ -1,7 +1,8 @@
 // =========================================================
 // Veltra Atelier – admin.js: phần dành riêng cho người bán
 //
-// Chỉ được tải khi mở #nguoi-ban hoặc khi máy này đã đăng nhập người bán (loadSeller trong script.js).
+// Chỉ được tải khi mở #nguoi-ban, khi chọn Tài khoản > Kinh doanh, hoặc khi máy này đã đăng nhập người bán
+// (loadSeller trong script.js).
 // Giao diện người bán chỉ có tiếng Việt.
 //
 // Cách hoạt động:
@@ -342,7 +343,7 @@ const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=V
 const [SHOP_OWNER, SHOP_REPO_NAME] = SHOP_REPO.split("/");
 
 const loginFormHTML = () => `
-  <form id="seller-login" class="auth-form" novalidate>
+  <form class="auth-form seller-login-form" novalidate>
     <label class="field">
       <span>Mã truy cập GitHub</span>
       <input name="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_...">
@@ -364,6 +365,15 @@ const loginFormHTML = () => `
     <p>Ai có mã này đều sửa được website. Đừng gửi mã cho người khác.</p>
   </details>`;
 
+// Phần đăng nhập dùng chung cho trang #nguoi-ban và Tài khoản > Kinh doanh
+const signInHTML = () => `
+  ${loginFormHTML()}
+  ${IS_LOCAL ? `
+  <div class="seller-try">
+    <button type="button" class="btn-secondary" data-seller-try>Dùng thử trên máy này</button>
+    <p>Trang đang chạy trên máy của bạn nên sửa thử được mà không cần mã. Muốn đăng cho khách thấy thì vẫn cần.</p>
+  </div>` : ""}`;
+
 let pageShown = ""; // khung đang vẽ: "login" | "github" | "local"
 let sellerTab = "products"; // thẻ đang mở: "products" | "vouchers"
 
@@ -372,6 +382,7 @@ function renderSellerPage() {
   if (page !== pageShown) {
     pageShown = page;
     viewSeller.innerHTML = page === "login" ? loginPageHTML() : managePageHTML();
+    businessPanel.innerHTML = page === "login" ? businessLoginHTML() : businessInfoHTML();
   }
   if (!seller) return;
   viewSeller.querySelectorAll("[data-seller-tab]").forEach((tab) => tab.setAttribute("aria-pressed", String(tab.dataset.sellerTab === sellerTab)));
@@ -385,14 +396,28 @@ function loginPageHTML() {
   return `
     <section class="panel seller-login" aria-labelledby="seller-title">
       <h1 id="seller-title" class="shop-title">Dành cho người bán</h1>
-      <p>Đăng nhập để thêm, sửa, xoá sản phẩm và voucher ngay trên website. Khách không thấy trang này trong menu, nên bạn hãy lưu địa chỉ trang vào dấu trang.</p>
-      ${loginFormHTML()}
-      ${IS_LOCAL ? `
-      <div class="seller-try">
-        <button type="button" class="btn-secondary" data-seller-try>Dùng thử trên máy này</button>
-        <p>Trang đang chạy trên máy của bạn nên sửa thử được mà không cần mã. Muốn đăng cho khách thấy thì vẫn cần.</p>
-      </div>` : ""}
+      <p>Đăng nhập để thêm, sửa, xoá sản phẩm và voucher ngay trên website. Lần sau bạn cũng có thể vào từ trang Tài khoản, thẻ Kinh doanh.</p>
+      ${signInHTML()}
     </section>`;
+}
+
+// Trang Tài khoản, thẻ Kinh doanh: chưa đăng nhập / đã đăng nhập
+function businessLoginHTML() {
+  return `
+    <p>Dành cho chủ shop: đăng nhập để thêm, sửa, xoá sản phẩm và voucher ngay trên website.</p>
+    ${signInHTML()}`;
+}
+
+function businessInfoHTML() {
+  return `
+    <div class="account-info">
+      <div class="done-icon" aria-hidden="true">✓</div>
+      <p class="account-hello">${seller.local ? "Đang dùng thử trên máy này" : "Đã đăng nhập tài khoản kinh doanh"}</p>
+      <div class="account-actions">
+        <a href="#nguoi-ban" class="btn-primary">Quản lý sản phẩm và voucher</a>
+        <button type="button" class="btn-secondary" data-seller-logout>${seller.local ? "Thoát dùng thử" : "Đăng xuất"}</button>
+      </div>
+    </div>`;
 }
 
 function managePageHTML() {
@@ -475,9 +500,11 @@ viewSeller.addEventListener("input", (event) => {
   if (event.target.matches("#seller-search, #seller-category")) renderSellerList();
 });
 
-viewSeller.addEventListener("submit", async (event) => {
-  event.preventDefault();
+// Form đăng nhập nằm ở 2 nơi: trang #nguoi-ban và Tài khoản > Kinh doanh
+document.addEventListener("submit", async (event) => {
   const form = event.target;
+  if (!form.matches(".seller-login-form")) return;
+  event.preventDefault();
   const token = form.elements.token.value.trim();
   const remember = form.elements.remember.checked;
   if (!token) {
@@ -491,7 +518,7 @@ viewSeller.addEventListener("submit", async (event) => {
   button.textContent = "Đang kiểm tra...";
   try {
     await checkToken(token);
-    await startSelling({ token }, remember);
+    await signInSeller({ token }, remember);
   } catch (error) {
     showAuthError(form, explainError(error));
   } finally {
@@ -499,6 +526,12 @@ viewSeller.addEventListener("submit", async (event) => {
     button.textContent = "Đăng nhập";
   }
 });
+
+// Đăng nhập từ trang Tài khoản thì chuyển luôn sang trang quản lý
+async function signInSeller(value, remember) {
+  await startSelling(value, remember);
+  if (!viewAccount.hidden) location.hash = "#nguoi-ban";
+}
 
 async function startSelling(value, remember) {
   await loadDrafts();
@@ -1517,12 +1550,13 @@ document.addEventListener("click", (event) => {
   else if (event.target.closest("[data-seller-add]")) openEditor();
   else if (event.target.closest("[data-seller-review]")) openReview();
   else if (event.target.closest("[data-seller-logout]")) stopSelling();
-  else if (event.target.closest("[data-seller-try]")) startSelling({ local: true }, true).catch(showSaveError);
+  else if (event.target.closest("[data-seller-try]")) signInSeller({ local: true }, true).catch(showSaveError);
 });
 
 
 // ===== Khởi động =====
 
+businessPanel.lang = "vi";
 renderSellerPage();
 if (seller) {
   startSelling(seller, Boolean(localStorage.getItem(SELLER_KEY))).catch((error) => {

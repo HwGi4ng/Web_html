@@ -1399,6 +1399,58 @@ html:lang(zh) body,
   padding: 28px 32px;
 }
 
+/* 2 thẻ chọn loại tài khoản: kiểu gạch chân, để không lẫn với nút Đăng nhập / Đăng ký bên dưới */
+.account-type {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 2px solid var(--line-soft);
+}
+
+.account-type button {
+  min-height: var(--tap);
+  margin-bottom: -2px;
+  padding: 8px 4px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  border-radius: 8px 8px 0 0;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.account-type button:hover {
+  background-color: var(--surface-2);
+}
+
+.account-type button[aria-pressed="true"] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* Nội dung của từng loại tài khoản */
+.auth-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.auth-panel[hidden] {
+  display: none;
+}
+
+.auth-panel > p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.auth-panel > .auth-form {
+  margin-top: 0;
+}
+
 /* 2 nút chuyển Đăng nhập / Đăng ký */
 .auth-switch {
   display: grid;
@@ -1578,7 +1630,7 @@ a.btn-secondary {
   text-decoration: none;
 }
 
-.auth-main > .profile-note {
+.auth-panel > .profile-note {
   margin-top: auto;
   padding-top: 8px;
 }

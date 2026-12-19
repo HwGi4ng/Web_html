@@ -474,6 +474,13 @@
         <div class="auth-main">
           <h1 id="auth-title" class="shop-title" data-i18n="nav.account">Tài khoản</h1>
 
+          <!-- Loại tài khoản: Khách hàng (mua sắm) hoặc Kinh doanh (người bán) -->
+          <div id="account-type" class="account-type" role="group" aria-label="Chọn loại tài khoản" data-i18n-attr="aria-label:auth.type">
+            <button type="button" data-account-type="customer" aria-pressed="true" data-i18n="auth.customer">Khách hàng</button>
+            <button type="button" data-account-type="business" aria-pressed="false" data-i18n="auth.business">Kinh doanh</button>
+          </div>
+
+          <div id="customer-panel" class="auth-panel">
           <!-- Chưa đăng nhập: 2 nút chuyển giữa Đăng nhập và Đăng ký -->
           <div id="auth-forms">
             <div class="auth-switch" role="group" aria-label="Chọn đăng nhập hoặc đăng ký" data-i18n-attr="aria-label:auth.switch">
@@ -555,6 +562,12 @@
 
           <p class="profile-note" data-i18n="account.note">Bản thử nghiệm: tài khoản chỉ được lưu trên trình duyệt này, mật khẩu được mã hoá
           (băm) trước khi lưu và không gửi đi đâu cả.</p>
+          </div>
+
+          <!-- Kinh doanh: đăng nhập người bán (nội dung do admin.js vẽ, chỉ tải khi mở thẻ này) -->
+          <div id="business-panel" class="auth-panel" hidden>
+            <p id="business-status" role="status" data-i18n="auth.businessLoading">Đang mở phần kinh doanh...</p>
+          </div>
         </div>
       </section>
     </main>

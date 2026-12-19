@@ -428,6 +428,15 @@ const TEXT = {
 
   // ----- Tài khoản -----
   "auth.tagline":   { vi: "Mỗi bộ trang phục là một buổi trình diễn của riêng bạn.", en: "Every outfit is your own fashion show.", zh: "每一套穿搭，都是你的专属时装秀。" },
+  "auth.type":      { vi: "Chọn loại tài khoản", en: "Choose account type", zh: "选择账户类型" },
+  "auth.customer":  { vi: "Khách hàng", en: "Customer", zh: "顾客" },
+  "auth.business":  { vi: "Kinh doanh", en: "Business", zh: "商家" },
+  "auth.businessLoading": { vi: "Đang mở phần kinh doanh...", en: "Opening the business section...", zh: "正在打开商家页面..." },
+  "auth.businessError": {
+    vi: "Không tải được phần kinh doanh. Hãy kiểm tra mạng rồi bấm Kinh doanh lần nữa.",
+    en: "Couldn't load the business section. Check your connection, then press Business again.",
+    zh: "无法加载商家页面。请检查网络，然后再次点击“商家”。",
+  },
   "auth.switch":    { vi: "Chọn đăng nhập hoặc đăng ký", en: "Choose sign in or sign up", zh: "选择登录或注册" },
   "auth.login":     { vi: "Đăng nhập", en: "Sign in", zh: "登录" },
   "auth.register":  { vi: "Đăng ký", en: "Sign up", zh: "注册" },

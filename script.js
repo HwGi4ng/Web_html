@@ -2122,11 +2122,38 @@ function showAuthError(form, message) {
   error.hidden = !message;
 }
 
+// Chuyển giữa tài khoản Khách hàng và Kinh doanh. Phần Kinh doanh do admin.js vẽ, chỉ tải khi mở.
+const accountType = document.getElementById("account-type");
+const customerPanel = document.getElementById("customer-panel");
+const businessPanel = document.getElementById("business-panel");
+
+function showAccountType(type) {
+  customerPanel.hidden = type !== "customer";
+  businessPanel.hidden = type !== "business";
+  accountType.querySelectorAll("[data-account-type]").forEach((btn) =>
+    btn.setAttribute("aria-pressed", String(btn.dataset.accountType === type))
+  );
+  if (type === "business") loadSeller();
+}
+
+accountType.addEventListener("click", (event) => {
+  const target = event.target.closest("[data-account-type]");
+  if (target) showAccountType(target.dataset.accountType);
+});
+
+// Dòng chữ trong lúc chờ admin.js (tải xong thì admin.js thay bằng phần đăng nhập)
+function showBusinessStatus(key) {
+  const status = document.getElementById("business-status");
+  if (!status) return;
+  status.dataset.i18n = key;
+  status.textContent = t(key);
+}
+
 // Chuyển giữa thẻ Đăng nhập và Đăng ký
 function switchAuth(mode) {
   loginForm.hidden = mode !== "login";
   registerForm.hidden = mode !== "register";
-  document.querySelectorAll(".auth-switch-btn").forEach((btn) =>
+  authForms.querySelectorAll(".auth-switch-btn").forEach((btn) =>
     btn.setAttribute("aria-pressed", String(btn.dataset.auth === mode))
   );
   showAuthError(loginForm, "");
@@ -2385,7 +2412,8 @@ document.addEventListener("click", (event) => {
 });
 
 
-// ===== Người bán: tải admin.js + admin.css khi mở #nguoi-ban hoặc khi máy này đã đăng nhập người bán =====
+// ===== Người bán: tải admin.js + admin.css khi mở #nguoi-ban, khi chọn Tài khoản > Kinh doanh,
+// hoặc khi máy này đã đăng nhập người bán =====
 // Khách mua hàng không phải tải phần này.
 
 const SELLER_KEY = "veltra-seller"; // có giá trị = máy này đang ở chế độ người bán
@@ -2394,6 +2422,7 @@ let sellerLoading = false;
 function loadSeller() {
   if (sellerLoading) return;
   sellerLoading = true;
+  showBusinessStatus("auth.businessLoading");
   const css = document.createElement("link");
   css.rel = "stylesheet";
   css.href = "admin.css";
@@ -2403,6 +2432,7 @@ function loadSeller() {
     sellerLoading = false; // mất mạng: lần mở sau thử tải lại
     js.remove();
     css.remove();
+    showBusinessStatus("auth.businessError");
   };
   document.head.append(css, js);
 }
@@ -2416,7 +2446,7 @@ function sellerSignedIn() {
 }
 
 // Đường vào trang người bán ở menu và cuối trang (data-seller-link): khách không thấy, chỉ hiện khi máy này
-// đã đăng nhập người bán. Lần đầu, người bán vào bằng địa chỉ #nguoi-ban.
+// đã đăng nhập người bán. Lần đầu, người bán vào bằng Tài khoản > Kinh doanh hoặc địa chỉ #nguoi-ban.
 function showSellerLinks(show) {
   document.querySelectorAll("[data-seller-link]").forEach((link) => {
     link.hidden = !show;
@@ -2432,5 +2462,6 @@ showView();
 document.documentElement.classList.remove("i18n-pending"); // đã dịch xong: hiện trang
 if (sellerSignedIn()) {
   showSellerLinks(true);
+  if (!session) showAccountType("business"); // máy của người bán: trang Tài khoản mở sẵn thẻ Kinh doanh
   loadSeller();
 }
