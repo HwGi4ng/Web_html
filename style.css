@@ -557,6 +557,37 @@ button.avatar:focus-visible {
   box-shadow: 0 4px 10px rgba(var(--shadow), 0.25);
 }
 
+/* Màn hình thấp (laptop): thu gọn khung bên trái để thấy đủ mọi mục menu mà không phải cuộn */
+@media (min-width: 721px) and (max-height: 800px) {
+  .sidebar {
+    gap: 12px;
+    padding: 12px 0 16px;
+  }
+  .logo {
+    padding-top: 4px;
+  }
+  .logo img {
+    width: 150px;
+  }
+  .sidebar > .avatar {
+    width: 64px;
+    height: 64px;
+    border-width: 3px;
+  }
+  .sidebar .avatar-edit {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+    border-width: 2px;
+  }
+  .greeting {
+    margin-top: -4px;
+  }
+  .nav {
+    gap: 6px;
+  }
+}
+
 /* ===== Cột nội dung ===== */
 .content {
   display: flex;

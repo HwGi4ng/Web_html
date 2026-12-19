@@ -384,7 +384,7 @@ function showView() {
   // trang voucher thuộc Trang chủ (nơi có cột Voucher)
   const current = product
     ? product.category
-    : category || (support ? "ho-tro" : account ? "tai-khoan" : seller ? "" : "trang-chu");
+    : category || (support ? "ho-tro" : account ? "tai-khoan" : seller ? "nguoi-ban" : "trang-chu");
 
   viewHome.hidden = Boolean(category || product || support || account || voucher || seller);
   viewShop.hidden = !category;
