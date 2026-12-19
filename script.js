@@ -85,8 +85,8 @@ function saveJSON(key, value) {
 
 
 // ===== Theme: menu "Giao diện" (chọn và nhớ giao diện) =====
-// Giao diện được áp sẵn bởi đoạn script nhỏ trong <head> (tránh nháy khi tải trang).
-// Thêm giao diện mới: thêm 1 dòng vào THEMES, cùng mã đó trong đoạn script ở <head>,
+// Giao diện được áp sẵn bởi head.js (tránh nháy khi tải trang).
+// Thêm giao diện mới: thêm 1 dòng vào THEMES, cùng mã đó trong head.js,
 // tên "theme.<mã>" trong i18n.js, màu ô xem trước (.theme-swatch) và màu giao diện trong CSS.
 //   mode: kiểu màu (data-theme trong CSS); null = theo máy
 //   christmas: trang trí Giáng sinh (christmas.css); null = theo mùa (1/12 – 6/1)
@@ -242,7 +242,7 @@ const SNOWFLAKE_SHAPES = [
   snowflakeSVG("#0B7352", `<path d="M13.5 4.5 16 7l2.5-2.5M13.5 27.5 16 25l2.5 2.5"/><circle cx="16" cy="16" r="2"/>`),
 ];
 
-// Đang trong mùa Giáng sinh? (đoạn script trong <head> gắn data-season, xem christmas.css)
+// Đang trong mùa Giáng sinh? (head.js gắn data-season, xem christmas.css)
 function isChristmas() {
   return document.documentElement.dataset.season === "christmas";
 }
@@ -1458,7 +1458,7 @@ voucherPageGrid.addEventListener("click", (event) => {
 
 
 // ===== Giáng sinh: hộp quà voucher + tuyết rơi =====
-// Mùa Giáng sinh do đoạn script trong <head> bật (data-season="christmas"),
+// Mùa Giáng sinh do head.js bật (data-season="christmas"),
 // trang trí nằm trong christmas.css.
 
 // Bấm hộp quà: hộp nảy, nắp bay, ngôi sao bung ra, rồi voucher lần lượt hiện
@@ -2075,38 +2075,70 @@ profileForm.addEventListener("submit", (event) => {
 // Tài khoản: { "<email hoặc sđt>": { name, salt, hash, created } }
 // Tài khoản kinh doanh có khoá "kinh-doanh:<email hoặc sđt>", nên 1 email có thể có cả 2 loại tài khoản.
 // Đăng nhập tài khoản kinh doanh thì có thêm nút "Người bán" (menu, trang Tài khoản, cuối trang).
-// Mật khẩu không lưu dạng chữ thường mà lưu mã băm SHA-256 (kèm salt ngẫu nhiên).
+// Mật khẩu không lưu dạng chữ thường mà lưu mã băm PBKDF2 (kèm salt ngẫu nhiên, lặp "rounds" lần để dò rất chậm).
+// Tài khoản tạo từ trước chưa có "rounds" (băm SHA-256 một lần): tự chuyển sang kiểu mới ở lần đăng nhập kế tiếp.
 // Phiên đăng nhập: localStorage nếu "Ghi nhớ đăng nhập", không thì sessionStorage (đóng tab là thoát).
+// Các lớp bảo vệ này chạy ngay trong trình duyệt: chặn người dùng chung máy đoán mật khẩu, không thay được máy chủ.
 
 const ACCOUNTS_KEY = "veltra-accounts";
 const SESSION_KEY = "veltra-session";
+const TRIES_KEY = "veltra-login-tries"; // { "<khoá tài khoản>": { n: số lần sai, until: khoá tới lúc nào } }
+const HASH_ROUNDS = 600000;
+const MAX_TRIES = 5;       // sai 5 lần thì khoá 1 phút, sai tiếp 5 lần nữa thì 2 phút, 4 phút...
+const MAX_LOCK = 15 * 60 * 1000; // ...tối đa 15 phút
+// Không dùng trong chừng này thì tự đăng xuất
+const SESSION_LIMIT = { customer: 30 * 24 * 60 * 60 * 1000, business: 30 * 60 * 1000 };
+// Mật khẩu đủ dài, đủ chữ và số nhưng ai cũng đoán được
+const COMMON_PASSWORDS = /^(abc12345\d*|abcd1234|a?12345678\d*a?|password\d+|matkhau\d+|qwerty\d+|1q2w3e4r.*|iloveyou\d+|anhyeuem\d+|emyeuanh\d+|veltra\d+|(.)\2+\d+|\d+(.)\3+)$/i;
 const authForms = document.getElementById("auth-forms");
 const loginForm = document.getElementById("login-form");
 const registerForm = document.getElementById("register-form");
 const accountInfo = document.getElementById("account-info");
 const forgotNote = document.getElementById("forgot-note");
+const sessionNote = document.getElementById("session-note");
+const passwordChange = document.getElementById("password-change");
+const passwordForm = document.getElementById("password-form");
+const passwordDone = document.getElementById("password-done");
 
 const accountKey = (id, type) => (type === "business" ? "kinh-doanh:" + id : id);
 
-let accounts = loadJSON(ACCOUNTS_KEY, {});
-if (typeof accounts !== "object" || Array.isArray(accounts)) accounts = {};
+let accounts = loadAccounts();
 
-function loadSession() {
+function loadAccounts() {
+  const saved = loadJSON(ACCOUNTS_KEY, {});
+  return typeof saved === "object" && !Array.isArray(saved) ? saved : {};
+}
+
+let sessionExpired = false; // vừa tự đăng xuất: trang Tài khoản hiện lời nhắc
+
+const isExpired = (s) => Boolean(s?.seen) && Date.now() - s.seen > SESSION_LIMIT[s.type || "customer"];
+
+// Phiên đang lưu trong trình duyệt: { id, name, type, seen: lần dùng gần nhất }
+function readSession() {
   try {
-    const raw = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
-    const s = JSON.parse(raw);
-    // tài khoản đã bị xoá -> coi như chưa đăng nhập; phiên lưu từ trước chưa có type -> khách hàng
-    return s && accounts[accountKey(s.id, s.type)] ? { type: "customer", ...s } : null;
+    return JSON.parse(localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY));
   } catch {
     return null;
   }
+}
+
+function loadSession() {
+  const s = readSession();
+  // tài khoản đã bị xoá -> coi như chưa đăng nhập; phiên lưu từ trước chưa có type -> khách hàng
+  if (!s || !accounts[accountKey(s.id, s.type)]) return null;
+  if (isExpired(s)) {
+    sessionExpired = true;
+    saveSession(null);
+    return null;
+  }
+  return { id: s.id, name: s.name, type: s.type || "customer" };
 }
 
 function saveSession(value, remember) {
   try {
     localStorage.removeItem(SESSION_KEY);
     sessionStorage.removeItem(SESSION_KEY);
-    if (value) (remember ? localStorage : sessionStorage).setItem(SESSION_KEY, JSON.stringify(value));
+    if (value) (remember ? localStorage : sessionStorage).setItem(SESSION_KEY, JSON.stringify({ ...value, seen: Date.now() }));
   } catch {
     // trình duyệt chặn lưu trữ: vẫn đăng nhập trong lần xem này
   }
@@ -2115,15 +2147,51 @@ function saveSession(value, remember) {
 let session = loadSession(); // { id, name, type: "customer" | "business" }
 const isSeller = () => session?.type === "business";
 
-// Đổi phiên đăng nhập (null = đăng xuất) và cập nhật mọi chỗ phụ thuộc
+// Đổi phiên đăng nhập (null = đăng xuất)
 function setSession(value, remember) {
   session = value;
   saveSession(value, remember);
+  sessionChanged();
+}
+
+// Cập nhật mọi chỗ phụ thuộc vào phiên đăng nhập
+function sessionChanged() {
   renderAccount();
   if (isSeller()) loadSeller();
   sellerChanged();
   if (location.hash === "#nguoi-ban") showView();
 }
+
+// ----- Tự đăng xuất khi lâu không dùng -----
+
+// Đang mở cửa sổ nhập dở thì chờ, để không mất những gì vừa nhập.
+// Trang đang ẩn (hoặc đang tải lại) cũng chờ: khi hiện lại sẽ kiểm tra ngay, kèm lời nhắc
+function checkIdle() {
+  if (document.hidden || !session || !isExpired(readSession()) || document.querySelector("dialog[open]")) return;
+  sessionExpired = true;
+  setSession(null);
+}
+
+// Mỗi lần bấm / gõ: ghi lại giờ dùng gần nhất (nhiều nhất 1 lần mỗi phút)
+function touchSession() {
+  checkIdle();
+  const s = session && readSession();
+  if (!s || (s.seen && Date.now() - s.seen < 60 * 1000)) return;
+  saveSession(session, Boolean(localStorage.getItem(SESSION_KEY)));
+}
+["pointerdown", "keydown"].forEach((type) => document.addEventListener(type, touchSession, { capture: true, passive: true }));
+document.addEventListener("visibilitychange", checkIdle);
+setInterval(checkIdle, 30 * 1000);
+
+// Đăng xuất hoặc đổi mật khẩu ở 1 tab thì các tab khác theo luôn
+window.addEventListener("storage", (event) => {
+  if (event.key !== null && event.key !== ACCOUNTS_KEY && event.key !== SESSION_KEY) return;
+  accounts = loadAccounts();
+  const next = loadSession();
+  if (next?.id === session?.id && next?.type === session?.type) return;
+  session = next;
+  sessionChanged();
+});
 
 const isPhone = (id) => /^0\d{9}$/.test(id);
 const isEmail = (id) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id);
@@ -2138,11 +2206,77 @@ function toHex(bytes) {
   return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+// rounds: số lần lặp PBKDF2; không có = kiểu cũ (SHA-256 một lần).
 // crypto.subtle chỉ có khi trang chạy qua https hoặc localhost (lỗi hiện bằng t("err.crypto"))
-async function hashPassword(password, salt) {
+async function hashPassword(password, salt, rounds) {
   if (!window.crypto?.subtle) throw new Error("crypto.subtle unavailable");
-  const data = new TextEncoder().encode(salt + password);
-  return toHex(await crypto.subtle.digest("SHA-256", data));
+  const bytes = (text) => new TextEncoder().encode(text);
+  if (!rounds) return toHex(await crypto.subtle.digest("SHA-256", bytes(salt + password)));
+  const key = await crypto.subtle.importKey("raw", bytes(password), "PBKDF2", false, ["deriveBits"]);
+  return toHex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: bytes(salt), iterations: rounds }, key, 256));
+}
+
+async function newPassword(password) {
+  const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
+  return { salt, rounds: HASH_ROUNDS, hash: await hashPassword(password, salt, HASH_ROUNDS) };
+}
+
+// Mật khẩu mới có đủ an toàn không: trả về mã lỗi, hoặc "" nếu được
+function passwordProblem(password, id) {
+  const idPart = id.split("@")[0];
+  if (password.length < 8) return "err.passShort";
+  if (!/\p{L}/u.test(password) || !/\d/.test(password)) return "err.passWeak";
+  if (idPart.length >= 4 && password.toLowerCase().includes(idPart)) return "err.passHasId";
+  if (COMMON_PASSWORDS.test(password)) return "err.passCommon";
+  return "";
+}
+
+// Kiểm tra mật khẩu của 1 tài khoản, có đếm số lần sai. Trả về "" nếu đúng, hoặc câu báo lỗi.
+async function checkPassword(key, password, wrongKey) {
+  const tries = loadJSON(TRIES_KEY, {});
+  const past = tries[key] || { n: 0, until: 0 };
+  const wait = past.until - Date.now();
+  if (wait > 0 && wait <= MAX_LOCK) return t("err.locked", { m: Math.ceil(wait / 60000) });
+
+  const acc = accounts[key];
+  try {
+    // tài khoản không tồn tại vẫn băm như thường, để không đoán được qua thời gian chờ
+    const hash = await hashPassword(password, acc?.salt || "-", acc ? acc.rounds : HASH_ROUNDS);
+    if (acc && hash === acc.hash) {
+      delete tries[key];
+      saveJSON(TRIES_KEY, tries);
+      if (acc.rounds !== HASH_ROUNDS) {
+        Object.assign(acc, await newPassword(password));
+        saveJSON(ACCOUNTS_KEY, accounts);
+      }
+      return "";
+    }
+  } catch {
+    return t("err.crypto");
+  }
+
+  const n = past.n + 1;
+  const lock = n % MAX_TRIES ? 0 : Math.min(60000 * 2 ** (n / MAX_TRIES - 1), MAX_LOCK);
+  tries[key] = { n, until: lock ? Date.now() + lock : 0 };
+  saveJSON(TRIES_KEY, tries);
+  if (lock) return t("err.locked", { m: Math.ceil(lock / 60000) });
+  const left = MAX_TRIES - (n % MAX_TRIES);
+  return left <= 2 ? `${t(wrongKey)} ${t("err.triesLeft", { n: left })}` : t(wrongKey);
+}
+
+// Băm mật khẩu mất một lúc trên máy yếu: khoá nút gửi trong lúc chờ
+async function whileChecking(form, work) {
+  const button = form.querySelector("[type=submit]");
+  if (button.disabled) return;
+  showAuthError(form, "");
+  button.disabled = true;
+  button.textContent = t("auth.checking");
+  try {
+    await work();
+  } finally {
+    button.disabled = false;
+    button.textContent = t(button.dataset.i18n);
+  }
 }
 
 function showAuthError(form, message) {
@@ -2159,6 +2293,7 @@ function showAccountType(type) {
   authType = type;
   showAuthError(loginForm, "");
   showAuthError(registerForm, "");
+  showAuthError(passwordForm, "");
   renderAccount();
 }
 
@@ -2211,6 +2346,7 @@ function renderAccount() {
   authForms.hidden = signedIn;
   accountInfo.hidden = !signedIn;
   document.getElementById("business-note").hidden = signedIn || authType !== "business";
+  sessionNote.hidden = signedIn || !sessionExpired;
   accountType.querySelectorAll("[data-account-type]").forEach((btn) =>
     btn.setAttribute("aria-pressed", String(btn.dataset.accountType === authType))
   );
@@ -2227,12 +2363,16 @@ function renderAccount() {
 
 function logIn(id, type, remember) {
   authType = type;
+  sessionExpired = false;
+  closePasswordForm();
   loginForm.reset();
   registerForm.reset();
   setSession({ id, name: accounts[accountKey(id, type)].name, type }, remember);
 }
 
 function logOut() {
+  sessionExpired = false;
+  closePasswordForm();
   setSession(null);
   switchAuth("login");
 }
@@ -2254,16 +2394,11 @@ loginForm.addEventListener("submit", async (event) => {
     showAuthError(loginForm, t(type === "business" ? "err.noBusiness" : "err.noCustomer"));
     return;
   }
-  try {
-    if (!acc || (await hashPassword(password, acc.salt)) !== acc.hash) {
-      showAuthError(loginForm, t("err.loginWrong"));
-      return;
-    }
-  } catch {
-    showAuthError(loginForm, t("err.crypto"));
-    return;
-  }
-  logIn(id, type, data.get("remember") === "on");
+  await whileChecking(loginForm, async () => {
+    const error = await checkPassword(accountKey(id, type), password, "err.loginWrong");
+    if (error) showAuthError(loginForm, error);
+    else logIn(id, type, data.get("remember") === "on");
+  });
 });
 
 registerForm.addEventListener("submit", async (event) => {
@@ -2279,28 +2414,75 @@ registerForm.addEventListener("submit", async (event) => {
   if (!name) error = "err.nameEmpty";
   else if (!isEmail(id) && !isPhone(id)) error = "err.idInvalid";
   else if (accounts[key]) error = "err.idTaken";
-  else if (password.length < 6) error = "err.passShort";
+  else if (passwordProblem(password, id)) error = passwordProblem(password, id);
   else if (password !== data.get("confirm")) error = "err.passMismatch";
   if (error) {
     showAuthError(registerForm, t(error));
     return;
   }
 
-  const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
-  let hash;
-  try {
-    hash = await hashPassword(password, salt);
-  } catch {
-    showAuthError(registerForm, t("err.crypto"));
+  await whileChecking(registerForm, async () => {
+    let secret;
+    try {
+      secret = await newPassword(password);
+    } catch {
+      showAuthError(registerForm, t("err.crypto"));
+      return;
+    }
+    accounts[key] = { name, ...secret, created: Date.now() };
+    if (!saveJSON(ACCOUNTS_KEY, accounts)) {
+      delete accounts[key];
+      showAuthError(registerForm, t("err.storage"));
+      return;
+    }
+    logIn(id, type, true);
+  });
+});
+
+// ----- Đổi mật khẩu (trang Tài khoản, khi đã đăng nhập) -----
+
+function closePasswordForm() {
+  passwordForm.reset();
+  showAuthError(passwordForm, "");
+  passwordChange.open = false;
+  passwordDone.hidden = true;
+}
+
+passwordForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!session) return; // vừa tự đăng xuất
+  const data = new FormData(passwordForm);
+  const current = data.get("current");
+  const password = data.get("password");
+  const key = accountKey(session.id, session.type);
+  passwordDone.hidden = true;
+
+  let error = "";
+  if (!current) error = "err.passEmpty";
+  else if (passwordProblem(password, session.id)) error = passwordProblem(password, session.id);
+  else if (password === current) error = "err.passSame";
+  else if (password !== data.get("confirm")) error = "err.passMismatch";
+  if (error) {
+    showAuthError(passwordForm, t(error));
     return;
   }
-  accounts[key] = { name, salt, hash, created: Date.now() };
-  if (!saveJSON(ACCOUNTS_KEY, accounts)) {
-    delete accounts[key];
-    showAuthError(registerForm, t("err.storage"));
-    return;
-  }
-  logIn(id, type, true);
+
+  await whileChecking(passwordForm, async () => {
+    const wrong = await checkPassword(key, current, "err.currentWrong");
+    if (wrong) {
+      showAuthError(passwordForm, wrong);
+      return;
+    }
+    const old = accounts[key];
+    accounts[key] = { ...old, ...(await newPassword(password)) };
+    if (!saveJSON(ACCOUNTS_KEY, accounts)) {
+      accounts[key] = old;
+      showAuthError(passwordForm, t("err.storage"));
+      return;
+    }
+    closePasswordForm();
+    passwordDone.hidden = false;
+  });
 });
 
 document.getElementById("logout-button").addEventListener("click", logOut);

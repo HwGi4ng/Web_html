@@ -18,51 +18,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-<!-- Áp giao diện và ngôn ngữ TRƯỚC khi vẽ trang, để không bị nháy khi tải.
+<!-- head.js: bảo vệ trang, rồi áp giao diện và ngôn ngữ TRƯỚC khi vẽ trang để không bị nháy khi tải.
      Giao diện: lựa chọn ở menu "Giao diện" (THEMES trong script.js). Chưa chọn = "Tự động":
      sáng/tối theo máy, trang trí Giáng sinh tự bật từ 1/12 đến 6/1.
      Ngôn ngữ: khách đã chọn tiếng Anh / Trung thì tạm ẩn trang tới khi dịch xong
      (tự hiện lại sau 3 giây nếu script lỗi). -->
-<script>
-  (function () {
-    var root = document.documentElement;
-    // Mã giao diện -> kiểu màu (data-theme). Giữ khớp với THEMES trong script.js.
-    var THEMES = { light: "light", dark: "dark", "xmas-light": "light", "xmas-dark": "dark" };
-    var choice = null, oldMode = null, lang = null;
-    try {
-      choice = localStorage.getItem("veltra-theme-choice");
-      oldMode = localStorage.getItem("veltra-theme"); // nút sáng/tối cũ
-      lang = localStorage.getItem("veltra-lang");
-    } catch (e) {}
-
-    var mode = THEMES[choice];
-    if (!mode) {
-      mode = oldMode === "dark" || oldMode === "light" ? oldMode
-        : window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    }
-    root.setAttribute("data-theme", mode);
-
-    // Trang trí Giáng sinh (christmas.css): theo giao diện đã chọn; "Tự động" thì theo mùa.
-    // Ở chế độ Tự động có thể xem thử: thêm ?noel=1 vào địa chỉ trang, ?noel=0 để tắt.
-    var christmas;
-    if (THEMES[choice]) {
-      christmas = choice.indexOf("xmas-") === 0;
-    } else {
-      var now = new Date(), month = now.getMonth() + 1;
-      christmas = month === 12 || (month === 1 && now.getDate() <= 6);
-      var force = location.search.match(/[?&]noel=([01])/);
-      if (force) christmas = force[1] === "1";
-    }
-    if (christmas) root.setAttribute("data-season", "christmas");
-    try { if (localStorage.getItem("veltra-snow") === "off") root.setAttribute("data-snow", "off"); } catch (e) {}
-
-    if (lang === "en" || lang === "zh") {
-      root.lang = lang === "zh" ? "zh-Hans" : "en";
-      root.classList.add("i18n-pending");
-      setTimeout(function () { root.classList.remove("i18n-pending"); }, 3000);
-    }
-  })();
-</script>
+<script src="head.js"></script>
 
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="christmas.css">
@@ -496,6 +457,8 @@
 
           <p id="business-note" class="auth-note" data-i18n="auth.businessNote" hidden>Tài khoản kinh doanh có thêm nút Người bán để thêm, sửa, xoá sản phẩm và voucher.</p>
 
+          <p id="session-note" class="auth-note" role="status" data-i18n="auth.expired" hidden>Bạn đã được tự động đăng xuất vì lâu không dùng.</p>
+
           <!-- Chưa đăng nhập: 2 nút chuyển giữa Đăng nhập và Đăng ký -->
           <div id="auth-forms">
             <div class="auth-switch" role="group" aria-label="Chọn đăng nhập hoặc đăng ký" data-i18n-attr="aria-label:auth.switch">
@@ -544,9 +507,9 @@
                        data-i18n-attr="placeholder:auth.phoneExample">
               </label>
               <label class="field">
-                <span data-i18n-html="auth.passwordHint">Mật khẩu <small>(ít nhất 6 ký tự)</small></span>
+                <span data-i18n-html="auth.passwordHint">Mật khẩu <small>(ít nhất 8 ký tự, có chữ và số)</small></span>
                 <span class="password-box">
-                  <input name="password" type="password" required minlength="6" autocomplete="new-password">
+                  <input name="password" type="password" required minlength="8" autocomplete="new-password">
                   <button type="button" class="password-toggle" aria-pressed="false" aria-label="Hiện mật khẩu">Hiện</button>
                 </span>
               </label>
@@ -575,6 +538,27 @@
               <a href="#trang-chu" class="btn-primary" data-i18n="common.continue">Tiếp tục mua sắm</a>
               <button type="button" id="logout-button" class="btn-secondary" data-i18n="account.logout">Đăng xuất</button>
             </div>
+
+            <details id="password-change" class="password-change">
+              <summary data-i18n="auth.changePassword">Đổi mật khẩu</summary>
+              <form id="password-form" class="auth-form" novalidate>
+                <label class="field">
+                  <span data-i18n="auth.currentPassword">Mật khẩu hiện tại</span>
+                  <input name="current" type="password" required autocomplete="current-password">
+                </label>
+                <label class="field">
+                  <span data-i18n-html="auth.newPassword">Mật khẩu mới <small>(ít nhất 8 ký tự, có chữ và số)</small></span>
+                  <input name="password" type="password" required minlength="8" autocomplete="new-password">
+                </label>
+                <label class="field">
+                  <span data-i18n="auth.confirm">Nhập lại mật khẩu</span>
+                  <input name="confirm" type="password" required autocomplete="new-password">
+                </label>
+                <p class="form-error" role="alert" hidden></p>
+                <button type="submit" class="btn-primary auth-submit" data-i18n="auth.savePassword">Lưu mật khẩu mới</button>
+              </form>
+            </details>
+            <p id="password-done" class="auth-note" role="status" data-i18n="auth.passwordChanged" hidden>Đã đổi mật khẩu.</p>
           </div>
 
           <p class="profile-note" data-i18n="account.note">Bản thử nghiệm: tài khoản chỉ được lưu trên trình duyệt này, mật khẩu được mã hoá

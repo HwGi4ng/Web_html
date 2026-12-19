@@ -811,7 +811,7 @@ html:lang(zh) body,
   font-family: var(--font-zh);
 }
 
-/* Khách đã chọn tiếng Anh / Trung: tạm ẩn trang tới khi dịch xong (xem script trong <head>) */
+/* Khách đã chọn tiếng Anh / Trung: tạm ẩn trang tới khi dịch xong (xem head.js) */
 .i18n-pending body {
   visibility: hidden;
 }
@@ -1572,6 +1572,34 @@ html:lang(zh) body,
 .auth-submit {
   min-height: 52px;
   font-size: 16px;
+}
+
+.auth-submit:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+/* Đổi mật khẩu: bấm tiêu đề để mở form */
+.password-change {
+  width: 100%;
+  text-align: left;
+}
+
+.password-change summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.password-change .auth-form {
+  margin-top: 4px;
 }
 
 .auth-alt {
