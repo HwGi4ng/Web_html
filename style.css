@@ -1990,7 +1990,7 @@ a.product-body:focus-visible {
   text-align: center;
   font-family: var(--font-logo);
   font-weight: 400;
-  font-size: clamp(52px, 8vw, 96px); /* Pinyon Script luôn ≥ 48px */
+  font-size: clamp(52px, 8vw, 96px); /* Pinyon Script luôn ≥ 48px (trừ điện thoại: co lại cho vừa 1 dòng) */
   line-height: 1.15;
   color: var(--hero-text);
 }
@@ -3092,7 +3092,15 @@ a.product-body:focus-visible {
     width: 100%;
   }
   .hero {
-    padding: 8px 16px 20px;
+    padding: 8px 8px 20px;
+  }
+  /* Tiêu đề luôn nằm trên 1 dòng: cả câu rộng khoảng 8.8 lần cỡ chữ, 48px = lề trang + lề khối */
+  .site-title {
+    font-size: calc((100vw - 48px) / 9.4);
+    white-space: nowrap;
+  }
+  .hero-text {
+    display: none;
   }
   /* Vé voucher thành 1 hàng, vuốt ngang để xem hết */
   .voucher-list {

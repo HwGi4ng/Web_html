@@ -1639,6 +1639,14 @@ const advent = document.getElementById("advent");
 const adventDoors = document.getElementById("advent-doors");
 const adventReveal = document.getElementById("advent-reveal");
 const adventProgress = document.getElementById("advent-progress");
+const adventToggle = document.getElementById("advent-toggle");
+const adventToggleProgress = document.getElementById("advent-toggle-progress");
+
+// Điện thoại: lịch thu thành 1 nút, bấm để hiện / ẩn (phần ẩn nằm trong christmas.css, máy tính luôn hiện cả lịch)
+adventToggle.addEventListener("click", () => {
+  const open = advent.classList.toggle("is-open");
+  adventToggle.setAttribute("aria-expanded", String(open));
+});
 
 // Thứ tự các ô trên lịch: xáo trộn như lịch Advent thật (ô của hôm nay luôn phát sáng cho dễ tìm)
 const ADVENT_ORDER = [7, 15, 1, 22, 10, 18, 3, 24, 12, 5, 20, 9, 14, 2, 17, 11, 23, 6, 19, 4, 13, 21, 8, 16];
@@ -1677,7 +1685,7 @@ function renderAdvent() {
   // quay lại trong ngày, ô hôm nay đã mở: hiện sẵn quà của hôm nay
   if (!adventShown && !adventLocked && adventOpened.has(today)) adventShown = today;
 
-  adventProgress.textContent = t("advent.progress", { n: adventOpened.size });
+  adventProgress.textContent = adventToggleProgress.textContent = t("advent.progress", { n: adventOpened.size });
   adventDoors.innerHTML = ADVENT_ORDER.map((day) => {
     const state = day > today ? "locked" : adventOpened.has(day) ? "open" : "ready";
     const label = t("advent.door." + state, { d: day, date: adventDate(day) });

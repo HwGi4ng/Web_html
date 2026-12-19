@@ -179,6 +179,19 @@
       <!-- Lịch Advent: 24 ô quà, mỗi ngày 1–24/12 mở thêm 1 ô (chỉ hiện khi trang trí Giáng sinh, 1–25/12).
            Nội dung từng ô: ADVENT ở đầu script.js. Các ô và phần quà do script.js vẽ. -->
       <section id="advent" class="panel home-section advent" aria-labelledby="advent-title" hidden>
+        <!-- Điện thoại: lịch thu lại thành nút này, bấm để hiện / ẩn cả lịch. Máy tính: không có nút, lịch luôn hiện -->
+        <button id="advent-toggle" class="advent-toggle" type="button" aria-expanded="false" aria-controls="advent-body">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+            <rect x="3.5" y="10" width="17" height="10.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/>
+            <path d="M2.5 10h19M12 7v13.5M12 7C10.5 3.5 7 3 7 5.5 7 7 9.5 7 12 7s5 0 5-1.5C17 3 13.5 3.5 12 7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span data-i18n="advent.title">Lịch Advent</span>
+          <span id="advent-toggle-progress" class="advent-progress"></span>
+          <svg class="advent-arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div id="advent-body" class="advent-body">
         <div class="advent-head">
           <div>
             <h2 id="advent-title" class="shop-title" data-i18n="advent.title">Lịch Advent</h2>
@@ -188,6 +201,7 @@
         </div>
         <ul id="advent-doors" class="advent-doors"></ul>
         <div id="advent-reveal" class="advent-reveal" aria-live="polite"></div>
+        </div>
       </section>
 
       <!-- Hàng mới về -->

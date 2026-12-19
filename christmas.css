@@ -648,6 +648,11 @@ html.star-hover body {
   border-radius: 999px;
 }
 
+/* Nút hiện / ẩn lịch: chỉ có trên điện thoại (xem cuối file) */
+.advent-toggle {
+  display: none;
+}
+
 .advent-doors {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -1044,6 +1049,48 @@ html.star-hover body {
 
 /* ===== Điện thoại ===== */
 @media (max-width: 720px) {
+  /* Lịch Advent thu thành 1 nút, bấm mới hiện cả lịch */
+  .home-section.advent {
+    padding: 0;
+  }
+  .advent-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 56px;
+    padding: 8px 16px;
+    font: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    text-align: left;
+    color: var(--text);
+    background: none;
+    border: none;
+    border-radius: inherit;
+    cursor: pointer;
+  }
+  .advent-toggle svg {
+    flex: none;
+  }
+  .advent-toggle .advent-progress {
+    margin-left: auto;
+    white-space: nowrap;
+  }
+  .advent.is-open .advent-arrow {
+    transform: rotate(180deg);
+  }
+  .advent-body {
+    padding: 4px 16px 16px;
+  }
+  .advent:not(.is-open) .advent-body {
+    display: none;
+  }
+  /* tên lịch và số ô đã mở nằm trên nút rồi */
+  .advent-head .shop-title,
+  .advent-head .advent-progress {
+    display: none;
+  }
   .advent-doors {
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 8px;
