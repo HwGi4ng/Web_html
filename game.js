@@ -146,6 +146,7 @@ Object.assign(TEXT, {
   "game.signIn":     { vi: "Đăng nhập", en: "Sign in", zh: "登录" },
   "game.makeModel":  { vi: "Tạo model", en: "Create your model", zh: "创建模特" },
   "game.editModel":  { vi: "Sửa model", en: "Edit model", zh: "编辑模特" },
+  "game.undress":    { vi: "Cởi đồ", en: "Take everything off", zh: "全部脱下" },
   "game.modelAlt":   { vi: "Model của bạn đang mặc: {list}", en: "Your model is wearing: {list}", zh: "你的模特正穿着：{list}" },
   "game.nothing":    { vi: "đồ cơ bản", en: "basics", zh: "基础款" },
   "game.rank":       { vi: "Tước hiệu", en: "Title", zh: "头衔" },
@@ -1414,10 +1415,14 @@ function hairSVG(b, style, color) {
     // 1. Undercut vuốt: hai bên cạo ngắn, phần đỉnh vuốt dựng nhọn
     undercut: {
       back: svgPath(`M${cx - rx - 6},${y - 6} C${cx - rx - 10},${y + 22} ${cx - rx - 6},${y + 36} ${cx - rx + 4},${y + 42} L${cx + rx - 4},${y + 42} C${cx + rx + 6},${y + 36} ${cx + rx + 10},${y + 22} ${cx + rx + 6},${y - 6} Z`, shade(color, 0.22)),
-      front: svgPath(`M${cx - rx - 6},${y + 16} C${cx - rx - 14},${y - 40} ${cx + rx + 14},${y - 40} ${cx + rx + 6},${y + 16} L${cx + rx - 2},${y + 14} Q${cx + rx - 6},${y - 22} ${cx},${y - 24} Q${cx - rx + 6},${y - 22} ${cx - rx + 2},${y + 14} Z`, shade(color, 0.22)) +
-        lines(`M${cx - rx + 2},${y - 4} l8 -6 M${cx + rx - 2},${y - 4} l-8 -6`) +
-        svgPath(spikes([[-rx + 4, -18], [-rx - 8, -40], [-rx + 2, -46], [-rx - 2, -72], [-34, -64], [-28, -96], [-10, -74], [4, -104], [16, -76], [36, -98], [38, -68], [rx + 8, -82], [rx - 4, -50], [rx + 14, -42], [rx - 4, -18], [30, -24], [6, -20], [-20, -24]]), color) +
-        lines(`M${cx - 22},${y - 30} Q${cx - 24},${y - 60} ${cx - 26},${y - 88} M${cx + 4},${y - 26} Q${cx + 4},${y - 64} ${cx + 4},${y - 96} M${cx + 30},${y - 30} Q${cx + 34},${y - 58} ${cx + 34},${y - 90}`) +
+      // phần cạo ôm kín đầu, xuống tới mang tai; chỉ chừa trán dưới chân tóc
+      front: svgPath(`M${cx - rx - 5},${y + 28} C${cx - rx - 9},${y - 40} ${cx - 40},${y - 76} ${cx},${y - 76} C${cx + 40},${y - 76} ${cx + rx + 9},${y - 40} ${cx + rx + 5},${y + 28}` +
+          ` L${cx + rx - 5},${y + 26} C${cx + rx - 8},${y + 10} ${cx + rx - 10},${y - 2} ${cx + rx - 20},${y - 8} Q${cx + 24},${y - 18} ${cx},${y - 17} Q${cx - 24},${y - 18} ${cx - rx + 20},${y - 8}` +
+          ` C${cx - rx + 10},${y - 2} ${cx - rx + 8},${y + 10} ${cx - rx + 5},${y + 26} Z`, shade(color, 0.22)) +
+        lines(`M${cx - rx},${y + 2} l2 14 M${cx - rx + 6},${y - 4} l2 12 M${cx + rx},${y + 2} l-2 14 M${cx + rx - 6},${y - 4} l-2 12`) +
+        // phần đỉnh vuốt dựng: chân tóc phủ ngang trán, hai bên vẫn lộ phần cạo
+        svgPath(spikes([[-rx + 10, -8], [-rx - 4, -34], [-rx + 4, -42], [-rx - 2, -70], [-34, -64], [-28, -96], [-10, -74], [4, -104], [16, -76], [36, -98], [38, -68], [rx + 8, -80], [rx - 2, -48], [rx + 8, -36], [rx - 10, -8], [30, -14], [6, -11], [-20, -14]]), color) +
+        lines(`M${cx - 22},${y - 22} Q${cx - 24},${y - 58} ${cx - 26},${y - 88} M${cx + 4},${y - 18} Q${cx + 4},${y - 62} ${cx + 4},${y - 96} M${cx + 30},${y - 22} Q${cx + 34},${y - 56} ${cx + 34},${y - 90}`) +
         svgPath(spikes([[-40, -50], [-30, -66], [-18, -54], [-4, -72], [8, -56], [24, -70], [34, -54], [20, -48], [0, -52]], 0.04), light, `opacity=".55"`),
     },
     // 2. Rẽ ngôi giữa: mái rèm dài tới mắt, tóc mai tới cằm, một lọn dựng trên đỉnh
@@ -1582,8 +1587,9 @@ let guestModel = null;     // khách chưa đăng nhập chọn model: chỉ gi�
 let lastPlayer;            // đổi tài khoản thì bỏ các món đang thử
 
 // Món đang mặc thật + món đang thử
+let guestBare = false;   // khách chưa đăng nhập đã bấm "Cởi đồ"
 function wearNow(player) {
-  return { ...(player ? player.wearing : Object.fromEntries(ITEMS.filter((i) => i.starter).map((i) => [i.slot, i.id]))), ...trying };
+  return { ...(player ? player.wearing : guestBare ? {} : Object.fromEntries(ITEMS.filter((i) => i.starter).map((i) => [i.slot, i.id]))), ...trying };
 }
 
 function modelOf(player) {
@@ -1605,6 +1611,7 @@ function stageHTML(player) {
   const triedCount = Object.values(trying).filter(Boolean).length;
   const earned = player ? player.earned : 0;
   const progress = next ? Math.round(((earned - rank.at) / (next.at - rank.at)) * 100) : 100;
+  const undressButton = `<button type="button" class="btn-secondary game-undress-button" data-game="undress" ${SLOTS.some((slot) => wear[slot]) ? "" : "disabled"}>${t("game.undress")}</button>`;
   return `
     <div class="game-stage">${dollSVG(model, wear, { label: t("game.modelAlt", { list: names.join(", ") || t("game.nothing") }) })}</div>
     <div class="game-rank">
@@ -1615,12 +1622,12 @@ function stageHTML(player) {
     ${triedCount ? `<p class="game-trying"><span>${t("game.trying", { n: triedCount })}</span>
       <button type="button" class="btn-secondary" data-game="untry-all">${t("game.stopTrying")}</button></p>` : ""}
     ${player
-      ? `<button type="button" class="${player.model ? "btn-secondary" : "btn-primary"} game-model-button" data-game="model">${t(player.model ? "game.editModel" : "game.makeModel")}</button>`
+      ? `<button type="button" class="${player.model ? "btn-secondary" : "btn-primary"} game-model-button" data-game="model">${t(player.model ? "game.editModel" : "game.makeModel")}</button>` + undressButton
       : `<p class="game-guest">${t("game.guest")}</p>
         <div class="game-guest-actions">
           <a class="btn-primary" href="#tai-khoan">${t("game.signIn")}</a>
           <button type="button" class="btn-secondary game-model-button" data-game="model">${t("game.pickModel")}</button>
-        </div>`}`;
+        </div>${undressButton}`}`;
 }
 
 function claimButton(key, points, done, claimed, player) {
@@ -1919,6 +1926,14 @@ function wearItem(player, item) {
   if (item.slot === "bottom" && top && STYLES[top.art[0]].full) delete player.wearing.top;
 }
 
+// Cởi hết đồ đang mặc và đồ đang mặc thử
+function undressAll() {
+  if (playerKey()) updatePlayer((player) => { player.wearing = {}; });
+  else guestBare = true;
+  trying = {};
+  refreshGame();
+}
+
 function setWear(id, on) {
   const item = itemById(id);
   if (!item) return;
@@ -1971,6 +1986,7 @@ viewGame.addEventListener("click", (event) => {
   if (!button || button.disabled) return;
   const { game: action, id } = button.dataset;
   if (action === "model") openModelDialog();
+  else if (action === "undress") undressAll();
   else if (action === "claim") claimTask(id);
   else if (action === "chain") claimChain();
   else if (action === "invite") sendInvite();
