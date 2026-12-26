@@ -675,11 +675,42 @@ button.avatar:focus-visible {
   }
 }
 
-/* Khung bên trái vẫn cao hơn màn hình: cuộn theo trang (fitSidebar trong script.js) */
+/* Khung bên trái vẫn cao hơn màn hình (fitSidebar trong script.js): khung vẫn đứng yên khi lướt trang,
+   chỉ riêng danh sách menu cuộn bên trong khung. Menu rộng thêm 10px sang phải để mục đang chọn
+   vẫn "lòi" ra mép khung như bình thường; mờ dần ở mép trên / dưới khi còn mục bị khuất */
 @media (min-width: 721px) {
   .sidebar.is-tall {
-    position: relative;
-    top: 0;
+    max-height: calc(100vh - 2 * var(--gap));
+  }
+  .sidebar.is-tall .nav {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: calc(100% + 10px);
+    margin-right: -10px;
+    align-self: flex-start;
+    padding-block: 4px 12px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .sidebar.is-tall .nav::-webkit-scrollbar {
+    display: none;
+  }
+  .sidebar.is-tall .nav a {
+    flex: none;
+    margin-right: 24px;
+  }
+  .sidebar.is-tall .nav a[aria-current="page"] {
+    margin-right: 0;
+  }
+  .sidebar.is-tall .nav.more-below {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent);
+  }
+  .sidebar.is-tall .nav.more-above {
+    mask-image: linear-gradient(to top, #000 calc(100% - 36px), transparent);
+  }
+  .sidebar.is-tall .nav.more-above.more-below {
+    mask-image: linear-gradient(to bottom, transparent, #000 36px, #000 calc(100% - 36px), transparent);
   }
 }
 

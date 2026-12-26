@@ -454,13 +454,30 @@ function showView() {
 }
 
 // Khung bên trái cao hơn màn hình (laptop màn thấp, menu Sản phẩm đang mở, có mục Người bán):
-// thôi "dính" ở đầu màn hình mà cuộn theo trang, để luôn xem được mục cuối menu
+// khung vẫn đứng yên khi lướt trang, riêng danh sách menu cuộn bên trong (style.css: .sidebar.is-tall)
 const sidebar = document.querySelector(".sidebar");
+const sidebarNav = sidebar.querySelector(".nav");
 function fitSidebar() {
   sidebar.classList.remove("is-tall");
   const top = parseFloat(getComputedStyle(sidebar).top) || 0;
   sidebar.classList.toggle("is-tall", sidebar.offsetHeight + 2 * top > innerHeight);
+  // Menu đang cuộn bên trong: kéo mục đang chọn vào tầm nhìn (chỉ cuộn menu, không cuộn trang)
+  const link = sidebarNav.querySelector('[aria-current="page"]');
+  if (link && sidebarNav.scrollHeight > sidebarNav.clientHeight && getComputedStyle(sidebarNav).overflowY === "auto") {
+    const box = link.getBoundingClientRect();
+    const area = sidebarNav.getBoundingClientRect();
+    if (box.top < area.top + 12) sidebarNav.scrollTop -= area.top + 12 - box.top;
+    else if (box.bottom > area.bottom - 24) sidebarNav.scrollTop += box.bottom - (area.bottom - 24);
+  }
+  markNavEdges();
 }
+// Mờ mép trên / dưới của menu khi còn mục bị khuất phía đó
+function markNavEdges() {
+  const scrollable = sidebar.classList.contains("is-tall") && sidebarNav.scrollHeight > sidebarNav.clientHeight + 1;
+  sidebarNav.classList.toggle("more-above", scrollable && sidebarNav.scrollTop > 1);
+  sidebarNav.classList.toggle("more-below", scrollable && sidebarNav.scrollTop + sidebarNav.clientHeight < sidebarNav.scrollHeight - 1);
+}
+sidebarNav.addEventListener("scroll", markNavEdges, { passive: true });
 addEventListener("resize", fitSidebar);
 addEventListener("load", fitSidebar);
 
