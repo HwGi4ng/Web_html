@@ -40,10 +40,10 @@ const RANKS = [
 ];
 
 const SKINS = ["#FFF1EC", "#F7DCCB", "#E6B898", "#BC8664", "#82573E"];
-const HAIR_COLORS = ["#33263A", "#6B4632", "#B07E55", "#E6C27E", "#E7A9B9", "#AE9AD8"];
-const HAIRS = { nu: ["layer", "ribbon", "twin", "braid"], nam: ["messy", "part", "wolf", "curly"] };
+const HAIR_COLORS = ["#33263A", "#6B4632", "#B07E55", "#E6C27E", "#E7A9B9", "#AE9AD8", "#DCE1EE", "#D9483B"];
+const HAIRS = { nu: ["bob", "wavy", "pony", "buns"], nam: ["undercut", "part", "spiky", "curly"] };
 // kiểu tóc của bản vẽ cũ -> kiểu mới gần nhất (model đã lưu trước đây)
-const HAIR_ALIAS = { long: "twin", bob: "layer", bun: "ribbon", short: "messy", side: "part" };
+const HAIR_ALIAS = { layer: "bob", ribbon: "pony", twin: "wavy", braid: "buns", long: "wavy", bun: "buns", messy: "spiky", wolf: "undercut", short: "undercut", side: "part" };
 const MANNEQUIN = "#DCE1E6"; // ma-nơ-canh trong ảnh nhỏ của từng món
 
 // Các ô trên người model. Món "full" (váy liền) ở ô top thì che luôn ô bottom.
@@ -91,32 +91,32 @@ const ITEMS = [
   { id: "g-vay-caro", product: "chan-vay-caro-navy", slot: "bottom", sex: "nu", tier: "xin", price: 5000, art: ["pleatSkirt", "#2C3A5E", "plaid", "#E8ECF4"] },
   { id: "g-short-gap-gau", product: "quan-short-gap-gau", slot: "bottom", tier: "xin", price: 5000, art: ["cuffShorts", "#2C3A5E"] },
   { id: "g-day-chuyen-sao", product: "day-chuyen-sao-bac", slot: "neck", tier: "xin", price: 5000, art: ["starNecklace", "#D9DDE3"] },
-  { id: "g-khan-len", product: "khan-len-navy", slot: "neck", tier: "xin", price: 5000, art: ["chunkyScarf", "#2C3A5E"] },
-  { id: "g-beret", product: "beret-len-dinh-no", slot: "hat", tier: "xin", price: 5000, art: ["beret", "#F1E6D2", "#C9A27A"] },
-  { id: "g-kep-no", product: "kep-toc-no-ruy-bang", slot: "hat", tier: "xin", price: 5000, art: ["hairBows", "#F2A3B6"] },
+  { id: "g-khan-len", product: "khan-len-navy", slot: "neck", tier: "xin", price: 5000, art: ["chunkyScarf", "#D8C7A8"] },
+  { id: "g-beret", product: "beret-len-dinh-no", slot: "hat", tier: "xin", price: 5000, art: ["beret", "#B5784A", "#C9A27A"] },
+  { id: "g-kep-no", product: "kep-toc-no-ruy-bang", slot: "hat", tier: "xin", price: 5000, art: ["hairBows", "#EFE0C8"] },
   { id: "g-kinh-tron", product: "kinh-gong-tron-manh", slot: "glasses", tier: "xin", price: 5000, art: ["roundGlasses", "#C9A23F"] },
   { id: "g-tote", product: "tui-tote-theu-hoa", slot: "bag", tier: "xin", price: 5000, art: ["tote", "#EFE6D2"] },
-  { id: "g-bucket", product: "mu-bucket-caro", slot: "hat", tier: "xin", price: 5000, art: ["bucket", "#8B6B4A", "#EFE6D2"] },
+  { id: "g-bucket", product: "mu-bucket-caro", slot: "hat", tier: "xin", price: 5000, art: ["bucket", "#BFD7EE", "#FFFFFF"] },
   { id: "g-dep-long", product: "dep-long-hong", slot: "shoes", tier: "xin", price: 5000, art: ["slippers", "#F6C4D0"] },
-  { id: "g-sandal-no", product: "sandal-quai-no", slot: "shoes", sex: "nu", tier: "xin", price: 5000, art: ["bowSandal", "#EFE3CC"] },
-  { id: "g-bandana", product: "khan-bandana-hoa-nhi", slot: "neck", tier: "xin", price: 5000, art: ["bandana", "#A9C7E6"] },
-  { id: "g-ca-vat", product: "ca-vat-dong-phuc", slot: "neck", tier: "xin", price: 5000, art: ["tie", "#2C3A5E"] },
-  { id: "g-kep-ngoc", product: "kep-mai-ngoc-trai", slot: "hat", tier: "xin", price: 5000, art: ["pearlPins", "#E2C36A"] },
-  { id: "g-bang-do", product: "bang-do-nhung", slot: "hat", tier: "xin", price: 5000, art: ["headband", "#6B4430"] },
+  { id: "g-sandal-no", product: "sandal-quai-no", slot: "shoes", sex: "nu", tier: "xin", price: 5000, art: ["bowSandal", "#232326"] },
+  { id: "g-bandana", product: "khan-bandana-hoa-nhi", slot: "neck", tier: "xin", price: 5000, art: ["bandana", "#C9B6DE"] },
+  { id: "g-ca-vat", product: "ca-vat-dong-phuc", slot: "neck", tier: "xin", price: 5000, art: ["tie", "#4A78C2"] },
+  { id: "g-kep-ngoc", product: "kep-mai-ngoc-trai", slot: "hat", tier: "xin", price: 5000, art: ["pearlPins", "#C98A3A"] },
+  { id: "g-bang-do", product: "bang-do-nhung", slot: "hat", tier: "xin", price: 5000, art: ["headband", "#B9A0D6"] },
   { id: "g-so-mi-oversize", product: "so-mi-oversize-trang", slot: "outer", tier: "xin", price: 5500, art: ["openShirt", "#FBF8F2"] },
-  { id: "g-vay-xep-ly-den", product: "chan-vay-xep-ly-den", slot: "bottom", sex: "nu", tier: "xin", price: 5500, art: ["pleatSkirt", "#26262A", "", "", "belt"] },
+  { id: "g-vay-xep-ly-den", product: "chan-vay-xep-ly-den", slot: "bottom", sex: "nu", tier: "xin", price: 5500, art: ["pleatSkirt", "#F7F5F0", "", "", "belt"] },
   { id: "g-quan-tui-hop", product: "quan-tui-hop-be", slot: "bottom", tier: "xin", price: 5500, art: ["cargo", "#E5D9C2"] },
   { id: "g-hoodie-canh-doi", product: "hoodie-canh-doi-den", slot: "top", tier: "xin", price: 5500, art: ["batHoodie", "#26262A"] },
   { id: "g-mary-jane", product: "mary-jane-de-banh-mi", slot: "shoes", sex: "nu", tier: "xin", price: 5500, art: ["maryJane", "#1F1F24"] },
-  { id: "g-loafer", product: "loafer-dinh-no", slot: "shoes", tier: "xin", price: 5500, art: ["loafer", "#6B4430"] },
+  { id: "g-loafer", product: "loafer-dinh-no", slot: "shoes", tier: "xin", price: 5500, art: ["loafer", "#1F1F24"] },
   { id: "g-bup-be", product: "giay-bup-be-satin", slot: "shoes", sex: "nu", tier: "xin", price: 5500, art: ["ballet", "#F4C9D2"] },
   { id: "g-len-tre-vai", product: "ao-len-tre-vai-kem", slot: "top", tier: "xin", price: 6000, art: ["offKnit", "#F4ECDD", "#2E3A5C"] },
-  { id: "g-len-phoi-mang", product: "ao-len-phoi-mang", slot: "top", tier: "xin", price: 6000, art: ["blockKnit", "#7C8762", "#EFE6D2"] },
-  { id: "g-haori", product: "haori-theu-hoa-mint", slot: "outer", tier: "xin", price: 6000, art: ["haori", "#CFE3CF"] },
+  { id: "g-len-phoi-mang", product: "ao-len-phoi-mang", slot: "top", tier: "xin", price: 6000, art: ["blockKnit", "#F3C9CF", "#FBE9EC"] },
+  { id: "g-haori", product: "haori-theu-hoa-mint", slot: "outer", tier: "xin", price: 6000, art: ["haori", "#E8735F"] },
   { id: "g-tui-da-den", product: "tui-deo-vai-da-den", slot: "bag", tier: "xin", price: 6000, art: ["moonBag", "#232326"] },
   { id: "g-tui-no", product: "tui-no-trang", slot: "bag", tier: "xin", price: 6000, art: ["bowBag", "#FBF7F0"] },
   { id: "g-sneaker-reu", product: "sneaker-phoi-reu", slot: "shoes", tier: "xin", price: 6000, art: ["sneaker", "#F1EBDD", "#7C8762"] },
-  { id: "g-bot-kem", product: "bot-co-ngan-kem", slot: "shoes", tier: "xin", price: 6000, art: ["ankleBoot", "#E9DCC4"] },
+  { id: "g-bot-kem", product: "bot-co-ngan-kem", slot: "shoes", tier: "xin", price: 6000, art: ["ankleBoot", "#F4F1EA"] },
   { id: "g-sneaker-day", product: "sneaker-de-day-xam", slot: "shoes", tier: "xin", price: 6000, art: ["chunky", "#B9BEC6"] },
   { id: "g-bot-cao", product: "bot-cao-de-day", slot: "shoes", tier: "xin", price: 6500, art: ["tallBoots", "#1F1F24"] },
 ];
@@ -248,14 +248,14 @@ Object.assign(TEXT, {
   "model.hairN":     { vi: "Màu tóc {n}", en: "Hair colour {n}", zh: "发色 {n}" },
   "model.save":      { vi: "Lưu model", en: "Save model", zh: "保存模特" },
   "model.note":      { vi: "Đổi giới tính thì những món chỉ dành cho giới tính kia sẽ được cởi ra (vẫn nằm trong tủ đồ).", en: "Switching gender takes off items made for the other gender (they stay in your wardrobe).", zh: "切换性别会脱下另一性别专属的服装（仍保留在衣橱里）。" },
-  "hair.layer":      { vi: "Tóc tầng ngắn", en: "Short layers", zh: "短层次发" },
-  "hair.ribbon":     { vi: "Buộc nơ đuôi", en: "Ribbon ends", zh: "发尾蝴蝶结" },
-  "hair.twin":       { vi: "Hai nơ tóc sóng", en: "Twin bows, waves", zh: "双蝴蝶结波浪发" },
-  "hair.braid":      { vi: "Tết lệch", en: "Side braid", zh: "侧编发" },
-  "hair.messy":      { vi: "Tóc rối", en: "Messy", zh: "凌乱短发" },
+  "hair.bob":        { vi: "Bob mái bằng", en: "Blunt bob", zh: "齐刘海波波头" },
+  "hair.wavy":       { vi: "Dài xoăn sóng", en: "Long waves", zh: "长波浪卷发" },
+  "hair.pony":       { vi: "Đuôi ngựa cao", en: "High ponytail", zh: "高马尾" },
+  "hair.buns":       { vi: "Búi đôi", en: "Double buns", zh: "双丸子头" },
+  "hair.undercut":   { vi: "Undercut vuốt", en: "Slicked undercut", zh: "削边背头" },
   "hair.part":       { vi: "Rẽ ngôi giữa", en: "Middle part", zh: "中分" },
-  "hair.wolf":       { vi: "Tóc wolf", en: "Wolf cut", zh: "狼尾发" },
-  "hair.curly":      { vi: "Tóc xoăn", en: "Curly", zh: "卷发" },
+  "hair.spiky":      { vi: "Dựng gai", en: "Spiky", zh: "刺猬头" },
+  "hair.curly":      { vi: "Xoăn ngắn", en: "Short curls", zh: "短卷发" },
 
   "game.detailNote": { vi: "Mua món này để nhận trang phục ảo cùng tên trong Vương quốc thời trang.", en: "Buy this to get a matching virtual outfit in the Fashion Kingdom.", zh: "购买此商品，即可在时尚王国获得同款虚拟服装。" },
   "game.detailLink": { vi: "Xem trò chơi", en: "See the game", zh: "查看游戏" },
@@ -1362,82 +1362,83 @@ function hairSVG(b, style, color) {
     jag([[cx - rx - 10, y + len], [cx - 40, y + len - 10], [cx - 26, y + len + 6], [cx - 8, y + len - 8], [cx + 8, y + len + 6], [cx + 26, y + len - 8], [cx + 40, y + len + 4], [cx + rx + 10, y + len]], 0.1) +
     ` C${cx + rx + spread},${y + len * 0.8} ${cx + rx + spread + 6},${y + len * 0.45} ${cx + rx + 8},${y - 10} Z`, deep);
 
+  // mái bằng (bob, búi đôi): mép dưới gần như thẳng, chỉ hơi răng cưa
+  const bluntBangs = (dy = 4) => fringe([[60, dy - 1], [52, dy + 3], [47, dy - 3], [38, dy + 3], [31, dy - 2], [22, dy + 4], [15, dy - 3], [6, dy + 3], [-1, dy - 3], [-10, dy + 4], [-17, dy - 2], [-26, dy + 3], [-33, dy - 3], [-42, dy + 3], [-49, dy - 2], [-60, dy - 1]]);
+  const bangStrands = (dy = 4) => lines(`M${cx - 38},${y - 28} Q${cx - 40},${y - 10} ${cx - 36},${y + dy} M${cx - 13},${y - 36} Q${cx - 14},${y - 14} ${cx - 12},${y + dy} M${cx + 13},${y - 36} Q${cx + 14},${y - 14} ${cx + 12},${y + dy} M${cx + 38},${y - 28} Q${cx + 40},${y - 10} ${cx + 36},${y + dy}`);
+  // khối tóc nhọn (dựng gai, undercut): các điểm [dx, dy] nối bằng đoạn hơi cong
+  const spikes = (pts, bend = 0.06) => `M${cx + pts[0][0]},${y + pts[0][1]}` + jag(pts.map(([dx, dy]) => [cx + dx, y + dy]), bend) + " Z";
+
   const styles = {
-    // ----- Nữ (theo bản vẽ của chủ shop) -----
-    // 1. Tóc tầng ngắn ngang cổ, đuôi tóc tỉa nhọn hất ra
-    layer: {
-      back: backMass(70, 22),
-      front: svgPath(cap() + girlBangs, color) + crownLines + partWisps + shine() +
-        [-1, 1].map((s) => svgPath(`M${cx + s * (rx + 8)},${y + 2} C${cx + s * (rx + 22)},${y + 30} ${cx + s * (rx + 18)},${y + 50} ${cx + s * (rx + 26)},${y + 66}` +
-          jag([[cx + s * (rx + 26), y + 66], [cx + s * (rx + 10), y + 56], [cx + s * (rx + 12), y + 74], [cx + s * (rx - 2), y + 58], [cx + s * (rx - 6), y + 70], [cx + s * (rx - 12), y + 46]], 0.14) +
-          ` C${cx + s * (rx - 12)},${y + 30} ${cx + s * (rx - 10)},${y + 16} ${cx + s * (rx - 8)},${y + 6} Z`, color) +
-          lines(`M${cx + s * (rx + 6)},${y + 14} Q${cx + s * (rx + 14)},${y + 40} ${cx + s * (rx + 18)},${y + 60} M${cx + s * (rx - 2)},${y + 20} Q${cx + s * (rx + 2)},${y + 44} ${cx + s * (rx - 1)},${y + 62}`)).join(""),
+    // ----- Nữ -----
+    // 1. Bob mái bằng: tóc thẳng ngang cằm, mái bằng chạm mi mắt
+    bob: {
+      back: svgPath(`M${cx - rx - 8},${y - 10} C${cx - rx - 20},${y + 30} ${cx - rx - 18},${y + 60} ${cx - rx - 14},${y + 80} L${cx + rx + 14},${y + 80} C${cx + rx + 18},${y + 60} ${cx + rx + 20},${y + 30} ${cx + rx + 8},${y - 10} Z`, deep),
+      front: [-1, 1].map((s) => svgPath(`M${cx + s * (rx + 8)},${y - 2} C${cx + s * (rx + 17)},${y + 24} ${cx + s * (rx + 17)},${y + 54} ${cx + s * (rx + 14)},${y + 80}` +
+          ` L${cx + s * (rx - 1)},${y + 82} L${cx + s * (rx - 7)},${y + 76} C${cx + s * (rx - 10)},${y + 52} ${cx + s * (rx - 10)},${y + 26} ${cx + s * (rx - 7)},${y + 6} Z`, color) +
+          lines(`M${cx + s * (rx + 5)},${y + 12} Q${cx + s * (rx + 10)},${y + 46} ${cx + s * (rx + 7)},${y + 76} M${cx + s * (rx - 2)},${y + 20} Q${cx + s * (rx + 1)},${y + 50} ${cx + s * (rx - 1)},${y + 76}`)).join("") +
+        svgPath(cap() + bluntBangs(4), color) + bangStrands(4) + shine(-40, 44),
     },
-    // 2. Tóc ngang vai, buộc nơ ở đuôi hai bên
-    ribbon: {
-      back: backMass(92, 18),
-      front: svgPath(cap() + girlBangs, color) + crownLines + partWisps + shine() +
-        [-1, 1].map((s) => svgPath(`M${cx + s * (rx + 8)},${y + 4} C${cx + s * (rx + 20)},${y + 44} ${cx + s * (rx + 16)},${y + 70} ${cx + s * (rx + 9)},${y + 84}` +
-          ` C${cx + s * (rx + 20)},${y + 94} ${cx + s * (rx + 24)},${y + 104} ${cx + s * (rx + 22)},${y + 112}` +
-          jag([[cx + s * (rx + 22), y + 112], [cx + s * (rx + 13), y + 104], [cx + s * (rx + 10), y + 116], [cx + s * (rx + 3), y + 102], [cx + s * (rx - 4), y + 110]], 0.12) +
-          ` C${cx + s * (rx - 2)},${y + 98} ${cx + s * (rx + 1)},${y + 90} ${cx + s * (rx + 2)},${y + 84}` +
-          ` C${cx + s * (rx - 8)},${y + 64} ${cx + s * (rx - 12)},${y + 32} ${cx + s * (rx - 9)},${y + 8} Z`, color) +
-          lines(`M${cx + s * (rx + 5)},${y + 14} Q${cx + s * (rx + 12)},${y + 50} ${cx + s * (rx + 7)},${y + 80} M${cx + s * (rx + 8)},${y + 92} q${s * 5},8 ${s * 4},16`) +
-          bowAt(cx + s * (rx + 6), y + 86, 10)).join(""),
+    // 2. Dài xoăn sóng: lọn dài uốn sóng tới ngực, mái chia ngôi giữa
+    wavy: {
+      back: svgPath(`M${cx - rx - 8},${y - 10} C${cx - rx - 30},${y + 60} ${cx - rx - 32},${y + 130} ${cx - rx - 22},${y + 186}` +
+        jag([[cx - rx - 22, y + 186], [cx - 50, y + 176], [cx - 30, y + 190], [cx, y + 178], [cx + 30, y + 190], [cx + 50, y + 176], [cx + rx + 22, y + 186]], 0.14) +
+        ` C${cx + rx + 32},${y + 130} ${cx + rx + 30},${y + 60} ${cx + rx + 8},${y - 10} Z`, deep),
+      front: [-1, 1].map((s) => svgPath(strandPath([[cx + s * (rx + 2), y - 8], [cx + s * (rx + 18), y + 40], [cx + s * (rx + 6), y + 86], [cx + s * (rx + 24), y + 130], [cx + s * (rx + 12), y + 172], [cx + s * (rx + 22), y + 192]], 17, 4), color) +
+          svgPath(strandPath([[cx + s * (rx - 6), y + 8], [cx + s * (rx + 2), y + 50], [cx + s * (rx - 6), y + 94], [cx + s * (rx + 6), y + 132], [cx + s * (rx + 1), y + 158]], 9, 2), color) +
+          svgLine(`M${cx + s * (rx + 10)},${y + 30} Q${cx + s * (rx + 16)},${y + 50} ${cx + s * (rx + 10)},${y + 74} M${cx + s * (rx + 18)},${y + 120} Q${cx + s * (rx + 22)},${y + 134} ${cx + s * (rx + 16)},${y + 152}`, light, 2.4, `opacity=".7" stroke-linecap="round"`)).join("") +
+        svgPath(cap() + girlBangs, color) + crownLines + partWisps + shine(),
     },
-    // 3. Hai bên buộc nơ cao, lọn tóc dài uốn sóng
-    twin: {
-      back: backMass(58, 14),
-      front: [-1, 1].map((s) => svgPath(strandPath([[cx + s * (rx + 4), y - 18], [cx + s * (rx + 20), y + 30], [cx + s * (rx + 8), y + 86], [cx + s * (rx + 24), y + 134], [cx + s * (rx + 10), y + 172], [cx + s * (rx + 2), y + 160]], 13, 1.5), color) +
-        lines(`M${cx + s * (rx + 8)},${y - 6} Q${cx + s * (rx + 22)},${y + 34} ${cx + s * (rx + 10)},${y + 84} Q${cx + s * (rx + 0)},${y + 110} ${cx + s * (rx + 20)},${y + 132}`)).join("") +
-        svgPath(cap() + girlBangs, color) + crownLines + partWisps + shine() + curtains(52, 0, -4) +
-        bowAt(cx - rx - 4, y - 22, 12) + bowAt(cx + rx + 4, y - 22, 12),
+    // 3. Đuôi ngựa cao buộc nơ, tóc mai rủ hai bên
+    pony: {
+      back: backMass(54, 14) +
+        svgPath(strandPath([[cx + 30, y - 60], [cx + rx + 14, y - 74], [cx + rx + 38, y - 40], [cx + rx + 42, y + 20], [cx + rx + 32, y + 90], [cx + rx + 38, y + 142]], 19, 2), color) +
+        svgLine(`M${cx + rx + 24},${y - 50} Q${cx + rx + 38},${y + 10} ${cx + rx + 28},${y + 80} M${cx + rx + 34},${y - 34} Q${cx + rx + 44},${y + 20} ${cx + rx + 36},${y + 100}`, dark, 1.2, `opacity=".55"`) +
+        svgLine(`M${cx + rx + 30},${y - 30} Q${cx + rx + 36},${y} ${cx + rx + 34},${y + 30}`, light, 3, `opacity=".6" stroke-linecap="round"`),
+      front: svgPath(cap() + girlBangs, color) + crownLines + partWisps + shine() + curtains(60, 0, 2) + bow(cx + rx - 12, y - 58, 12, "#4C7BD9"),
     },
-    // 4. Tóc ngắn, một bím tết lệch bên phải
-    braid: {
-      back: backMass(64, 16),
-      front: (() => {
-        let braid = "";
-        for (let i = 0; i < 7; i++) {
-          const by = y + 52 + i * 15, bx = cx + rx + 6 - i * 1.6, r = 10 - i * 0.6;
-          braid += `<ellipse cx="${round1(bx + (i % 2 ? 3 : -3))}" cy="${round1(by)}" rx="${round1(r)}" ry="${round1(r * 1.15)}" transform="rotate(${i % 2 ? -28 : 28} ${round1(bx)} ${round1(by)})" fill="${color}" stroke="${dark}" stroke-width="1"/>`;
-        }
-        const tie = y + 52 + 7 * 15 - 4;
-        return svgPath(`M${cx + rx + 8},${y + 2} C${cx + rx + 18},${y + 24} ${cx + rx + 16},${y + 40} ${cx + rx + 12},${y + 52} L${cx + rx - 2},${y + 52} C${cx + rx - 8},${y + 34} ${cx + rx - 10},${y + 18} ${cx + rx - 8},${y + 6} Z`, color) + braid +
-          svgPath(`M${cx + rx - 2},${tie + 4} L${cx + rx + 6},${tie + 26} L${cx + rx + 0},${tie + 18} L${cx + rx - 4},${tie + 28} L${cx + rx - 6},${tie + 16} L${cx + rx - 12},${tie + 22} Z`, color) +
-          bandAt(cx + rx - 3, 7, tie + 5, 5, HAIR_RIBBON) +
-          svgPath(cap() + girlBangs, color) + crownLines + partWisps + shine() +
-          svgPath(`M${cx - rx - 7},${y + 4} C${cx - rx - 14},${y + 30} ${cx - rx - 10},${y + 54} ${cx - rx - 2},${y + 68}` +
-            jag([[cx - rx - 2, y + 68], [cx - rx + 6, y + 56], [cx - rx + 9, y + 66], [cx - rx + 14, y + 44]], 0.12) +
-            ` C${cx - rx + 14},${y + 28} ${cx - rx + 12},${y + 16} ${cx - rx + 10},${y + 8} Z`, color);
-      })(),
+    // 4. Búi đôi trên đỉnh, hai lọn thẳng dài hai bên
+    buns: {
+      back: backMass(60, 14),
+      front: [-1, 1].map((s) => {
+        const bx = cx + s * (rx - 4), by = y - 52;
+        return svgCircle(bx, by, 24, color) +
+          svgLine(`M${bx - s * 12},${by + 4} A13 13 0 1 ${s > 0 ? 1 : 0} ${bx + s * 2},${by - 12}`, dark, 1.3, `opacity=".6"`) +
+          svgLine(`M${bx - s * 10},${by - 10} A14 14 0 0 ${s > 0 ? 1 : 0} ${bx + s * 6},${by - 16}`, light, 3, `opacity=".7" stroke-linecap="round"`) +
+          svgPath(strandPath([[cx + s * (rx + 4), y], [cx + s * (rx + 12), y + 50], [cx + s * (rx + 10), y + 100], [cx + s * (rx + 8), y + 138]], 9, 2), color) +
+          lines(`M${cx + s * (rx + 6)},${y + 20} Q${cx + s * (rx + 11)},${y + 60} ${cx + s * (rx + 9)},${y + 120}`);
+      }).join("") +
+        svgPath(cap() + fringe([[58, 2], [48, -6], [40, 8], [30, -8], [22, 6], [12, -8], [4, 8], [-4, -8], [-12, 6], [-22, -8], [-30, 8], [-40, -6], [-48, 6], [-58, 2]]), color) + crownLines + shine(),
     },
 
     // ----- Nam -----
-    // 1. Tóc ngắn rối, mái tỉa nhiều sợi
-    messy: {
-      back: svgPath(`M${cx - rx - 8},${y - 6} C${cx - rx - 14},${y + 24} ${cx - rx - 8},${y + 40} ${cx - rx + 4},${y + 46} L${cx + rx - 4},${y + 46} C${cx + rx + 8},${y + 40} ${cx + rx + 14},${y + 24} ${cx + rx + 8},${y - 6} Z`, deep),
-      front: svgPath(cap(22, 2) + fringe([[60, 10], [52, -10], [44, 6], [34, -14], [26, 4], [16, -16], [8, 6], [-2, -18], [-10, 4], [-20, -14], [-30, 6], [-40, -10], [-48, 8], [-56, -6], [-60, 10]], 22), color) +
-        [-1, 1].map((s) => svgPath(`M${cx + s * (rx + 8)},${y + 14} L${cx + s * (rx + 6)},${y + 40} L${cx + s * (rx - 2)},${y + 28} L${cx + s * (rx - 4)},${y + 16} Z`, color)).join("") +
-        lines(`M${cx - 4},${y - 56} Q${cx + 8},${y - 34} ${cx + 16},${y - 16} M${cx - 8},${y - 56} Q${cx - 16},${y - 36} ${cx - 20},${y - 14} M${cx + 20},${y - 50} Q${cx + 34},${y - 34} ${cx + 44},${y - 10}`) + shine(-42, 36),
+    // 1. Undercut vuốt: hai bên cạo ngắn, phần đỉnh vuốt dựng nhọn
+    undercut: {
+      back: svgPath(`M${cx - rx - 6},${y - 6} C${cx - rx - 10},${y + 22} ${cx - rx - 6},${y + 36} ${cx - rx + 4},${y + 42} L${cx + rx - 4},${y + 42} C${cx + rx + 6},${y + 36} ${cx + rx + 10},${y + 22} ${cx + rx + 6},${y - 6} Z`, shade(color, 0.22)),
+      front: svgPath(`M${cx - rx - 6},${y + 16} C${cx - rx - 14},${y - 40} ${cx + rx + 14},${y - 40} ${cx + rx + 6},${y + 16} L${cx + rx - 2},${y + 14} Q${cx + rx - 6},${y - 22} ${cx},${y - 24} Q${cx - rx + 6},${y - 22} ${cx - rx + 2},${y + 14} Z`, shade(color, 0.22)) +
+        lines(`M${cx - rx + 2},${y - 4} l8 -6 M${cx + rx - 2},${y - 4} l-8 -6`) +
+        svgPath(spikes([[-rx + 4, -18], [-rx - 8, -40], [-rx + 2, -46], [-rx - 2, -72], [-34, -64], [-28, -96], [-10, -74], [4, -104], [16, -76], [36, -98], [38, -68], [rx + 8, -82], [rx - 4, -50], [rx + 14, -42], [rx - 4, -18], [30, -24], [6, -20], [-20, -24]]), color) +
+        lines(`M${cx - 22},${y - 30} Q${cx - 24},${y - 60} ${cx - 26},${y - 88} M${cx + 4},${y - 26} Q${cx + 4},${y - 64} ${cx + 4},${y - 96} M${cx + 30},${y - 30} Q${cx + 34},${y - 58} ${cx + 34},${y - 90}`) +
+        svgPath(spikes([[-40, -50], [-30, -66], [-18, -54], [-4, -72], [8, -56], [24, -70], [34, -54], [20, -48], [0, -52]], 0.04), light, `opacity=".55"`),
     },
-    // 2. Rẽ ngôi giữa, mái rèm hai bên
+    // 2. Rẽ ngôi giữa: mái rèm dài tới mắt, tóc mai tới cằm, một lọn dựng trên đỉnh
     part: {
-      back: svgPath(`M${cx - rx - 8},${y - 6} C${cx - rx - 14},${y + 26} ${cx - rx - 8},${y + 44} ${cx - rx + 4},${y + 50} L${cx + rx - 4},${y + 50} C${cx + rx + 8},${y + 44} ${cx + rx + 14},${y + 26} ${cx + rx + 8},${y - 6} Z`, deep),
-      front: svgPath(cap(24) + fringe([[60, 14], [52, 0], [46, 12], [36, -4], [26, 6], [16, -12], [6, -4], [0, -30], [-6, -4], [-16, -12], [-26, 6], [-36, -4], [-46, 12], [-52, 0], [-60, 14]], 24), color) +
-        [-1, 1].map((s) => svgPath(`M${cx + s * (rx + 8)},${y + 14} C${cx + s * (rx + 12)},${y + 30} ${cx + s * (rx + 10)},${y + 40} ${cx + s * (rx + 4)},${y + 48} L${cx + s * (rx - 4)},${y + 38} L${cx + s * (rx - 6)},${y + 16} Z`, color)).join("") +
-        partWisps + lines(`M${cx},${y - 58} Q${cx + 22},${y - 40} ${cx + 40},${y - 6} M${cx},${y - 58} Q${cx - 22},${y - 40} ${cx - 40},${y - 6}`) + shine(-42, 36),
+      back: svgPath(`M${cx - rx - 8},${y - 6} C${cx - rx - 14},${y + 26} ${cx - rx - 8},${y + 48} ${cx - rx + 4},${y + 56} L${cx + rx - 4},${y + 56} C${cx + rx + 8},${y + 48} ${cx + rx + 14},${y + 26} ${cx + rx + 8},${y - 6} Z`, deep),
+      front: svgPath(`M${cx - 2},${y - 60} C${cx - 8},${y - 82} ${cx + 4},${y - 96} ${cx + 16},${y - 88} C${cx + 6},${y - 88} ${cx + 1},${y - 78} ${cx + 5},${y - 60} Z`, color) +
+        svgPath(cap(26) + fringe([[62, 44], [55, 24], [50, 36], [42, 10], [35, 22], [25, -4], [17, 6], [7, -20], [0, -36], [-7, -20], [-17, 6], [-25, -4], [-35, 22], [-42, 10], [-50, 36], [-55, 24], [-62, 44]], 26), color) +
+        [-1, 1].map((s) => svgPath(`M${cx + s * (rx + 8)},${y + 20} C${cx + s * (rx + 12)},${y + 38} ${cx + s * (rx + 10)},${y + 50} ${cx + s * (rx + 4)},${y + 58} L${cx + s * (rx - 4)},${y + 46} L${cx + s * (rx - 6)},${y + 22} Z`, color)).join("") +
+        lines(`M${cx},${y - 56} Q${cx + 20},${y - 36} ${cx + 30},${y + 4} M${cx},${y - 56} Q${cx - 20},${y - 36} ${cx - 30},${y + 4} M${cx + 4},${y - 54} Q${cx + 36},${y - 40} ${cx + 48},${y + 14} M${cx - 4},${y - 54} Q${cx - 36},${y - 40} ${cx - 48},${y + 14}`) +
+        shine(-44, 40),
     },
-    // 3. Tóc wolf: đỉnh rối, gáy dài hất ra hai bên
-    wolf: {
-      back: svgPath(`M${cx - rx - 8},${y - 6} C${cx - rx - 16},${y + 30} ${cx - rx - 14},${y + 56} ${cx - rx - 20},${y + 80}` +
-        jag([[cx - rx - 20, y + 80], [cx - rx - 2, y + 70], [cx - rx + 4, y + 86], [cx - 30, y + 72], [cx, y + 84], [cx + 30, y + 72], [cx + rx - 4, y + 86], [cx + rx + 2, y + 70], [cx + rx + 20, y + 80]], 0.1) +
-        ` C${cx + rx + 14},${y + 56} ${cx + rx + 16},${y + 30} ${cx + rx + 8},${y - 6} Z`, deep),
-      front: svgPath(cap(22, 4) + fringe([[60, 12], [50, -8], [42, 8], [32, -12], [24, 6], [14, -14], [6, 8], [-4, -16], [-12, 6], [-22, -12], [-32, 8], [-42, -8], [-52, 10], [-60, 12]], 22), color) +
-        [-1, 1].map((s) => svgPath(`M${cx + s * (rx + 8)},${y + 12} C${cx + s * (rx + 16)},${y + 36} ${cx + s * (rx + 14)},${y + 52} ${cx + s * (rx + 18)},${y + 64} L${cx + s * (rx + 4)},${y + 54} L${cx + s * (rx + 2)},${y + 64} L${cx + s * (rx - 6)},${y + 40} L${cx + s * (rx - 6)},${y + 16} Z`, color)).join("") +
-        lines(`M${cx - 2},${y - 56} Q${cx + 10},${y - 34} ${cx + 18},${y - 14} M${cx - 6},${y - 56} Q${cx - 14},${y - 36} ${cx - 18},${y - 14} M${cx + rx + 6},${y + 24} q6 18 8 36 M${cx - rx - 6},${y + 24} q-6 18 -8 36`) + shine(-42, 36),
+    // 3. Dựng gai: các mảng tóc nhọn chĩa ra mọi phía, mái nhọn rủ xuống trán
+    spiky: {
+      back: svgPath(`M${cx - rx - 8},${y - 6} C${cx - rx - 14},${y + 22} ${cx - rx - 8},${y + 40} ${cx - rx + 4},${y + 46} L${cx + rx - 4},${y + 46} C${cx + rx + 8},${y + 40} ${cx + rx + 14},${y + 22} ${cx + rx + 8},${y - 6} Z`, deep),
+      front: svgPath(spikes([[-rx - 6, 12], [-rx - 40, -4], [-rx - 4, -14], [-rx - 32, -44], [-rx + 2, -40], [-rx - 12, -78], [-30, -62], [-26, -100], [-8, -72], [6, -106], [16, -74], [36, -98], [38, -64], [rx + 14, -80], [rx - 2, -42], [rx + 36, -46], [rx + 4, -16], [rx + 42, -4], [rx + 6, 12],
+          [56, -4], [48, 24], [40, -6], [30, 22], [20, -10], [10, 24], [2, -12], [-8, 26], [-18, -10], [-28, 20], [-38, -6], [-48, 22], [-56, -4]]), color) +
+        lines(`M${cx - 10},${y - 40} L${cx - 22},${y - 86} M${cx + 8},${y - 42} L${cx + 6},${y - 94} M${cx + 26},${y - 38} L${cx + 34},${y - 84} M${cx - 30},${y - 30} L${cx - rx - 6},${y - 62} M${cx + 40},${y - 26} L${cx + rx + 10},${y - 64}`) +
+        [-1, 1].map((s) => svgPath(`M${cx + s * (rx + 2)},${y - 26} L${cx + s * (rx + 30)},${y - 42} L${cx + s * (rx + 8)},${y - 12} Z M${cx + s * (rx + 4)},${y - 2} L${cx + s * (rx + 34)},${y - 4} L${cx + s * (rx + 6)},${y + 8} Z`, shade(color, -0.2), `opacity=".5"`)).join("") +
+        shine(-50, 32),
     },
-    // 4. Tóc xoăn bồng
+    // 4. Xoăn ngắn: khối xoăn bồng trên đỉnh, lọn xoăn rủ trán và hai bên tai
     curly: {
       back: [[-1, 18], [-1, 42], [1, 18], [1, 42]].map(([s, dy]) => svgCircle(cx + s * (rx + 4), y + dy, 15, deep)).join(""),
       front: svgPath(cap(20, 4) + ` L${cx + rx - 4},${y - 4} L${cx - rx + 4},${y - 4} Z`, color) +
@@ -1446,15 +1447,15 @@ function hairSVG(b, style, color) {
           return svgCircle(cx + r * Math.cos(a), y - 4 + (b.hry + 10) * Math.sin(a), 17, color);
         }).join("") +
         [-44, -28, -12, 4, 20, 36].map((dx, i) => svgCircle(cx + dx + 4, y - 12 + (i % 2) * 4, 11, color)).join("") +
-        svgLine(`M${cx - 30},${y - 16} q5 6 10 0 M${cx - 2},${y - 14} q5 6 10 0 M${cx + 26},${y - 16} q5 6 10 0 M${cx - 44},${y - 40} q6 5 12 -1 M${cx + 30},${y - 44} q6 5 12 -1 M${cx - 10},${y - 60} q6 5 12 -1`, dark, 1.3, `opacity=".6"`) +
-        shine(-48, 30),
+        svgLine(`M${cx - 52},${y - 52} a7 7 0 1 1 8 8 M${cx - 18},${y - 72} a7 7 0 1 1 8 8 M${cx + 20},${y - 70} a7 7 0 1 1 8 8 M${cx + 46},${y - 46} a7 7 0 1 1 8 8 M${cx - 30},${y - 34} a6 6 0 1 1 7 7 M${cx + 6},${y - 40} a6 6 0 1 1 7 7 M${cx + 34},${y - 22} a6 6 0 1 1 7 7`, light, 2.2, `opacity=".75" stroke-linecap="round"`) +
+        svgLine(`M${cx - 30},${y - 16} q5 6 10 0 M${cx - 2},${y - 14} q5 6 10 0 M${cx + 26},${y - 16} q5 6 10 0`, dark, 1.3, `opacity=".6"`),
     },
   };
-  return styles[style] || styles.layer;
+  return styles[style] || styles.bob;
 }
 
 // Màu mống mắt theo màu tóc
-const IRIS_COLORS = ["#6A4C7E", "#8C5A3B", "#B07A3C", "#4E7DB0", "#C0607E", "#7A62B0"];
+const IRIS_COLORS = ["#6A4C7E", "#8C5A3B", "#B07A3C", "#4E7DB0", "#C0607E", "#7A62B0", "#C0404E", "#B8702C"];
 
 // Khuôn mặt chibi: mắt rất to, mi trên dày, 2 đốm sáng, lông mày ngắn trên cao, má hồng, miệng nhỏ
 function faceSVG(b, model, skin, x) {
@@ -1573,7 +1574,7 @@ function itemThumb(item, sex) {
 
 // ===== Trang trò chơi =====
 
-const DEFAULT_MODEL = { sex: "nu", skin: 1, hair: "layer", hairColor: 1 };
+const DEFAULT_MODEL = { sex: "nu", skin: 1, hair: "bob", hairColor: 1 };
 let gameTab = "all";
 let trying = {};           // món đang mặc thử (chưa lưu): { ô: id }; "" = cởi tạm (thử quần khi đang mặc váy liền)
 let confirming = null;     // nút đang chờ bấm lần 2: { key, timer }
