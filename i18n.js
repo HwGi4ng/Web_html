@@ -256,7 +256,6 @@ const TEXT = {
     zh: ({ n }) => `${n} 件商品`,
   },
   "shop.bestFirst": { vi: "bán chạy nhất xếp trước", en: "best sellers first", zh: "按销量排序" },
-  "card.sold":      { vi: "Đã bán {n}", en: "{n} sold", zh: "已售 {n}" },
   "filter.category": { vi: "Danh mục", en: "Category", zh: "分类" },
   "shop.results":   { vi: "Kết quả cho “{q}”", en: "Results for “{q}”", zh: "“{q}”的搜索结果" },
   "shop.noResult":  { vi: "Không tìm thấy sản phẩm phù hợp.", en: "No matching products found.", zh: "没有找到相关商品。" },

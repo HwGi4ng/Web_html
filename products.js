@@ -8,7 +8,7 @@
 //   category: mã danh mục (CATEGORIES trong script.js)
 //   price:    giá gốc, đồng
 //   isNew:    true = có nhãn "Mới" và hiện ở "Hàng mới về"
-//   sold:     số đã bán: trang Sản phẩm (#san-pham) xếp món bán chạy lên đầu; bỏ trường này = 0
+//   sold:     số đã bán (không hiện cho khách): trang Sản phẩm (#san-pham) xếp món bán chạy lên đầu; bỏ trường này = 0
 //   color:    mã màu (COLORS trong script.js)
 //   kind:     loại ("kind.<mã>" trong i18n.js, hoặc tên loại tự đặt)
 //   sizes:    các size; bỏ trường này = sản phẩm không có size

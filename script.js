@@ -552,8 +552,7 @@ function renderFilters() {
 
 // badge: nhãn nhỏ nằm trên ảnh (trang voucher: số tiền được giảm / cần mua thêm)
 // deal: giá sau voucher hiện trên thẻ (mặc định: mã giảm nhiều nhất; trang voucher: mã đang xem)
-// showSold: hiện số đã bán (trang Sản phẩm)
-function productCard(p, badge = "", deal = voucherDeal(p), showSold = false) {
+function productCard(p, badge = "", deal = voucherDeal(p)) {
   const name = escapeHTML(pName(p));
   return `
     <article class="product-card">
@@ -563,17 +562,10 @@ function productCard(p, badge = "", deal = voucherDeal(p), showSold = false) {
         <img src="${productImage(p)}" alt="${escapeHTML(pAlt(p))}" loading="lazy" width="400" height="400">
         <span class="name">${name}${p.isNew ? `<span class="tag">${t("card.new")}</span>` : ""}</span>
         <span class="price${deal ? " has-deal" : ""}">${priceHTML(p, deal)}</span>
-        ${showSold ? `<span class="sold">${t("card.sold", { n: formatCount(p.sold || 0) })}</span>` : ""}
       </a>
       <button class="add-to-cart" data-id="${p.id}" aria-label="${t("card.add", { name })}">+</button>
       ${sellerTools(p)}
     </article>`;
-}
-
-// Số lớn viết gọn: 1846 -> "1,8k" (tiếng Việt) / "1.8k"
-function formatCount(n) {
-  if (n < 1000) return String(n);
-  return (Math.floor(n / 100) / 10).toLocaleString(LANGUAGES[lang].locale) + "k";
 }
 
 // Nút "Sửa" trên thẻ và ở trang chi tiết: chỉ có khi người bán đã đăng nhập (admin.js gán lại hàm này)
@@ -610,7 +602,7 @@ function renderProducts() {
   const all = currentCategory === ALL_PRODUCTS && !keyword;
   if (all) list.sort((a, b) => (b.sold || 0) - (a.sold || 0));
   shopCount.textContent = t("shop.count", { n: list.length }) + (all ? " · " + t("shop.bestFirst") : "");
-  grid.innerHTML = list.map((p) => productCard(p, "", voucherDeal(p), all)).join("");
+  grid.innerHTML = list.map((p) => productCard(p)).join("");
   noResult.hidden = list.length > 0;
 }
 

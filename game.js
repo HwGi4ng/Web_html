@@ -382,22 +382,24 @@ function limb(P0, P1, widths, t0, t1, e = 0) {
   return [...ts.map((t) => at(t, 1)), ...ts.reverse().map((t) => at(t, -1))].join(" ");
 }
 
-// Số đo cơ thể theo giới tính
+// Số đo cơ thể theo giới tính. Kiểu anime: đầu tròn to, mắt to, người thon, chân dài (khoảng 4,5 đầu)
 function figure(sex) {
   const f = sex === "nu";
   const b = {
     sex, cx: 120,
-    hy: 70, hrx: 26, hry: 30,               // đầu
-    nw: f ? 7.5 : 9.5, neckTop: 92,          // cổ
-    shY: 130, waY: 216, hipY: 256, crotchY: 292, ankleY: 430, soleY: 450,
-    sh: f ? 39 : 46, wa: f ? 27 : 34, hp: f ? 40 : 38,
-    legX: f ? 16.5 : 18, thigh: f ? 18.5 : 19, knee: f ? 11 : 12, ankle: f ? 7 : 8,
-    armW: f ? 7.5 : 9, wristW: f ? 5 : 6, hand: f ? 7.5 : 8.5,
+    hy: 80, hrx: 44, hry: 46,               // đầu: tâm, bán kính ngang / dọc; cằm ở hy + 48
+    eyeX: 18, eyeY: 95,                      // tâm 2 mắt: cx ± eyeX
+    hairTop: 24,                             // đỉnh tóc: mũ đội lên đây
+    nw: f ? 6.5 : 8, neckTop: 118,           // cổ
+    shY: 144, waY: 214, hipY: 248, crotchY: 278, ankleY: 432, soleY: 452,
+    sh: f ? 29 : 34, wa: f ? 20 : 25, hp: f ? 29 : 28,
+    legX: f ? 12 : 13, thigh: f ? 13.5 : 14, knee: f ? 8.5 : 9.5, ankle: f ? 5.5 : 6.5,
+    armW: f ? 5.6 : 6.8, wristW: f ? 4 : 5, hand: f ? 6 : 7,
   };
-  b.S = (s) => [b.cx + s * (b.sh - 7), b.shY + 8];       // khớp vai (s: -1 trái, 1 phải)
-  b.W = (s) => [b.cx + s * (b.sh + 11), 288];            // cổ tay
+  b.S = (s) => [b.cx + s * (b.sh - 5), b.shY + 6];       // khớp vai (s: -1 trái, 1 phải)
+  b.W = (s) => [b.cx + s * (b.sh + 8), 272];             // cổ tay
   b.H = (s) => [b.cx + s * b.legX, b.hipY - 4];           // gốc chân
-  b.A = (s) => [b.cx + s * (b.legX - 3), b.ankleY];       // mắt cá chân
+  b.A = (s) => [b.cx + s * (b.legX - 2.5), b.ankleY];     // mắt cá chân
   b.arm = (s, t0 = 0, t1 = 1, e = 0) => limb(b.S(s), b.W(s), [[0, b.armW], [1, b.wristW]], t0, t1, e);
   b.leg = (s, t0 = 0, t1 = 1, e = 0) => limb(b.H(s), b.A(s), [[0, b.thigh], [0.6, b.knee], [1, b.ankle]], t0, t1, e);
   b.point = (P0, P1, t) => [P0[0] + (P1[0] - P0[0]) * t, P0[1] + (P1[1] - P0[1]) * t];
@@ -414,6 +416,30 @@ function figure(sex) {
   return b;
 }
 
+// Trộn 2 màu hex: t = 0 -> a, t = 1 -> c
+function mixColor(a, c, t) {
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const A = rgb(a), C = rgb(c);
+  return "#" + A.map((v, i) => Math.round(v + (C[i] - v) * t).toString(16).padStart(2, "0")).join("");
+}
+
+// Nét viền và bóng kiểu anime: viền nâu tím mảnh quanh từng lớp, bóng tím mềm ở mép phải / mép dưới
+const GAME_INK = "#4B3442";
+function inkFilter(x) {
+  const id = "gi" + ++patternSeq;
+  x.defs.push(`<filter id="${id}" filterUnits="userSpaceOnUse" x="-20" y="-20" width="280" height="510" color-interpolation-filters="sRGB">` +
+    `<feOffset in="SourceAlpha" dx="-6" dy="-5" result="lit"/>` +
+    `<feComposite in="SourceAlpha" in2="lit" operator="out" result="rim"/>` +
+    `<feGaussianBlur in="rim" stdDeviation="2.4" result="soft"/>` +
+    `<feComposite in="soft" in2="SourceAlpha" operator="in" result="inside"/>` +
+    `<feFlood flood-color="#6E4C93" flood-opacity=".32"/>` +
+    `<feComposite in2="inside" operator="in" result="shade"/>` +
+    `<feMorphology in="SourceAlpha" operator="dilate" radius="1.25" result="fat"/>` +
+    `<feFlood flood-color="${GAME_INK}"/>` +
+    `<feComposite in2="fat" operator="in" result="ink"/>` +
+    `<feMerge><feMergeNode in="ink"/><feMergeNode in="SourceGraphic"/><feMergeNode in="shade"/></feMerge></filter>`);
+  return id;
+}
 // Màu đậm / nhạt hơn: amount âm = tối đi, dương = sáng lên
 function shade(hex, amount) {
   const n = parseInt(hex.slice(1), 16);
@@ -515,18 +541,18 @@ const cuffs = (b, fill, t0, t1, e) => svgPoly(b.arm(-1, t0, t1, e), fill) + svgP
 const STYLES = {
   // ----- Áo -----
   tee: {
-    crop: "40 96 160 200",
+    crop: "69 130 103 136",
     draw: (b, [c]) => sleeves(b, c, 0.3, 4) + svgPath(torsoPath(b, b.hipY + 10, { e: 2 }), c) + crewLine(b, shade(c, -0.18)) +
       cuffs(b, shade(c, -0.08), 0.26, 0.3, 4.2),
   },
   tank: {
-    crop: "40 96 160 200",
+    crop: "78 130 84 134",
     draw: (b, [c]) => svgPath(torsoPath(b, b.hipY + 8, { e: 1, neck: "scoop", depth: 26, inset: 13, wide: 3 }), c) +
       svgLine(`M${b.cx - b.sh + 16},${b.shY - 4} Q${b.cx - b.sh + 6},${b.shY + 24} ${b.cx - b.side(b.shY + 40) - 1},${b.shY + 40}`, shade(c, 0.25), 1.2) +
       svgLine(`M${b.cx + b.sh - 16},${b.shY - 4} Q${b.cx + b.sh - 6},${b.shY + 24} ${b.cx + b.side(b.shY + 40) + 1},${b.shY + 40}`, shade(c, 0.25), 1.2),
   },
   shirt: {
-    crop: "40 96 160 210",
+    crop: "61 130 117 147",
     draw: (b, [c, kind, c2], x) => {
       const fill = kind ? makePattern(x, kind, c, c2) : c;
       const dark = shade(c, -0.25), cx = b.cx, top = b.shY - 6;
@@ -539,7 +565,7 @@ const STYLES = {
     },
   },
   sweater: {
-    crop: "40 96 160 210",
+    crop: "60 130 119 149",
     draw: (b, [c]) => {
       const rib = shade(c, -0.12), ys = b.hipY + 12;
       return sleeves(b, c, 0.98, 5) + cuffs(b, rib, 0.86, 0.98, 4.4) +
@@ -550,7 +576,7 @@ const STYLES = {
     },
   },
   hoodie: {
-    crop: "30 70 180 240",
+    crop: "59 110 121 169",
     draw: (b, [c]) => {
       const dark = shade(c, -0.16), ys = b.hipY + 14, cx = b.cx;
       // mũ áo nằm sau gáy, chữ V ở giữa để thấy cổ
@@ -564,7 +590,7 @@ const STYLES = {
   },
   dress: {
     full: true,
-    crop: "20 96 200 300",
+    crop: "44 122 152 272",
     draw: (b, [c, flower, center], x) => {
       const fill = makePattern(x, "floral", c, flower, center), cx = b.cx, y0 = b.waY + 2, hem = 372;
       const skirt = `M${round1(cx - b.side(y0) - 2)},${y0} C${round1(cx - b.side(y0) - 12)},${y0 + 60} ${cx - 62},${hem - 40} ${cx - 68},${hem} Q${cx},${hem + 14} ${cx + 68},${hem} C${cx + 62},${hem - 40} ${round1(cx + b.side(y0) + 12)},${y0 + 60} ${round1(cx + b.side(y0) + 2)},${y0} Z`;
@@ -576,7 +602,7 @@ const STYLES = {
   },
   gown: {
     full: true,
-    crop: "4 96 232 370",
+    crop: "6 150 228 319",
     draw: (b, [c, gold], x) => {
       const cx = b.cx, y0 = b.shY + 14, wy = b.waY, hem = 456;
       const sheen = makeGradient(x, [[0, shade(c, -0.15)], [0.45, shade(c, 0.18)], [1, shade(c, -0.2)]]);
@@ -594,7 +620,7 @@ const STYLES = {
 
   // ----- Áo khoác -----
   denim: {
-    crop: "30 96 180 210",
+    crop: "60 130 121 148",
     draw: (b, [c]) => {
       const dark = shade(c, -0.22), stitch = "#E0B35A", y1 = b.hipY + 6, cx = b.cx, top = b.shY - 6;
       let s = sleeves(b, c, 0.97, 5.5) + cuffs(b, dark, 0.88, 0.97, 5.8);
@@ -609,7 +635,7 @@ const STYLES = {
     },
   },
   trench: {
-    crop: "10 96 220 290",
+    crop: "54 130 132 246",
     draw: (b, [c]) => {
       const dark = shade(c, -0.2), y1 = 368, cx = b.cx, top = b.shY - 6;
       let s = sleeves(b, c, 0.97, 6) + cuffs(b, dark, 0.84, 0.88, 6.2);
@@ -625,7 +651,7 @@ const STYLES = {
     },
   },
   cape: {
-    crop: "0 90 240 370",
+    crop: "16 128 208 335",
     back: (b, [c]) => svgPath(`M${b.cx - b.sh - 4},${b.shY - 2} C${b.cx - b.sh - 30},${b.shY + 80} ${b.cx - 90},${b.soleY - 60} ${b.cx - 96},${b.soleY - 2} Q${b.cx},${b.soleY + 8} ${b.cx + 96},${b.soleY - 2} C${b.cx + 90},${b.soleY - 60} ${b.cx + b.sh + 30},${b.shY + 80} ${b.cx + b.sh + 4},${b.shY - 2} Z`, shade(c, -0.18)),
     draw: (b, [c], x) => {
       const fur = makePattern(x, "ermine", "#FBFAF6", "#1E1E1E"), cx = b.cx, top = b.shY - 6;
@@ -636,7 +662,7 @@ const STYLES = {
     },
   },
   tailcoat: {
-    crop: "20 96 200 300",
+    crop: "61 130 118 258",
     back: (b, [c]) => [-1, 1].map((s) => svgPath(`M${b.cx + s * 4},${b.waY} L${b.cx + s * (b.side(b.waY) + 6)},${b.waY} L${b.cx + s * (b.hp + 14)},${b.kneeY || 372} L${b.cx + s * 10},${380} Z`, shade(c, -0.1))).join(""),
     draw: (b, [c]) => {
       const satin = shade(c, 0.22), cx = b.cx, top = b.shY - 6;
@@ -649,7 +675,7 @@ const STYLES = {
     },
   },
   poncho: {
-    crop: "20 96 200 230",
+    crop: "44 130 152 210",
     draw: (b, [c], x) => {
       const fill = makePattern(x, "crochet", c, shade(c, -0.18)), cx = b.cx, top = b.shY - 6, edge = b.sh + 34;
       const shape = `M${cx - b.nw - 6},${top} C${cx - b.sh},${top} ${cx - edge + 6},${b.shY + 60} ${cx - edge},${b.shY + 112} L${cx - edge + 16},${b.shY + 124} L${cx},${b.shY + 176} L${cx + edge - 16},${b.shY + 124} L${cx + edge},${b.shY + 112} C${cx + edge - 6},${b.shY + 60} ${cx + b.sh},${top} ${cx + b.nw + 6},${top} L${cx},${top + 26} Z`;
@@ -665,7 +691,7 @@ const STYLES = {
     },
   },
   biker: {
-    crop: "30 96 180 200",
+    crop: "61 130 118 147",
     draw: (b, [c]) => {
       const hi = shade(c, 0.28), silver = "#C9CDD2", y1 = b.hipY + 2, cx = b.cx, top = b.shY - 6;
       let s = sleeves(b, c, 0.97, 4.5) + svgPath(torsoPath(b, y1, { e: 4, neck: "v", depth: 30 }), c);
@@ -679,7 +705,7 @@ const STYLES = {
     },
   },
   bomber: {
-    crop: "30 96 180 200",
+    crop: "58 130 123 149",
     draw: (b, [c]) => {
       const rib = shade(c, -0.3), y1 = b.hipY + 4, cx = b.cx;
       return sleeves(b, c, 0.98, 7) + cuffs(b, rib, 0.88, 0.98, 5) +
@@ -691,7 +717,7 @@ const STYLES = {
     },
   },
   blazer: {
-    crop: "30 96 180 220",
+    crop: "61 130 118 148",
     draw: (b, [c]) => {
       const dark = shade(c, 0.18), y1 = b.hipY + 22, cx = b.cx, top = b.shY - 6;
       let s = sleeves(b, c, 0.97, 4.5);
@@ -704,7 +730,7 @@ const STYLES = {
     },
   },
   kimono: {
-    crop: "10 96 220 250",
+    crop: "40 122 160 222",
     draw: (b, [c], x) => {
       const fill = makePattern(x, "bigfloral", c, "#F2C9C0", "#F2C14E"), band = "#2A1A1A", y1 = 330, cx = b.cx, top = b.shY - 6;
       const bell = (s) => svgPoly(limb(b.S(s), b.W(s), [[0, b.armW + 6], [1, b.armW + 22]], 0, 0.78, 0), fill);
@@ -719,7 +745,7 @@ const STYLES = {
 
   // ----- Quần, chân váy -----
   pants: {
-    crop: "52 196 136 250",
+    crop: "78 208 84 230",
     draw: (b, [c]) => {
       const dark = shade(c, -0.2);
       return trousers(b, c, 0.99, 3.5) + `<rect x="${round1(b.cx - b.side(b.waY + 4) - 2)}" y="${b.waY + 2}" width="${round1(2 * (b.side(b.waY + 4) + 2))}" height="8" rx="2" fill="${dark}"/>` +
@@ -728,7 +754,7 @@ const STYLES = {
     },
   },
   jeans: {
-    crop: "52 196 136 250",
+    crop: "78 208 84 230",
     draw: (b, [c]) => {
       const stitch = "#E0B35A", cx = b.cx;
       return trousers(b, c, 0.99, 3.5) + `<rect x="${round1(cx - b.side(b.waY + 4) - 2)}" y="${b.waY + 2}" width="${round1(2 * (b.side(b.waY + 4) + 2))}" height="8" rx="2" fill="${shade(c, -0.12)}"/>` +
@@ -738,7 +764,7 @@ const STYLES = {
     },
   },
   jogger: {
-    crop: "52 196 136 250",
+    crop: "78 207 84 231",
     draw: (b, [c]) => {
       const rib = shade(c, -0.16), cx = b.cx;
       return trousers(b, c, 0.93, 4.5) + svgPoly(b.leg(-1, 0.9, 0.99, 2), rib) + svgPoly(b.leg(1, 0.9, 0.99, 2), rib) +
@@ -747,12 +773,12 @@ const STYLES = {
     },
   },
   shorts: {
-    crop: "52 196 136 140",
+    crop: "78 208 84 108",
     draw: (b, [c]) => trousers(b, c, 0.34, 5) + `<rect x="${round1(b.cx - b.side(b.waY + 4) - 2)}" y="${b.waY + 2}" width="${round1(2 * (b.side(b.waY + 4) + 2))}" height="8" rx="2" fill="${shade(c, -0.18)}"/>` +
       svgLine(`M${b.cx},${b.waY + 10} l0 22`, shade(c, -0.2), 1.2),
   },
   skirtPleat: {
-    crop: "40 196 160 150",
+    crop: "52 206 136 128",
     draw: (b, [c, c2], x) => {
       const fill = makePattern(x, "plaid", c, c2, "#F2E6C9"), cx = b.cx, y0 = b.waY + 3, hem = 326, wt = b.side(y0) + 1.5;
       let s = svgPath(`M${round1(cx - wt)},${y0} L${cx - 60},${hem} L${cx + 60},${hem} L${round1(cx + wt)},${y0} Z`, fill);
@@ -761,7 +787,7 @@ const STYLES = {
     },
   },
   skirtLong: {
-    crop: "36 196 168 250",
+    crop: "50 206 140 234",
     draw: (b, [c], x) => {
       const sheen = makeGradient(x, [[0, shade(c, -0.15)], [0.35, shade(c, 0.22)], [0.6, c], [1, shade(c, -0.2)]]), cx = b.cx, y0 = b.waY + 3, hem = 428, wt = b.side(y0) + 1.5;
       return svgPath(`M${round1(cx - wt)},${y0} C${round1(cx - wt - 10)},${y0 + 80} ${cx - 56},${hem - 60} ${cx - 62},${hem} Q${cx},${hem + 8} ${cx + 62},${hem} C${cx + 56},${hem - 60} ${round1(cx + wt + 10)},${y0 + 80} ${round1(cx + wt)},${y0} Z`, sheen) +
@@ -772,7 +798,7 @@ const STYLES = {
 
   // ----- Giày -----
   sneaker: {
-    crop: "62 396 116 64",
+    crop: "78 409 84 63",
     draw: (b, [c, accent]) => [-1, 1].map((s) => {
       const x = footX(b, s);
       return svgPath(footPath(b, s, { e: 2, up: 4 }), c, `stroke="${shade(c, -0.25)}" stroke-width=".8"`) +
@@ -781,7 +807,7 @@ const STYLES = {
     }).join(""),
   },
   chunky: {
-    crop: "62 392 116 68",
+    crop: "78 409 84 63",
     draw: (b, [c]) => [-1, 1].map((s) => {
       const x = footX(b, s);
       return svgPath(footPath(b, s, { e: 3, up: 6, down: -4 }), c, `stroke="#9A9A96" stroke-width=".8"`) +
@@ -791,13 +817,13 @@ const STYLES = {
     }).join(""),
   },
   boots: {
-    crop: "58 330 124 130",
+    crop: "78 341 84 120",
     draw: (b, [c]) => [-1, 1].map((s) => svgPoly(b.leg(s, 0.56, 1, 3), c) + svgPath(footPath(b, s, { e: 2, up: 2 }), c) +
       svgLine(`M${round1(b.point(b.H(s), b.A(s), 0.58)[0] - 15)},${round1(b.point(b.H(s), b.A(s), 0.58)[1])} l30 0`, shade(c, 0.25), 1.4) +
       `<rect x="${round1(footX(b, s) - 13)}" y="${b.soleY - 3}" width="26" height="4" rx="2" fill="${shade(c, 0.15)}"/>`).join(""),
   },
   chelsea: {
-    crop: "60 380 120 80",
+    crop: "78 398 84 64",
     draw: (b, [c]) => [-1, 1].map((s) => {
       const [x, y] = b.point(b.H(s), b.A(s), 0.86);
       return svgPoly(b.leg(s, 0.86, 1, 3), c) + svgPath(footPath(b, s, { e: 2, up: 2 }), c) +
@@ -806,7 +832,7 @@ const STYLES = {
     }).join(""),
   },
   heels: {
-    crop: "62 396 116 64",
+    crop: "78 412 84 63",
     draw: (b, [c]) => [-1, 1].map((s) => {
       const x = footX(b, s);
       return svgPath(`M${round1(x - 8)},${b.ankleY + 4} Q${round1(x - 11)},${b.soleY - 4} ${round1(x)},${b.soleY + 2} Q${round1(x + 11)},${b.soleY - 4} ${round1(x + 8)},${b.ankleY + 4} Z`, c) +
@@ -816,91 +842,95 @@ const STYLES = {
 
   // ----- Mũ -----
   beanie: {
-    crop: "64 4 112 96",
+    crop: "58 -6 124 86",
     draw: (b, [c]) => {
-      const cx = b.cx, y = b.hy - b.hry + 14;
-      return `<circle cx="${cx}" cy="${y - 34}" r="8" fill="${shade(c, 0.2)}"/>` +
-        svgPath(`M${cx - b.hrx - 3},${y} C${cx - b.hrx - 3},${y - 44} ${cx + b.hrx + 3},${y - 44} ${cx + b.hrx + 3},${y} Z`, c) +
-        `<rect x="${cx - b.hrx - 5}" y="${y - 6}" width="${2 * b.hrx + 10}" height="13" rx="5" fill="${shade(c, -0.12)}"/>` +
-        svgLine(`M${cx - 16},${y - 4} l0 9 M${cx - 6},${y - 4} l0 9 M${cx + 6},${y - 4} l0 9 M${cx + 16},${y - 4} l0 9`, shade(c, -0.28), 1);
+      const cx = b.cx, y = b.hy - 16, w = b.hrx + 8, top = b.hairTop - 34;
+      return `<circle cx="${cx}" cy="${b.hairTop - 13}" r="9" fill="${shade(c, 0.2)}"/>` +
+        svgPath(`M${cx - w},${y} C${cx - w},${top} ${cx + w},${top} ${cx + w},${y} Z`, c) +
+        svgLine(`M${cx - 20},${y - 10} Q${cx - 18},${y - 34} ${cx - 8},${y - 48} M${cx + 18},${y - 10} Q${cx + 16},${y - 34} ${cx + 8},${y - 48}`, shade(c, -0.18), 1.2) +
+        `<rect x="${cx - w - 2}" y="${y - 8}" width="${2 * w + 4}" height="16" rx="7" fill="${shade(c, -0.1)}"/>` +
+        svgLine([-36, -24, -12, 0, 12, 24, 36].map((dx) => `M${cx + dx},${y - 5} l0 10`).join(" "), shade(c, -0.3), 1.1);
     },
   },
   crown: {
-    crop: "64 0 112 90",
+    crop: "78 -11 84 63",
     draw: (b, [c]) => {
-      const cx = b.cx, y = b.hy - b.hry + 6, w = b.hrx - 2, dark = shade(c, -0.35);
-      return svgPath(`M${cx - w},${y} L${cx - w - 3},${y - 26} L${cx - w / 2},${y - 12} L${cx},${y - 32} L${cx + w / 2},${y - 12} L${cx + w + 3},${y - 26} L${cx + w},${y} Z`, c, `stroke="${dark}" stroke-width="1.2" stroke-linejoin="round"`) +
-        `<rect x="${cx - w - 1}" y="${y - 6}" width="${2 * w + 2}" height="8" rx="2" fill="${shade(c, -0.12)}" stroke="${dark}" stroke-width="1"/>` +
+      const cx = b.cx, y = b.hairTop + 12, w = 26, dark = shade(c, -0.35);
+      return svgPath(`M${cx - w},${y} L${cx - w - 3},${y - 24} L${cx - w / 2},${y - 11} L${cx},${y - 30} L${cx + w / 2},${y - 11} L${cx + w + 3},${y - 24} L${cx + w},${y} Z`, c, `stroke="${dark}" stroke-width="1" stroke-linejoin="round"`) +
+        `<rect x="${cx - w - 1}" y="${y - 6}" width="${2 * w + 2}" height="8" rx="2" fill="${shade(c, -0.12)}"/>` +
         `<circle cx="${cx}" cy="${y - 2}" r="3" fill="#C8323C"/><circle cx="${cx - w + 6}" cy="${y - 2}" r="2.2" fill="#3D5BA8"/><circle cx="${cx + w - 6}" cy="${y - 2}" r="2.2" fill="#3D5BA8"/>` +
-        `<circle cx="${cx}" cy="${y - 32}" r="2.6" fill="#FFFFFF"/><circle cx="${cx - w - 3}" cy="${y - 26}" r="2.2" fill="#FFFFFF"/><circle cx="${cx + w + 3}" cy="${y - 26}" r="2.2" fill="#FFFFFF"/>`;
+        `<circle cx="${cx}" cy="${y - 30}" r="2.6" fill="#FFFFFF"/><circle cx="${cx - w - 3}" cy="${y - 24}" r="2.2" fill="#FFFFFF"/><circle cx="${cx + w + 3}" cy="${y - 24}" r="2.2" fill="#FFFFFF"/>` +
+        svgLine(`M${cx - w + 4},${y - 14} l3 -6`, "#FFFFFF", 1.6, `opacity=".7"`);
     },
   },
   beret: {
-    crop: "60 6 120 90",
+    crop: "60 7 136 66",
     draw: (b, [c]) => {
-      const cx = b.cx, y = b.hy - b.hry + 6;
-      return `<ellipse cx="${cx + 6}" cy="${y}" rx="${b.hrx + 11}" ry="13" fill="${c}" transform="rotate(-9 ${cx + 6} ${y})"/>` +
-        svgLine(`M${cx - b.hrx + 2},${y + 8} Q${cx},${y + 14} ${cx + b.hrx + 4},${y + 4}`, shade(c, -0.25), 2.4) +
-        svgLine(`M${cx + 4},${y - 12} l2 -6`, shade(c, -0.2), 2.4);
+      const cx = b.cx, y = b.hairTop + 16;
+      return `<ellipse cx="${cx + 8}" cy="${y}" rx="${b.hrx + 14}" ry="16" fill="${c}" transform="rotate(-9 ${cx + 8} ${y})"/>` +
+        svgLine(`M${cx - b.hrx},${y + 12} Q${cx},${y + 18} ${cx + b.hrx + 6},${y + 6}`, shade(c, -0.25), 3) +
+        svgLine(`M${cx + 6},${y - 15} l2 -7`, shade(c, -0.2), 2.6) +
+        svgLine(`M${cx - 24},${y - 4} Q${cx},${y - 14} ${cx + 30},${y - 10}`, shade(c, 0.3), 2, `opacity=".6"`);
     },
   },
   fedora: {
-    crop: "52 4 136 96",
+    crop: "44 6 152 65",
     draw: (b, [c]) => {
-      const cx = b.cx, y = b.hy - b.hry + 12;
-      return `<ellipse cx="${cx}" cy="${y}" rx="${b.hrx + 22}" ry="8" fill="${shade(c, -0.1)}"/>` +
-        svgPath(`M${cx - b.hrx + 2},${y} L${cx - b.hrx + 5},${y - 30} Q${cx},${y - 38} ${cx + b.hrx - 5},${y - 30} L${cx + b.hrx - 2},${y} Z`, c) +
-        svgLine(`M${cx - 8},${y - 34} q8 8 16 0`, shade(c, -0.3), 1.4) +
-        `<rect x="${cx - b.hrx + 3}" y="${y - 10}" width="${2 * b.hrx - 6}" height="7" fill="#2A2522"/>`;
+      const cx = b.cx, y = b.hy - 26;
+      return `<ellipse cx="${cx}" cy="${y}" rx="${b.hrx + 24}" ry="9" fill="${shade(c, -0.1)}"/>` +
+        svgPath(`M${cx - b.hrx + 4},${y} L${cx - b.hrx + 8},${y - 34} Q${cx},${y - 44} ${cx + b.hrx - 8},${y - 34} L${cx + b.hrx - 4},${y} Z`, c) +
+        svgLine(`M${cx - 9},${y - 40} q9 9 18 0`, shade(c, -0.3), 1.4) +
+        `<rect x="${cx - b.hrx + 5}" y="${y - 11}" width="${2 * b.hrx - 10}" height="8" fill="#2A2522"/>`;
     },
   },
   cap: {
-    crop: "60 6 120 96",
+    crop: "58 4 124 74",
     draw: (b, [c]) => {
-      const cx = b.cx, y = b.hy - b.hry + 16;
-      return svgPath(`M${cx - b.hrx - 2},${y} C${cx - b.hrx - 2},${y - 40} ${cx + b.hrx + 2},${y - 40} ${cx + b.hrx + 2},${y} Z`, c) +
-        svgPath(`M${cx - b.hrx - 4},${y - 2} Q${cx},${y + 14} ${cx + b.hrx + 4},${y - 2} Q${cx},${y + 4} ${cx - b.hrx - 4},${y - 2} Z`, shade(c, -0.2)) +
-        `<circle cx="${cx}" cy="${y - 30}" r="2.6" fill="${shade(c, -0.25)}"/>` + svgLine(`M${cx},${y - 29} L${cx},${y - 2}`, shade(c, -0.15), 1);
+      const cx = b.cx, y = b.hy - 18, w = b.hrx + 7;
+      return svgPath(`M${cx - w},${y} C${cx - w},-2 ${cx + w},-2 ${cx + w},${y} Z`, c) +
+        svgPath(`M${cx - w - 3},${y - 2} Q${cx},${y + 17} ${cx + w + 3},${y - 2} Q${cx},${y + 5} ${cx - w - 3},${y - 2} Z`, shade(c, -0.2)) +
+        `<circle cx="${cx}" cy="15" r="3" fill="${shade(c, -0.25)}"/>` + svgLine(`M${cx},17 L${cx},${y - 2} M${cx - 26},${y - 4} Q${cx - 30},${y - 30} ${cx - 2},16 M${cx + 26},${y - 4} Q${cx + 30},${y - 30} ${cx + 2},16`, shade(c, -0.15), 1.1);
     },
   },
 
-  // ----- Kính -----
+  // ----- Kính (giữa 2 mắt) -----
   roundGlasses: {
-    crop: "84 48 72 44",
+    crop: "68 64 104 63",
     draw: (b, [c]) => {
-      const y = b.hy + 5, cx = b.cx;
-      return [-1, 1].map((s) => `<circle cx="${cx + s * 11}" cy="${y}" r="8.5" fill="#2B2B2B" fill-opacity=".85" stroke="${c}" stroke-width="1.8"/>`).join("") +
-        svgLine(`M${cx - 3},${y - 2} q3 -3 6 0 M${cx - 19.5},${y - 1} L${cx - b.hrx},${y - 3} M${cx + 19.5},${y - 1} L${cx + b.hrx},${y - 3}`, c, 1.6) +
-        `<circle cx="${cx - 14}" cy="${y - 3}" r="1.6" fill="#fff" opacity=".7"/><circle cx="${cx + 8}" cy="${y - 3}" r="1.6" fill="#fff" opacity=".7"/>`;
+      const y = b.eyeY, cx = b.cx, ex = b.eyeX;
+      return [-1, 1].map((s) => `<circle cx="${cx + s * ex}" cy="${y}" r="11" fill="#2B2B2B" fill-opacity=".85" stroke="${c}" stroke-width="2"/>`).join("") +
+        svgLine(`M${cx - 7},${y - 3} q7 -4 14 0 M${cx - ex - 11},${y - 2} L${cx - b.hrx},${y - 5} M${cx + ex + 11},${y - 2} L${cx + b.hrx},${y - 5}`, c, 1.8) +
+        `<circle cx="${cx - ex - 4}" cy="${y - 4}" r="2.2" fill="#fff" opacity=".7"/><circle cx="${cx + ex - 4}" cy="${y - 4}" r="2.2" fill="#fff" opacity=".7"/>`;
     },
   },
   catGlasses: {
-    crop: "84 48 72 44",
+    crop: "78 62 84 63",
     draw: (b, [c]) => {
-      const y = b.hy + 5, cx = b.cx;
-      return [-1, 1].map((s) => svgPath(`M${cx + s * 3},${y - 4} Q${cx + s * 12},${y - 8} ${cx + s * 22},${y - 9} Q${cx + s * 20},${y + 8} ${cx + s * 11},${y + 7} Q${cx + s * 3},${y + 6} ${cx + s * 3},${y - 4} Z`, "#2B2B2B", `fill-opacity=".85" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"`)).join("") +
-        svgLine(`M${cx - 3},${y - 3} l6 0`, c, 1.8);
+      const y = b.eyeY, cx = b.cx;
+      return [-1, 1].map((s) => svgPath(`M${cx + s * 5},${y - 6} Q${cx + s * 16},${y - 11} ${cx + s * 31},${y - 13} Q${cx + s * 28},${y + 10} ${cx + s * 17},${y + 10} Q${cx + s * 5},${y + 9} ${cx + s * 5},${y - 6} Z`, "#2B2B2B", `fill-opacity=".88" stroke="${c}" stroke-width="2.4" stroke-linejoin="round"`)).join("") +
+        svgLine(`M${cx - 5},${y - 5} l10 0`, c, 2) +
+        `<circle cx="${cx - 12}" cy="${y - 4}" r="2" fill="#fff" opacity=".6"/><circle cx="${cx + 22}" cy="${y - 5}" r="2" fill="#fff" opacity=".6"/>`;
     },
   },
   starGlasses: {
-    crop: "80 44 80 50",
+    crop: "78 63 84 63",
     draw: (b, [c]) => {
-      const y = b.hy + 5, cx = b.cx;
+      const y = b.eyeY, cx = b.cx;
       const star = (sx) => {
         const pts = [];
         for (let i = 0; i < 10; i++) {
-          const r = i % 2 ? 4.4 : 10.5, a = -Math.PI / 2 + (i * Math.PI) / 5;
-          pts.push(`${round1(sx + r * Math.cos(a))},${round1(y + r * Math.sin(a))}`);
+          const r = i % 2 ? 6 : 14, a = -Math.PI / 2 + (i * Math.PI) / 5;
+          pts.push(`${round1(sx + r * Math.cos(a))},${round1(y + 1 + r * Math.sin(a))}`);
         }
-        return `<polygon points="${pts.join(" ")}" fill="#FFD3E6" fill-opacity=".75" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`;
+        return `<polygon points="${pts.join(" ")}" fill="#FFD3E6" fill-opacity=".75" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/>`;
       };
-      return star(cx - 12) + star(cx + 12) + svgLine(`M${cx - 3},${y - 1} l6 0`, c, 1.8);
+      return star(cx - b.eyeX) + star(cx + b.eyeX) + svgLine(`M${cx - 5},${y - 1} l10 0`, c, 2);
     },
   },
 
   // ----- Cổ -----
   bowtie: {
-    crop: "84 104 72 50",
+    crop: "78 111 84 63",
     draw: (b, [c]) => {
       const cx = b.cx, y = b.shY - 2;
       return svgPath(`M${cx},${y} L${cx - 15},${y - 8} L${cx - 15},${y + 8} Z M${cx},${y} L${cx + 15},${y - 8} L${cx + 15},${y + 8} Z`, c, `stroke="${shade(c, -0.25)}" stroke-width="1" stroke-linejoin="round"`) +
@@ -908,7 +938,7 @@ const STYLES = {
     },
   },
   pearls: {
-    crop: "76 100 88 70",
+    crop: "78 116 84 63",
     draw: (b, [c]) => {
       let s = "";
       const cx = b.cx, y0 = b.shY - 6;
@@ -921,7 +951,7 @@ const STYLES = {
     },
   },
   scarf: {
-    crop: "60 96 120 170",
+    crop: "78 123 84 148",
     draw: (b, [c1, c2, c3], x) => {
       const fill = makePattern(x, "knit", c1, c2, c3), cx = b.cx, y = b.shY - 8;
       const wrap = `M${cx - b.nw - 16},${y + 2} Q${cx},${y - 12} ${cx + b.nw + 16},${y + 2} L${cx + b.nw + 18},${y + 18} Q${cx},${y + 26} ${cx - b.nw - 18},${y + 18} Z`;
@@ -934,7 +964,7 @@ const STYLES = {
 
   // ----- Túi -----
   handbag: {
-    crop: "120 250 100 120",
+    crop: "119 270 84 66",
     draw: (b, [c]) => {
       const [wx, wy] = b.W(1), x = wx + 2, y = wy + 18;
       return svgLine(`M${round1(x - 10)},${y} Q${round1(x)},${y - 24} ${round1(x + 10)},${y}`, shade(c, -0.25), 3) +
@@ -944,7 +974,7 @@ const STYLES = {
     },
   },
   crossbody: {
-    crop: "40 110 170 200",
+    crop: "85 132 84 132",
     draw: (b, [c]) => {
       const cx = b.cx, bx = cx + b.side(b.hipY) - 6, by = b.hipY - 16;
       return svgLine(`M${cx - b.sh + 10},${b.shY - 4} L${round1(bx + 4)},${by}`, shade(c, 0.25), 3.2) +
@@ -958,52 +988,127 @@ const STYLES = {
 // Đồ lót mặc định khi ô áo / quần đang trống (để model không bị trống trơn)
 const BASE_TOP = "#EDEFF1", BASE_BOTTOM = "#C9CED4";
 
-// Tóc: back = phần sau đầu (sau người), front = mái và phần trên đầu
+// Mép tóc nhọn (mái, đuôi tóc): đi qua các điểm [x, y], mỗi đoạn hơi cong như một lọn tóc
+function jag(points, bend = 0.22) {
+  return points.slice(1).map(([x, y], i) => {
+    const [px, py] = points[i];
+    const dx = x - px, dy = y - py;
+    return ` Q${round1((px + x) / 2 - dy * bend)},${round1((py + y) / 2 + dx * bend)} ${round1(x)},${round1(y)}`;
+  }).join("");
+}
+
+// Tóc: back = phần sau đầu (sau người), front = phần trên đầu, mái, tóc mai
 function hairSVG(b, style, color) {
-  const cx = b.cx, y = b.hy, rx = b.hrx, ry = b.hry, dark = shade(color, -0.25);
-  const cap = (extra = 0) => `M${cx - rx - 3},${y + 4} C${cx - rx - 5},${y - ry - 10 - extra} ${cx + rx + 5},${y - ry - 10 - extra} ${cx + rx + 3},${y + 4}`;
+  const cx = b.cx, y = b.hy, rx = b.hrx, dark = shade(color, -0.32), light = shade(color, 0.42);
+  const L = cx - rx - 5, R = cx + rx + 5;
+  // vòm tóc phủ đỉnh đầu, từ thái dương trái sang thái dương phải
+  const cap = (lift = 0, side = 14) => `M${L},${y + side} C${cx - rx - 10},${1 - lift} ${cx + rx + 10},${1 - lift} ${R},${y + side}`;
+  // mái: các đỉnh nhọn [dx, dy] tính từ tâm đầu, đi từ phải sang trái
+  const fringe = (tips, side = 14) => jag([[R, y + side], ...tips.map(([dx, dy]) => [cx + dx, y + dy]), [L, y + side]]) + " Z";
+  // vệt sáng trên tóc
+  const shine = (dy = -30, w = 30) => {
+    const zig = [];
+    for (let i = 0; i <= 8; i++) zig.push([cx + w - (i * w) / 4, y + dy + 5 + (i % 2 ? 6 : 0) - Math.abs(4 - i) * 0.9]);
+    return svgPath(`M${cx - w},${y + dy + 2} Q${cx},${y + dy - 12} ${cx + w},${y + dy + 2}` + zig.map(([px, py]) => ` L${round1(px)},${round1(py)}`).join("") + " Z", light, `opacity=".6"`);
+  };
+  const strands = (list) => svgLine(list, dark, 1.2, `opacity=".55"`);
+  // lọn tóc mai hai bên mặt, dài tới y + len
+  const locks = (len, w = 10, out = 0) => [-1, 1].map((s) => svgPath(`M${cx + s * (rx + 5)},${y + 4} C${cx + s * (rx + 9 + out)},${y + len * 0.4} ${cx + s * (rx + 5 + out)},${y + len * 0.72} ${cx + s * (rx - 4)},${y + len} C${cx + s * (rx - 3)},${y + len * 0.68} ${cx + s * (rx - w + 1)},${y + len * 0.36} ${cx + s * (rx - w)},${y + 8} Z`, color)).join("");
+
   const styles = {
     long: {
-      back: svgPath(`M${cx - rx - 3},${y - 6} C${cx - rx - 10},${y + 50} ${cx - rx - 16},${y + 104} ${cx - rx - 8},${y + 140} L${cx + rx + 8},${y + 140} C${cx + rx + 16},${y + 104} ${cx + rx + 10},${y + 50} ${cx + rx + 3},${y - 6} Z`, color),
-      front: svgPath(`${cap()} C${cx + rx + 2},${y - 8} ${cx + 14},${y - ry + 4} ${cx + 4},${y - ry + 2} C${cx - 8},${y - 12} ${cx - rx + 2},${y - 10} ${cx - rx - 3},${y + 4} Z`, color) +
-        svgPath(`M${cx - rx - 3},${y} C${cx - rx - 6},${y + 40} ${cx - rx - 4},${y + 70} ${cx - rx + 4},${y + 92} L${cx - rx + 8},${y + 30} Z`, color) +
-        svgPath(`M${cx + rx + 3},${y} C${cx + rx + 6},${y + 40} ${cx + rx + 4},${y + 70} ${cx + rx - 4},${y + 92} L${cx + rx - 8},${y + 30} Z`, color),
+      back: svgPath(`M${cx - rx - 4},${y - 10} C${cx - rx - 16},${y + 60} ${cx - rx - 18},${y + 118} ${cx - rx - 10},${y + 148}` +
+        jag([[cx - rx - 10, y + 148], [cx - 34, y + 136], [cx - 26, y + 158], [cx - 12, y + 142], [cx, y + 162], [cx + 12, y + 142], [cx + 26, y + 158], [cx + 34, y + 136], [cx + rx + 10, y + 148]], 0.12) +
+        ` C${cx + rx + 18},${y + 118} ${cx + rx + 16},${y + 60} ${cx + rx + 4},${y - 10} Z`, color) +
+        strands(`M${cx - rx - 6},${y + 40} q-4 50 6 96 M${cx + rx + 6},${y + 40} q4 50 -6 96`),
+      front: svgPath(cap() + fringe([[34, -12], [30, 4], [18, -16], [12, 2], [2, -18], [-6, 4], [-16, -16], [-24, 2], [-32, -12], [-38, 6]]), color) +
+        locks(96, 11, 2) + shine() + strands(`M${cx + 2},${y - 44} Q${cx + 8},${y - 34} ${cx + 10},${y - 20} M${cx - 4},${y - 44} Q${cx - 12},${y - 34} ${cx - 15},${y - 20}`),
     },
     bob: {
-      back: svgPath(`M${cx - rx - 5},${y - 4} C${cx - rx - 8},${y + 22} ${cx - rx - 6},${y + 36} ${cx - rx + 2},${y + 40} L${cx + rx - 2},${y + 40} C${cx + rx + 6},${y + 36} ${cx + rx + 8},${y + 22} ${cx + rx + 5},${y - 4} Z`, color),
-      front: svgPath(`${cap(2)} L${cx + rx + 5},${y + 34} C${cx + rx},${y + 22} ${cx + rx - 4},${y - 6} ${cx + rx - 6},${y - 10} C${cx + 6},${y - 14} ${cx - 14},${y - 12} ${cx - rx + 6},${y - 10} C${cx - rx + 4},${y - 6} ${cx - rx},${y + 22} ${cx - rx - 5},${y + 34} Z`, color),
+      back: svgPath(`M${cx - rx - 6},${y - 4} C${cx - rx - 10},${y + 30} ${cx - rx - 8},${y + 44} ${cx - rx - 2},${y + 54} L${cx + rx + 2},${y + 54} C${cx + rx + 8},${y + 44} ${cx + rx + 10},${y + 30} ${cx + rx + 6},${y - 4} Z`, color),
+      front: svgPath(cap(2) + fringe([[36, -4], [30, 2], [22, -6], [14, 2], [6, -6], [-2, 2], [-10, -6], [-18, 2], [-26, -6], [-34, 2]]), color) +
+        [-1, 1].map((s) => svgPath(`M${cx + s * (rx + 6)},${y + 2} C${cx + s * (rx + 11)},${y + 26} ${cx + s * (rx + 9)},${y + 44} ${cx + s * (rx + 2)},${y + 56}` +
+          jag([[cx + s * (rx + 2), y + 56], [cx + s * (rx - 6), y + 46], [cx + s * (rx - 9), y + 58], [cx + s * (rx - 14), y + 42]], 0.15) +
+          ` C${cx + s * (rx - 12)},${y + 22} ${cx + s * (rx - 10)},${y + 8} ${cx + s * (rx - 8)},${y} Z`, color)).join("") +
+        shine(-28) + strands(`M${cx},${y - 44} Q${cx + 4},${y - 30} ${cx + 6},${y - 8} M${cx + rx + 4},${y + 14} q2 18 -2 36 M${cx - rx - 4},${y + 14} q-2 18 2 36`),
     },
     bun: {
-      back: `<circle cx="${cx}" cy="${y - ry - 10}" r="15" fill="${color}"/>` + svgLine(`M${cx - 10},${y - ry - 8} q10 6 20 0`, dark, 1.4),
-      front: svgPath(`${cap(-2)} C${cx + rx - 2},${y - 14} ${cx + 10},${y - ry + 6} ${cx},${y - ry + 4} C${cx - 10},${y - ry + 6} ${cx - rx + 2},${y - 14} ${cx - rx - 3},${y + 4} Z`, color),
+      back: `<circle cx="${cx + 4}" cy="${b.hairTop - 4}" r="18" fill="${color}"/>` +
+        svgLine(`M${cx - 8},${b.hairTop - 12} q10 -6 22 2 M${cx - 10},${b.hairTop - 2} q12 -4 26 4`, dark, 1.2, `opacity=".55"`) +
+        `<rect x="${cx - 12}" y="${b.hairTop + 9}" width="30" height="7" rx="3.5" fill="#E86A9B" transform="rotate(4 ${cx + 3} ${b.hairTop + 12})"/>`,
+      front: svgPath(cap(-6, 10) + fringe([[34, -14], [26, -2], [14, -20], [4, -4], [-6, -22], [-16, -4], [-26, -18], [-34, 2]], 10), color) +
+        [-1, 1].map((s) => svgPath(`M${cx + s * (rx + 3)},${y + 4} C${cx + s * (rx + 6)},${y + 30} ${cx + s * (rx + 2)},${y + 50} ${cx + s * (rx - 4)},${y + 68} C${cx + s * (rx - 2)},${y + 46} ${cx + s * (rx - 3)},${y + 26} ${cx + s * (rx - 5)},${y + 8} Z`, color)).join("") +
+        shine(-24, 26) + strands(`M${cx - 30},${y - 20} Q${cx - 6},${y - 46} ${cx + 4},${y - 50} M${cx + 30},${y - 20} Q${cx + 14},${y - 44} ${cx + 6},${y - 50}`),
     },
     short: {
-      back: "",
-      front: svgPath(`M${cx - rx - 3},${y + 4} C${cx - rx - 7},${y - ry - 22} ${cx + rx + 7},${y - ry - 22} ${cx + rx + 3},${y + 4} L${cx + rx},${y - 6} C${cx + 12},${y - ry + 8} ${cx - 12},${y - ry + 8} ${cx - rx},${y - 6} Z`, color) +
-        svgLine(`M${cx - 6},${y - ry - 8} q6 -3 12 0`, dark, 1.4),
+      back: svgPath(`M${cx - rx - 6},${y - 4} C${cx - rx - 10},${y + 14} ${cx - rx - 4},${y + 24} ${cx - rx + 6},${y + 28} L${cx + rx - 6},${y + 28} C${cx + rx + 4},${y + 24} ${cx + rx + 10},${y + 14} ${cx + rx + 6},${y - 4} Z`, color),
+      front: svgPath(cap(4, 18) + fringe([[rx - 2, -6], [30, 6], [24, -14], [16, 2], [8, -16], [0, 4], [-8, -16], [-16, 2], [-24, -14], [-30, 6], [-rx + 2, -6]], 18), color) +
+        [-1, 1].map((s) => svgPath(`M${cx + s * (rx + 5)},${y + 10} L${cx + s * (rx + 3)},${y + 34} L${cx + s * (rx - 4)},${y + 16} Z`, color)).join("") +
+        shine(-32, 28) + strands(`M${cx - 2},${y - 46} Q${cx + 6},${y - 34} ${cx + 8},${y - 20} M${cx - 6},${y - 46} Q${cx - 14},${y - 34} ${cx - 16},${y - 20}`),
     },
     side: {
-      back: "",
-      front: svgPath(`M${cx - rx - 3},${y + 4} C${cx - rx - 8},${y - ry - 22} ${cx + rx + 10},${y - ry - 20} ${cx + rx + 3},${y + 4} L${cx + rx},${y - 8} C${cx + 8},${y - ry + 2} ${cx - 2},${y - ry + 10} ${cx - 8},${y - ry + 16} C${cx - 14},${y - 12} ${cx - rx},${y - 10} ${cx - rx},${y - 4} Z`, color) +
-        svgLine(`M${cx - 8},${y - ry - 6} q6 2 10 16`, dark, 1.4),
+      back: svgPath(`M${cx - rx - 6},${y - 4} C${cx - rx - 10},${y + 14} ${cx - rx - 4},${y + 24} ${cx - rx + 6},${y + 28} L${cx + rx - 6},${y + 28} C${cx + rx + 4},${y + 24} ${cx + rx + 10},${y + 14} ${cx + rx + 6},${y - 4} Z`, color),
+      front: svgPath(cap(6, 18) + fringe([[34, -14], [28, -2], [20, -18], [10, -4], [4, -20], [-10, 4], [-12, -14], [-26, 10], [-28, -6], [-38, 14]], 18), color) +
+        [-1, 1].map((s) => svgPath(`M${cx + s * (rx + 5)},${y + 10} L${cx + s * (rx + 3)},${y + 32} L${cx + s * (rx - 4)},${y + 16} Z`, color)).join("") +
+        shine(-32, 28) + strands(`M${cx + 18},${y - 44} Q${cx + 6},${y - 36} ${cx + 2},${y - 22} M${cx + 30},${y - 38} Q${cx + 22},${y - 30} ${cx + 18},${y - 20}`),
     },
     curly: {
-      back: "",
-      front: [[-22, -10], [-14, -24], [0, -30], [14, -24], [22, -10], [-26, 4], [26, 4], [-7, -20], [7, -20]].map(([dx, dy]) => `<circle cx="${cx + dx}" cy="${y + dy}" r="${dy > 0 ? 7 : 10}" fill="${color}"/>`).join("") +
-        svgLine(`M${cx - 16},${y - 14} q4 4 8 0 M${cx + 6},${y - 18} q4 4 8 0`, dark, 1.4),
+      back: [[-1, 14], [-1, 34], [1, 14], [1, 34]].map(([s, dy]) => `<circle cx="${cx + s * (rx + 3)}" cy="${y + dy}" r="11" fill="${color}"/>`).join(""),
+      front: svgPath(cap(4, 16) + ` L${cx + rx - 4},${y - 4} L${cx - rx + 4},${y - 4} Z`, color) +
+        Array.from({ length: 9 }, (_, i) => {
+          const a = Math.PI * (1.02 + (i * 0.96) / 8), r = rx + 4;
+          return `<circle cx="${round1(cx + r * Math.cos(a))}" cy="${round1(y - 2 + (b.hry + 6) * Math.sin(a))}" r="13" fill="${color}"/>`;
+        }).join("") +
+        [-30, -18, -6, 6, 18, 30].map((dx, i) => `<circle cx="${cx + dx}" cy="${y - 8 + (i % 2) * 3}" r="8.5" fill="${color}"/>`).join("") +
+        svgLine(`M${cx - 22},${y - 12} q4 5 8 0 M${cx + 2},${y - 10} q4 5 8 0 M${cx - 34},${y - 30} q5 4 9 -1 M${cx + 22},${y - 32} q5 4 9 -1 M${cx - 8},${y - 44} q5 4 9 -1`, dark, 1.3, `opacity=".6"`) +
+        shine(-36, 22),
     },
   };
   return styles[style] || styles.short;
 }
 
-// Vẽ model. wear: { ô: id món }; o.mannequin: ma-nơ-canh không mặt, không tóc (ảnh nhỏ trong tủ đồ)
+// Màu mống mắt theo màu tóc
+const IRIS_COLORS = ["#7A4F8C", "#8C5A3B", "#4E7DB0", "#B06C86"];
+
+// Khuôn mặt: mắt to có 2 đốm sáng, mi trên dày, má hồng gạch chéo, mũi và miệng nhỏ
+function faceSVG(b, model, skin, x) {
+  const { cx, eyeX, eyeY: ey } = b, f = b.sex === "nu";
+  const iris = IRIS_COLORS[model.hairColor] || IRIS_COLORS[0];
+  const grad = makeGradient(x, [[0, shade(iris, -0.4)], [0.55, iris], [1, shade(iris, 0.5)]], 90);
+  const brow = shade(HAIR_COLORS[model.hairColor] || HAIR_COLORS[0], -0.1);
+  const rx = f ? 8.8 : 8.2, ry = f ? 11 : 9.6;
+  return [-1, 1].map((s) => {
+    const ex = cx + s * eyeX, inner = ex - s * (rx + 0.5), outer = ex + s * (rx + 1.5);
+    return `<ellipse cx="${ex}" cy="${ey}" rx="${rx}" ry="${ry}" fill="#FFFFFF"/>` +
+      `<ellipse cx="${ex}" cy="${ey + 1}" rx="${round1(rx - 1.5)}" ry="${round1(ry - 0.8)}" fill="${grad}"/>` +
+      `<ellipse cx="${ex}" cy="${ey}" rx="3.3" ry="${round1(ry - 5)}" fill="${shade(iris, -0.62)}"/>` +
+      `<circle cx="${round1(ex - 2.8)}" cy="${round1(ey - ry * 0.36)}" r="2.9" fill="#FFFFFF"/>` +
+      `<circle cx="${round1(ex + 3)}" cy="${round1(ey + ry * 0.45)}" r="1.3" fill="#FFFFFF" opacity=".9"/>` +
+      svgLine(`M${round1(inner)},${round1(ey - ry * 0.35)} Q${ex},${round1(ey - ry - 4.5)} ${round1(outer)},${round1(ey - ry * 0.45)}`, GAME_INK, f ? 3 : 2.6) +
+      (f ? svgLine(`M${round1(outer)},${round1(ey - ry * 0.45)} l${s * 4.5},-3.2 M${round1(outer - s * 1.5)},${round1(ey - ry * 0.1)} l${s * 3.5},-0.6`, GAME_INK, 1.8) : "") +
+      svgLine(`M${ex - 3},${round1(ey + ry + 1.6)} q3 1.2 6 0`, GAME_INK, 1, `opacity=".45"`) +
+      svgLine(f ? `M${ex - s * 7},${round1(ey - ry - 6)} Q${ex},${round1(ey - ry - 10)} ${ex + s * 7},${round1(ey - ry - 8)}`
+        : `M${ex - s * 8},${round1(ey - ry - 6)} L${ex + s * 7},${round1(ey - ry - 8.5)}`, brow, f ? 1.7 : 2.4) +
+      `<ellipse cx="${cx + s * 27}" cy="${ey + 13}" rx="7" ry="4" fill="#F59AB0" opacity=".42"/>` +
+      svgLine(`M${cx + s * 23},${ey + 15} l${s * 2},-4 M${cx + s * 27},${ey + 15} l${s * 2},-4 M${cx + s * 31},${ey + 15} l${s * 2},-4`, "#E0728E", 1, `opacity=".55"`);
+  }).join("") +
+    svgLine(`M${cx},${ey + 12} l-1 2.4`, shade(skin, -0.32), 1.2) +
+    svgLine(f ? `M${cx - 3.6},${ey + 20} Q${cx},${ey + 23.5} ${cx + 3.6},${ey + 20}` : `M${cx - 4},${ey + 21} Q${cx},${ey + 23} ${cx + 4},${ey + 21}`, GAME_INK, 1.5);
+}
+
+// Vẽ model. wear: { ô: id món }; o.mannequin: ma-nơ-canh không mặt (ảnh nhỏ trong tủ đồ)
 function dollSVG(model, wear, o = {}) {
   const sex = model.sex === "nam" ? "nam" : "nu";
   const b = figure(sex);
   const skin = o.mannequin ? MANNEQUIN : SKINS[model.skin] || SKINS[1];
-  const skinDark = shade(skin, -0.12);
-  const hair = o.mannequin ? null : hairSVG(b, HAIRS[sex].includes(model.hair) ? model.hair : HAIRS[sex][0], HAIR_COLORS[model.hairColor] || HAIR_COLORS[0]);
   const x = { defs: [] };
+  const ink = inkFilter(x);
+  const layer = (svg) => (svg ? `<g filter="url(#${ink})">${svg}</g>` : "");
+  const hairColor = HAIR_COLORS[model.hairColor] || HAIR_COLORS[0];
+  // ma-nơ-canh: vòm tóc xám trơn để mũ vẫn đội đúng chỗ
+  const hair = o.mannequin
+    ? { back: "", front: svgPath(`M${b.cx - b.hrx - 5},${b.hy + 14} C${b.cx - b.hrx - 10},1 ${b.cx + b.hrx + 10},1 ${b.cx + b.hrx + 5},${b.hy + 14} Q${b.cx},${b.hy - 18} ${b.cx - b.hrx - 5},${b.hy + 14} Z`, shade(MANNEQUIN, -0.08)) }
+    : hairSVG(b, HAIRS[sex].includes(model.hair) ? model.hair : HAIRS[sex][0], hairColor);
   const items = {};
   SLOTS.forEach((slot) => {
     const item = itemById(wear[slot]);
@@ -1019,61 +1124,57 @@ function dollSVG(model, wear, o = {}) {
     if (items[slot] && style(items[slot]).back) back += style(items[slot]).back(b, items[slot].art.slice(1), x);
   });
 
-  // cơ thể
-  let body = svgPoly(b.leg(-1, 0, 1), skin) + svgPoly(b.leg(1, 0, 1), skin);
-  if (!items.shoes) body += svgPath(footPath(b, -1, { toe: 10 }), skin) + svgPath(footPath(b, 1, { toe: 10 }), skin);
+  // cơ thể: chân chuyển dần sang tím hồng ở cổ chân
+  const legFill = o.mannequin ? skin : makeGradient(x, [[0, skin], [0.45, skin], [1, mixColor(skin, "#B596D2", 0.42)]], 90);
+  const footFill = o.mannequin ? skin : mixColor(skin, "#B596D2", 0.42);
+  let body = svgPoly(b.leg(-1, 0, 1), legFill) + svgPoly(b.leg(1, 0, 1), legFill);
+  if (!items.shoes) body += svgPath(footPath(b, -1, { toe: 8 }), footFill) + svgPath(footPath(b, 1, { toe: 8 }), footFill);
   body += svgPath(torsoPath(b, b.crotchY, { neck: "skin" }), skin);
   body += svgPoly(b.arm(-1), skin) + svgPoly(b.arm(1), skin);
   body += `<rect x="${cx - b.nw}" y="${b.neckTop}" width="${2 * b.nw}" height="${b.shY - b.neckTop}" fill="${skin}"/>`;
-  if (!o.mannequin) body += svgPath(`M${cx - b.nw},${b.neckTop + 8} Q${cx},${b.neckTop + 16} ${cx + b.nw},${b.neckTop + 8} L${cx + b.nw},${b.neckTop + 4} L${cx - b.nw},${b.neckTop + 4} Z`, skinDark, `opacity=".5"`);
+  if (!o.mannequin) body += svgPath(`M${cx - b.nw},${b.hy + 46} Q${cx},${b.hy + 56} ${cx + b.nw},${b.hy + 46} L${cx + b.nw},${b.neckTop} L${cx - b.nw},${b.neckTop} Z`, shade(skin, -0.14), `opacity=".55"`);
 
   // đồ lót khi ô đang trống (không vẽ trên ma-nơ-canh)
   let base = "";
   if (!o.mannequin) {
-    if (!items.top) base += svgPath(torsoPath(b, b.hipY - 4, { e: 0.5, neck: "scoop", depth: 20, inset: 14, wide: 2 }), BASE_TOP);
+    if (!items.top) base += svgPath(torsoPath(b, b.hipY - 4, { e: 0.5, neck: "scoop", depth: 16, inset: 11, wide: 2 }), BASE_TOP);
     if (!items.bottom && !full) base += trousers(b, BASE_BOTTOM, 0.18, 1.5);
   }
 
   const hands = [-1, 1].map((s) => {
     const [wx, wy] = b.W(s);
-    return `<ellipse cx="${round1(wx + s * 1)}" cy="${round1(wy + b.hand)}" rx="${b.hand - 1}" ry="${b.hand + 1}" fill="${skin}"/>`;
+    return `<ellipse cx="${round1(wx + s * 0.5)}" cy="${round1(wy + b.hand)}" rx="${b.hand - 1}" ry="${b.hand + 1.5}" fill="${skin}"/>` +
+      `<ellipse cx="${round1(wx - s * (b.hand - 1.5))}" cy="${round1(wy + b.hand - 1)}" rx="2.2" ry="3.6" fill="${skin}" transform="rotate(${s * 18} ${round1(wx - s * (b.hand - 1.5))} ${round1(wy + b.hand - 1)})"/>`;
   }).join("");
 
-  // đầu
-  const { hy, hrx, hry } = b;
-  let head = `<circle cx="${cx - hrx + 1}" cy="${hy + 5}" r="6" fill="${skin}"/><circle cx="${cx + hrx - 1}" cy="${hy + 5}" r="6" fill="${skin}"/>` +
-    `<ellipse cx="${cx}" cy="${hy}" rx="${hrx}" ry="${hry}" fill="${skin}"/>`;
-  if (!o.mannequin) {
-    const ink = "#2B2220", brow = shade(HAIR_COLORS[model.hairColor] || HAIR_COLORS[0], -0.2);
-    head += [-1, 1].map((s) => `<ellipse cx="${cx + s * 10}" cy="${hy + 5}" rx="3.2" ry="4.2" fill="${ink}"/><circle cx="${cx + s * 10 + 1.1}" cy="${hy + 3.4}" r="1.2" fill="#fff"/>` +
-      svgLine(`M${cx + s * 5.5},${hy - 4} Q${cx + s * 10},${hy - 7.5} ${cx + s * 14.5},${hy - 4.5}`, brow, 2) +
-      `<ellipse cx="${cx + s * 16}" cy="${hy + 14}" rx="4.6" ry="2.8" fill="#F08A8A" opacity=".35"/>` +
-      (sex === "nu" ? svgLine(`M${cx + s * 13},${hy + 1.6} l${s * 2.6} -2`, ink, 1.3) : "")).join("") +
-      svgLine(`M${cx},${hy + 9} q-1.6 4 1 5`, shade(skin, -0.3), 1.2) +
-      svgLine(`M${cx - 6},${hy + 18} Q${cx},${hy + 23} ${cx + 6},${hy + 18}`, "#A4474F", 2);
-  }
+  // đầu: vòm tròn, cằm thon nhẹ, tai nhỏ
+  const { hy, hrx, hry } = b, top = round1(hy - hry * 1.34);
+  let head = [-1, 1].map((s) => `<ellipse cx="${cx + s * (hrx - 1)}" cy="${hy + 22}" rx="5.5" ry="7.5" fill="${skin}"/>` +
+    (o.mannequin ? "" : `<ellipse cx="${cx + s * (hrx + 1.5)}" cy="${hy + 22}" rx="2" ry="3.8" fill="#F2A7B5" opacity=".55"/>`)).join("") +
+    svgPath(`M${cx - hrx},${hy} C${cx - hrx},${top} ${cx + hrx},${top} ${cx + hrx},${hy} C${cx + hrx},${hy + 28} ${cx + 22},${hy + 46} ${cx},${hy + 48} C${cx - 22},${hy + 46} ${cx - hrx},${hy + 28} ${cx - hrx},${hy} Z`, skin);
+  if (!o.mannequin) head += faceSVG(b, model, skin, x);
 
   const art = [
-    `<ellipse cx="${cx}" cy="${b.soleY + 4}" rx="58" ry="7" fill="#000" opacity=".1"/>`,
-    back,
-    hair ? hair.back : "",
-    body,
-    base,
-    full ? "" : draw("bottom"),
-    draw("shoes"),
-    draw("top"),
-    draw("outer"),
-    draw("neck"),
-    draw("bag"),
-    hands,
-    head,
-    draw("glasses"),
-    hair ? hair.front : "",
-    draw("hat"),
+    `<ellipse cx="${cx}" cy="${b.soleY + 4}" rx="50" ry="6" fill="#000" opacity=".1"/>`,
+    layer(back),
+    layer(hair.back),
+    layer(body),
+    layer(base),
+    layer(full ? "" : draw("bottom")),
+    layer(draw("shoes")),
+    layer(draw("top")),
+    layer(draw("outer")),
+    layer(draw("neck")),
+    layer(draw("bag")),
+    layer(hands),
+    layer(head),
+    layer(draw("glasses")),
+    layer(hair.front),
+    layer(draw("hat")),
   ].join("");
   const view = o.crop || "0 0 240 470";
   const label = o.label ? `role="img" aria-label="${escapeHTML(o.label)}"` : `aria-hidden="true"`;
-  return `<svg class="${o.className || "doll"}" viewBox="${view}" ${label}>${x.defs.length ? `<defs>${x.defs.join("")}</defs>` : ""}${art}</svg>`;
+  return `<svg class="${o.className || "doll"}" viewBox="${view}" ${label}><defs>${x.defs.join("")}</defs>${art}</svg>`;
 }
 
 // Ảnh nhỏ của 1 món: ma-nơ-canh mặc riêng món đó, cắt khung quanh món
