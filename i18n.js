@@ -33,6 +33,8 @@ const TEXT = {
   // ----- Menu, thanh trên -----
   "nav.aria":       { vi: "Menu chính", en: "Main menu", zh: "主菜单" },
   "nav.home":       { vi: "Trang chủ", en: "Home", zh: "首页" },
+  "nav.products":   { vi: "Sản phẩm", en: "Products", zh: "商品" },
+  "nav.game":       { vi: "Vương quốc thời trang", en: "Fashion Kingdom", zh: "时尚王国" },
   "nav.support":    { vi: "Hỗ trợ", en: "Help", zh: "帮助" },
   "nav.account":    { vi: "Tài khoản", en: "Account", zh: "账户" },
   "cat.quan-ao":    { vi: "Quần áo", en: "Clothing", zh: "服装" },
@@ -253,6 +255,9 @@ const TEXT = {
     en: ({ n }) => `${n} ${n === 1 ? "product" : "products"}`,
     zh: ({ n }) => `${n} 件商品`,
   },
+  "shop.bestFirst": { vi: "bán chạy nhất xếp trước", en: "best sellers first", zh: "按销量排序" },
+  "card.sold":      { vi: "Đã bán {n}", en: "{n} sold", zh: "已售 {n}" },
+  "filter.category": { vi: "Danh mục", en: "Category", zh: "分类" },
   "shop.results":   { vi: "Kết quả cho “{q}”", en: "Results for “{q}”", zh: "“{q}”的搜索结果" },
   "shop.noResult":  { vi: "Không tìm thấy sản phẩm phù hợp.", en: "No matching products found.", zh: "没有找到相关商品。" },
   "filter.title":   { vi: "Bộ lọc", en: "Filters", zh: "筛选" },

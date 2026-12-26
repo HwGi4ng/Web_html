@@ -291,6 +291,13 @@ const CATEGORIES = {
   "nhieu-hon": { filters: [{ key: "kind" }, { key: "color" }] },
 };
 
+// Trang Sản phẩm (#san-pham): mọi món trộn lẫn, bán chạy (trường sold) xếp trước, lọc được theo danh mục
+const ALL_PRODUCTS = "san-pham";
+const ALL_LIST = { filters: [{ key: "category", order: Object.keys(CATEGORIES) }, { key: "color" }] };
+// Bộ lọc của 1 trang danh sách: mọi sản phẩm hoặc 1 danh mục (không phải trang danh sách: undefined)
+const listConfig = (key) => (key === ALL_PRODUCTS ? ALL_LIST : CATEGORIES[key]);
+const inList = (p, key) => key === ALL_PRODUCTS || p.category === key;
+
 // Màu: hiện kèm ô màu nhỏ trong bộ lọc (tên màu: "color.<mã>" trong i18n.js)
 const COLORS = {
   kem:   "#EFE6D2",
@@ -355,6 +362,9 @@ const viewSupport = document.getElementById("view-support");
 const viewAccount = document.getElementById("view-account");
 const viewVoucher = document.getElementById("view-voucher");
 const viewSeller = document.getElementById("view-seller");
+const viewGame = document.getElementById("view-game");
+const navParent = document.querySelector(".nav-parent");
+const navProducts = document.getElementById("nav-products");
 let currentCategory = null;
 
 // Mã voucher trong địa chỉ #voucher/<mã> (không phải trang voucher: null)
@@ -367,14 +377,17 @@ function voucherCodeInHash() {
 //   #tai-khoan            -> Tài khoản (đăng nhập / đăng ký)
 //   #ho-tro               -> Hỗ trợ (#ho-tro/bang-size: cuộn tới bảng size)
 //   #trang-chu            -> Trang chủ
+//   #san-pham             -> mọi sản phẩm, bán chạy xếp trước (menu mở ra các danh mục con)
 //   #quan-ao, #nhieu-hon... -> trang danh mục
+//   #vuong-quoc           -> trò chơi Vương quốc thời trang (game.js)
 //   #san-pham/<id>        -> chi tiết 1 sản phẩm
 //   #voucher/<mã>         -> các sản phẩm dùng được 1 voucher (bấm vào vé voucher)
 //   #nguoi-ban            -> trang người bán: thêm / sửa / xoá sản phẩm và voucher (admin.js), cần tài khoản kinh doanh
 function showView() {
   const hash = location.hash.slice(1);
   const product = hash.startsWith("san-pham/") ? findProduct(hash.slice("san-pham/".length)) : null;
-  const category = CATEGORIES[hash] ? hash : null;
+  const category = listConfig(hash) ? hash : null; // 1 danh mục, hoặc mọi sản phẩm
+  const game = hash === "vuong-quoc";
   // #ho-tro hoặc #ho-tro/bang-size (mở Hỗ trợ và cuộn tới bảng size)
   const support = hash === "ho-tro" || hash.startsWith("ho-tro/");
   const account = hash === "tai-khoan";
@@ -389,16 +402,18 @@ function showView() {
   // trang voucher thuộc Trang chủ (nơi có cột Voucher)
   const current = product
     ? product.category
-    : category || (support ? "ho-tro" : account ? "tai-khoan" : seller ? "nguoi-ban" : "trang-chu");
+    : category || (support ? "ho-tro" : account ? "tai-khoan" : seller ? "nguoi-ban" : game ? "vuong-quoc" : "trang-chu");
 
-  viewHome.hidden = Boolean(category || product || support || account || voucher || seller);
+  viewHome.hidden = Boolean(category || product || support || account || voucher || seller || game);
   viewShop.hidden = !category;
   viewDetail.hidden = !product;
   viewSupport.hidden = !support;
   viewAccount.hidden = !account;
   viewVoucher.hidden = !voucher;
   viewSeller.hidden = !seller;
+  viewGame.hidden = !game;
   if (seller) loadSeller();
+  if (game) renderGame();
   updateTitle();
 
   document.querySelectorAll(".nav a").forEach((link) => {
@@ -408,6 +423,13 @@ function showView() {
       link.removeAttribute("aria-current");
     }
   });
+  // Sản phẩm: mở các danh mục con khi đang xem trang danh sách hoặc 1 sản phẩm
+  const productsOpen = Boolean(category || product);
+  navProducts.hidden = !productsOpen;
+  navParent.setAttribute("aria-expanded", String(productsOpen));
+  navParent.classList.toggle("has-current", productsOpen && current !== ALL_PRODUCTS);
+  showCurrentNavItem();
+  fitSidebar();
 
   if (product) {
     renderDetail(product);
@@ -431,6 +453,27 @@ function showView() {
   }
 }
 
+// Khung bên trái cao hơn màn hình (laptop màn thấp, menu Sản phẩm đang mở, có mục Người bán):
+// thôi "dính" ở đầu màn hình mà cuộn theo trang, để luôn xem được mục cuối menu
+const sidebar = document.querySelector(".sidebar");
+function fitSidebar() {
+  sidebar.classList.remove("is-tall");
+  const top = parseFloat(getComputedStyle(sidebar).top) || 0;
+  sidebar.classList.toggle("is-tall", sidebar.offsetHeight + 2 * top > innerHeight);
+}
+addEventListener("resize", fitSidebar);
+addEventListener("load", fitSidebar);
+
+// Điện thoại: menu là 1 hàng vuốt ngang -> cuộn hàng menu cho thấy mục đang chọn (không cuộn cả trang)
+function showCurrentNavItem() {
+  const nav = document.querySelector(".nav");
+  const link = nav.querySelector('[aria-current="page"]');
+  if (!link || nav.scrollWidth <= nav.clientWidth) return;
+  const box = link.getBoundingClientRect();
+  const area = nav.getBoundingClientRect();
+  if (box.left < area.left || box.right > area.right) nav.scrollLeft += box.left - area.left - (area.width - box.width) / 2;
+}
+
 // Tiêu đề tab trình duyệt theo trang đang mở và ngôn ngữ đang chọn
 function updateTitle() {
   const hash = location.hash.slice(1);
@@ -439,6 +482,8 @@ function updateTitle() {
   if (product) document.title = `${pName(product)} – Veltra Atelier`;
   else if (hash === "tai-khoan") document.title = `${t("nav.account")} – Veltra Atelier`;
   else if (hash === "nguoi-ban") document.title = `${t("footer.seller")} – Veltra Atelier`;
+  else if (hash === "vuong-quoc") document.title = `${t("nav.game")} – Veltra Atelier`;
+  else if (hash === ALL_PRODUCTS) document.title = `${t("nav.products")} – Veltra Atelier`;
   else if (code) document.title = `${pageVoucher() ? t("vpage.tab", { code }) : t("vpage.missing")} – Veltra Atelier`;
   else document.title = "Veltra Atelier";
 }
@@ -468,6 +513,7 @@ let activeFilter = {}; // bộ lọc đã "Áp dụng", ví dụ { sizes: ["M"],
 function optionText(key, value) {
   if (key === "color") return t("color." + value);
   if (key === "kind") return kindName(value);
+  if (key === "category") return categoryName(value);
   return value;
 }
 
@@ -479,8 +525,8 @@ function optionLabel(key, value) {
 // Tạo các nhóm lọc của danh mục hiện tại, lựa chọn lấy từ chính sản phẩm.
 // Các lựa chọn đã "Áp dụng" được giữ nguyên (ví dụ khi đổi ngôn ngữ).
 function renderFilters() {
-  const config = CATEGORIES[currentCategory];
-  const products = PRODUCTS.filter((p) => p.category === currentCategory);
+  const config = listConfig(currentCategory);
+  const products = PRODUCTS.filter((p) => inList(p, currentCategory));
   const locale = LANGUAGES[lang].locale;
 
   filterGroups.innerHTML = config.filters
@@ -506,7 +552,8 @@ function renderFilters() {
 
 // badge: nhãn nhỏ nằm trên ảnh (trang voucher: số tiền được giảm / cần mua thêm)
 // deal: giá sau voucher hiện trên thẻ (mặc định: mã giảm nhiều nhất; trang voucher: mã đang xem)
-function productCard(p, badge = "", deal = voucherDeal(p)) {
+// showSold: hiện số đã bán (trang Sản phẩm)
+function productCard(p, badge = "", deal = voucherDeal(p), showSold = false) {
   const name = escapeHTML(pName(p));
   return `
     <article class="product-card">
@@ -516,10 +563,17 @@ function productCard(p, badge = "", deal = voucherDeal(p)) {
         <img src="${productImage(p)}" alt="${escapeHTML(pAlt(p))}" loading="lazy" width="400" height="400">
         <span class="name">${name}${p.isNew ? `<span class="tag">${t("card.new")}</span>` : ""}</span>
         <span class="price${deal ? " has-deal" : ""}">${priceHTML(p, deal)}</span>
+        ${showSold ? `<span class="sold">${t("card.sold", { n: formatCount(p.sold || 0) })}</span>` : ""}
       </a>
       <button class="add-to-cart" data-id="${p.id}" aria-label="${t("card.add", { name })}">+</button>
       ${sellerTools(p)}
     </article>`;
+}
+
+// Số lớn viết gọn: 1846 -> "1,8k" (tiếng Việt) / "1.8k"
+function formatCount(n) {
+  if (n < 1000) return String(n);
+  return (Math.floor(n / 100) / 10).toLocaleString(LANGUAGES[lang].locale) + "k";
 }
 
 // Nút "Sửa" trên thẻ và ở trang chi tiết: chỉ có khi người bán đã đăng nhập (admin.js gán lại hàm này)
@@ -543,17 +597,20 @@ function renderProducts() {
   } else {
     list = PRODUCTS.filter(
       (p) =>
-        p.category === currentCategory &&
+        inList(p, currentCategory) &&
         Object.entries(activeFilter).every(
           ([key, chosen]) => chosen.length === 0 || valuesOf(p, key).some((v) => chosen.includes(v))
         )
     );
-    shopTitle.textContent = categoryName(currentCategory);
+    shopTitle.textContent = currentCategory === ALL_PRODUCTS ? t("nav.products") : categoryName(currentCategory);
     filterForm.hidden = false;
   }
 
-  shopCount.textContent = t("shop.count", { n: list.length });
-  grid.innerHTML = list.map((p) => productCard(p)).join("");
+  // Trang Sản phẩm: bán chạy xếp trước (cùng số thì giữ thứ tự trong products.js)
+  const all = currentCategory === ALL_PRODUCTS && !keyword;
+  if (all) list.sort((a, b) => (b.sold || 0) - (a.sold || 0));
+  shopCount.textContent = t("shop.count", { n: list.length }) + (all ? " · " + t("shop.bestFirst") : "");
+  grid.innerHTML = list.map((p) => productCard(p, "", voucherDeal(p), all)).join("");
   noResult.hidden = list.length > 0;
 }
 
@@ -562,11 +619,9 @@ grid.addEventListener("click", (event) => {
   if (addButton) addToCart(addButton.dataset.id, addButton);
 });
 
-// Gõ tìm kiếm khi đang ở Trang chủ -> mở trang Quần áo để hiện kết quả
+// Gõ tìm kiếm khi chưa ở trang danh sách -> mở trang Sản phẩm để hiện kết quả (tìm trong mọi danh mục)
 searchInput.addEventListener("input", () => {
-  if (!currentCategory || !CATEGORIES[location.hash.slice(1)]) {
-    location.hash = "#" + (currentCategory || "quan-ao");
-  }
+  if (!listConfig(location.hash.slice(1))) location.hash = "#" + ALL_PRODUCTS;
   renderProducts();
 });
 
@@ -574,7 +629,7 @@ filterForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const data = new FormData(filterForm);
   activeFilter = {};
-  CATEGORIES[currentCategory].filters.forEach(({ key }) => {
+  listConfig(currentCategory).filters.forEach(({ key }) => {
     activeFilter[key] = data.getAll(key);
   });
   renderProducts();
@@ -596,6 +651,7 @@ const detailSeller = document.getElementById("detail-seller");
 const detailDesc = document.getElementById("detail-desc");
 const detailSpecs = document.getElementById("detail-specs");
 const suggestList = document.getElementById("suggest-list");
+const detailGame = document.getElementById("detail-game");
 
 function renderDetail(p) {
   detailImg.src = productImage(p, "large");
@@ -616,6 +672,8 @@ function renderDetailText(p) {
 
   detailName.innerHTML = escapeHTML(pName(p)) + (p.isNew ? `<span class="tag">${t("card.new")}</span>` : "");
   detailSeller.innerHTML = sellerTools(p);
+  detailGame.innerHTML = gameDetailNote(p);
+  detailGame.hidden = !detailGame.innerHTML;
   detailDesc.textContent = pDesc(p);
 
   // Bảng thông tin: chỉ hiện những dòng sản phẩm có
@@ -968,7 +1026,8 @@ checkoutForm.addEventListener("submit", (event) => {
     <p>${t("order.recipient", { v: `${field("name")} · ${field("phone")}` })}</p>
     <p>${t("order.address", { v: field("address") })}</p>
     ${data.get("note") ? `<p>${t("order.note", { v: field("note") })}</p>` : ""}
-    <p>${t("order.payment", { v: t("pay." + data.get("payment")) })}</p>`;
+    <p>${t("order.payment", { v: t("pay." + data.get("payment")) })}</p>
+    ${gameOrderPlaced({ code, total, lines: pendingOrder.lines.map((l) => ({ id: l.product.id, qty: l.qty })) })}`;
 
   // Đặt từ giỏ -> làm trống giỏ
   if (pendingOrder.source === "cart") {
@@ -2159,6 +2218,7 @@ function sessionChanged() {
   renderAccount();
   if (isSeller()) loadSeller();
   sellerChanged();
+  renderGame();
   if (location.hash === "#nguoi-ban") showView();
 }
 
@@ -2567,6 +2627,7 @@ function renderLanguage() {
   renderSnowButton();
   if (!eggCard.hidden) renderEggCard();
   renderCatalog();
+  renderGame();
 }
 
 // Vẽ lại mọi chỗ có sản phẩm (khi đổi ngôn ngữ, hoặc khi người bán vừa sửa hàng)
@@ -2664,6 +2725,11 @@ function showSellerLinks(show) {
   });
 }
 
+
+// ===== Vương quốc thời trang: game.js gán lại các hàm này =====
+let renderGame = () => {};          // vẽ trang trò chơi (mở trang, đổi ngôn ngữ, đăng nhập / đăng xuất)
+let gameOrderPlaced = () => "";     // vừa đặt hàng: game.js ghi đơn, trả về câu báo điểm (HTML)
+let gameDetailNote = () => "";      // trang chi tiết: dòng "mua món này để nhận trang phục ảo" (HTML)
 
 // ===== Khởi động =====
 window.addEventListener("hashchange", showView);

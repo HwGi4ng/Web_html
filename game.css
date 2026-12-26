@@ -1,0 +1,780 @@
+/* =========================================================
+   Veltra Atelier – game.css: trang "Vương quốc thời trang" (#vuong-quoc, game.js)
+   Dùng biến màu của giao diện (style.css) nên tự đổi theo Sáng / Tối / Giáng sinh.
+   ========================================================= */
+
+.game {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  animation: fade-up 0.5s ease-out both;
+}
+
+:where(.game) :is(h2, h3, p) {
+  margin: 0;
+}
+
+/* ----- Đầu trang: tên trò chơi + điểm ----- */
+.game-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+}
+
+.game-title {
+  font-size: 28px;
+}
+
+.game-intro {
+  margin-top: 4px;
+}
+
+.game-points {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 10px 20px;
+  border-radius: var(--radius-md);
+  background-color: var(--card);
+  color: var(--veltra-lime);
+}
+
+.game-points-label {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.game-points strong {
+  font-size: 28px;
+  line-height: 1.15;
+  color: #F2C14E; /* vàng trên nền thẻ tối: trên 7:1 */
+}
+
+/* "+20" bay lên khi vừa nhận điểm */
+.game-gain {
+  position: absolute;
+  top: -6px;
+  right: 12px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background-color: #F2C14E;
+  color: #3B2A05;
+  font-weight: 700;
+  pointer-events: none;
+  animation: game-gain 1.4s ease-out forwards;
+}
+
+@keyframes game-gain {
+  0% { opacity: 0; transform: translateY(10px) scale(0.8); }
+  20% { opacity: 1; transform: translateY(0) scale(1.1); }
+  70% { opacity: 1; transform: translateY(-14px) scale(1); }
+  100% { opacity: 0; transform: translateY(-26px); }
+}
+
+/* ----- Bố cục: model bên trái, nhiệm vụ + đơn hàng bên phải ----- */
+.game-layout {
+  display: grid;
+  grid-template-columns: minmax(250px, 330px) minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+
+.game-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.game-model-panel,
+.game-tasks,
+.game-orders,
+.game-wardrobe {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+}
+
+.game-model-panel {
+  align-items: stretch;
+  text-align: center;
+}
+
+/* Sân khấu: vầng sáng sau model */
+.game-stage {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0 4px;
+  border-radius: var(--radius-md);
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 40%, rgba(255, 255, 255, 0.75), transparent 70%),
+    linear-gradient(180deg, var(--surface-2), var(--surface));
+}
+
+.game-stage .doll {
+  width: 100%;
+  max-width: 230px;
+  height: auto;
+}
+
+.game-rank p {
+  font-size: 14px;
+}
+
+.game-rank strong {
+  font-size: 18px;
+}
+
+.game-rank-bar {
+  height: 10px;
+  margin: 8px 0 6px;
+  border-radius: 999px;
+  background-color: var(--surface-2);
+  overflow: hidden;
+}
+
+.game-rank-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--primary), #E2B33C);
+}
+
+.game-rank-next {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.game-trying {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.game-trying .btn-secondary {
+  min-height: 36px;
+  padding: 4px 14px;
+}
+
+.game-guest {
+  font-size: 14px;
+}
+
+.game-guest-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.game-guest-actions > * {
+  flex: 1 1 120px;
+}
+
+.game-note {
+  font-size: 14px;
+}
+
+.game-demo,
+.game-empty {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ----- Nhiệm vụ hôm nay ----- */
+.task-list,
+.order-list,
+.item-grid,
+.streak-days {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.task {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background-color: var(--surface-2);
+}
+
+.task-check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--primary);
+  border-radius: 50%;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.task.is-done .task-check {
+  color: var(--on-primary);
+  background-color: var(--primary);
+}
+
+.task-chain .task-check {
+  border-color: #C99A2E;
+  color: #9A7414;
+}
+
+.task-chain.is-done .task-check {
+  border-color: #C99A2E;
+  color: #3B2A05;
+  background-color: #E2B33C;
+}
+
+.task-text {
+  flex: 1 1 180px;
+  font-weight: 600;
+}
+
+.task-text small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.task .btn-primary,
+.task .btn-secondary {
+  min-height: 38px;
+  padding: 6px 14px;
+  font-size: 14px;
+}
+
+/* Nút phụ nằm trên ô trắng (nhiệm vụ, đơn hàng, thẻ trang phục): nền xám để thấy rõ là nút */
+:is(.task, .order-actions, .item-actions) .btn-secondary {
+  background-color: var(--surface);
+}
+
+:is(.task, .order-actions, .item-actions) .btn-secondary:hover {
+  background-color: var(--surface-2-hover);
+}
+
+.task-claim:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.task-state {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.task-state.is-done {
+  color: var(--accent);
+}
+
+/* Chuỗi 7 ngày */
+.streak {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.streak-days {
+  display: flex;
+  gap: 6px;
+}
+
+.streak-days li {
+  display: grid;
+  place-items: center;
+  flex: 1 1 0;
+  max-width: 44px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-color: var(--surface-2);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.streak-days li.is-on {
+  color: #3B2A05;
+  background-color: #E2B33C;
+}
+
+.streak p {
+  font-size: 13px;
+}
+
+/* Mã mời */
+.invite-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.invite-row .voucher-copy {
+  margin-top: 0;
+}
+
+.task-sign-in {
+  align-self: flex-start;
+}
+
+/* ----- Đơn hàng (nhiệm vụ lớn) ----- */
+.order-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.order {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background-color: var(--surface-2);
+}
+
+.order-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+}
+
+.order-main small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.order-status {
+  color: var(--muted);
+}
+
+.order-ready .order-status,
+.order-credited .order-status {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.order-worth {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.order-returned .order-worth {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.order-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.order-actions button {
+  min-height: 38px;
+  padding: 6px 14px;
+  font-size: 14px;
+}
+
+/* ----- Tủ đồ ----- */
+.wardrobe-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wardrobe-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wardrobe-tab {
+  min-height: 40px;
+  padding: 6px 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  background-color: var(--surface-2);
+  border: 1px solid var(--chip-border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.wardrobe-tab:hover {
+  background-color: var(--surface-2-hover);
+}
+
+.wardrobe-tab[aria-pressed="true"] {
+  color: var(--on-primary);
+  background-color: var(--primary);
+}
+
+.item-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 14px;
+}
+
+.item-card {
+  display: flex;
+  flex-direction: column;
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  background-color: var(--surface-2);
+  overflow: hidden;
+}
+
+.item-card.is-wearing {
+  border-color: var(--primary);
+}
+
+.item-card.is-trying {
+  border-color: var(--accent);
+  border-style: dashed;
+}
+
+/* Ảnh nhỏ: ma-nơ-canh mặc món đó, nền theo hạng */
+.item-thumb {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: linear-gradient(160deg, #F4F6F8, #DDE3E8);
+}
+
+.tier-hiem .item-thumb {
+  background: linear-gradient(160deg, #F1ECFA, #D6CBEE);
+}
+
+.tier-xin .item-thumb {
+  background: radial-gradient(circle at 30% 20%, #FFF6D8, #F3DC92 60%, #E2B33C);
+}
+
+/* hình nằm gọn trong khung 4:3, giữ tỉ lệ (món dài như quần thì nhỏ lại) */
+.item-thumb .game-thumb {
+  position: absolute;
+  inset: 8px;
+  width: calc(100% - 16px);
+  height: calc(100% - 16px);
+}
+
+.detail-game-thumb .game-thumb {
+  width: 100%;
+  height: 100%;
+}
+
+.item-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px 0;
+}
+
+.item-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.item-tier,
+.item-flag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.item-tier {
+  color: #33404A;
+  background-color: #DDE3E8;
+}
+
+.tier-hiem .item-tier {
+  color: #FFFFFF;
+  background-color: #6B4FA0;
+}
+
+.tier-xin .item-tier {
+  color: #3B2A05;
+  background-color: #E2B33C;
+}
+
+.item-flag {
+  color: var(--on-primary);
+  background-color: var(--primary);
+}
+
+.item-name {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.item-price {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.item-real {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 12px 12px;
+}
+
+.item-actions > * {
+  flex: 1 1 auto;
+  min-height: 38px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.item-actions .btn-primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Bấm "Đổi" lần 1: nút đổi màu, chờ bấm lần 2 */
+.item-actions .is-confirming {
+  background-color: #B3202E;
+  color: #FFFFFF;
+}
+
+/* ----- Thông báo nhỏ cuối màn hình ----- */
+.game-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 12px 18px;
+  border-radius: var(--radius-md);
+  background-color: var(--card);
+  color: var(--veltra-lime);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 10px 30px rgba(var(--shadow), 0.35);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 20px);
+  transition: opacity 0.25s, transform 0.25s, visibility 0.25s;
+}
+
+.game-toast.is-shown {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+.game-toast a {
+  color: #F2C14E;
+  font-weight: 700;
+}
+
+/* ----- Cửa sổ "Model của bạn" ----- */
+.game-model-dialog {
+  width: min(640px, calc(100vw - 32px));
+}
+
+.game-model-form {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 20px;
+  margin-top: 12px;
+}
+
+.game-model-preview {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 8px 0;
+  border-radius: var(--radius-md);
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 40%, rgba(255, 255, 255, 0.75), transparent 70%),
+    var(--surface);
+}
+
+.game-model-preview .doll {
+  width: 100%;
+  height: auto;
+}
+
+.game-model-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.game-model-fields fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.game-model-fields legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.game-model-fields .swatch {
+  width: 22px;
+  height: 22px;
+}
+
+.game-model-fields .profile-note {
+  margin: 0;
+}
+
+/* ----- Trang chi tiết: "Mua món này để nhận trang phục ảo" ----- */
+.detail-game {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background-color: var(--surface-2);
+  font-size: 14px;
+}
+
+.detail-game[hidden] {
+  display: none;
+}
+
+.detail-game a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.detail-game-thumb {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  padding: 4px;
+  border-radius: 8px;
+  background: radial-gradient(circle at 30% 20%, #FFF6D8, #F3DC92 60%, #E2B33C);
+}
+
+/* ----- Đặt hàng xong: câu báo điểm ----- */
+.order-game {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background-color: var(--surface-2);
+  font-size: 14px;
+}
+
+/* ----- Điện thoại ----- */
+@media (max-width: 860px) {
+  .game-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .game-stage .doll {
+    max-width: 200px;
+  }
+}
+
+@media (max-width: 720px) {
+  .game-head {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px;
+  }
+  .game-title {
+    font-size: 24px;
+  }
+  .game-points {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .game-model-panel,
+  .game-tasks,
+  .game-orders,
+  .game-wardrobe {
+    padding: 16px;
+  }
+  .item-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .item-info {
+    padding: 8px 10px 0;
+  }
+  .item-actions {
+    padding: 8px 10px 10px;
+  }
+  .item-name {
+    font-size: 14px;
+  }
+  .wardrobe-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -16px;
+    padding: 0 16px 2px;
+  }
+  .wardrobe-tab {
+    flex: none;
+  }
+  .game-model-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .game-model-preview .doll {
+    width: auto;
+    height: 220px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game,
+  .game-gain {
+    animation: none;
+  }
+  .game-gain {
+    display: none;
+  }
+  .game-toast {
+    transition: none;
+  }
+}
