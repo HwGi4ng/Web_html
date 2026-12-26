@@ -291,6 +291,11 @@ const TEXT = {
   "kind.that-lung": { vi: "Thắt lưng", en: "Belt", zh: "腰带" },
   "kind.vi":        { vi: "Ví", en: "Wallet", zh: "钱包" },
   "kind.tat":       { vi: "Tất", en: "Socks", zh: "袜子" },
+  "kind.trang-suc": { vi: "Trang sức", en: "Jewellery", zh: "首饰" },
+  "kind.phu-kien-toc": { vi: "Phụ kiện tóc", en: "Hair accessories", zh: "发饰" },
+  "kind.ca-vat":    { vi: "Cà vạt", en: "Tie", zh: "领带" },
+  "kind.moc-khoa":  { vi: "Móc khoá", en: "Keychain", zh: "钥匙扣" },
+  "kind.gang-tay":  { vi: "Găng tay", en: "Gloves", zh: "手套" },
 
   // ----- Chi tiết sản phẩm -----
   "detail.back":     { vi: "← Quay lại", en: "← Back", zh: "← 返回" },

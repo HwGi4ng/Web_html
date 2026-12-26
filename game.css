@@ -608,6 +608,124 @@
   font-weight: 700;
 }
 
+/* ----- Đồng hồ lướt sản phẩm (đáy màn hình, sau khi bấm "Đi lướt") ----- */
+.browse-timer {
+  position: fixed;
+  left: 50%;
+  bottom: var(--gap);
+  z-index: 50; /* dưới thông báo nhỏ */
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(380px, calc(100vw - 32px));
+  padding: 10px 10px 10px 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--card);
+  color: var(--veltra-white);
+  box-shadow: 0 10px 30px rgba(var(--shadow), 0.35);
+  transform: translateX(-50%);
+}
+
+.browse-timer[hidden] {
+  display: none;
+}
+
+.browse-timer-icon {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  color: #F2C14E;
+}
+
+.browse-timer.is-paused .browse-timer-icon {
+  opacity: 0.55;
+}
+
+.browse-timer-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.browse-timer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.browse-timer-time {
+  white-space: nowrap;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  color: #F2C14E;
+}
+
+.browse-timer-bar {
+  height: 6px;
+  margin: 5px 0 4px;
+  border-radius: 3px;
+  background-color: rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+}
+
+.browse-timer-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background-color: #F2C14E;
+  transition: width 0.4s;
+}
+
+.browse-timer-note {
+  margin: 0;
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+.browse-timer-close {
+  flex: none;
+  align-self: flex-start;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.browse-timer-close:hover,
+.browse-timer-close:focus-visible {
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+/* chừa chỗ để đồng hồ không che phần cuối trang */
+body.has-browse-timer {
+  padding-bottom: 96px;
+}
+
+/* điện thoại: nằm bên trái, chừa chỗ cho nút chat ở góc phải */
+@media (max-width: 720px) {
+  .browse-timer {
+    left: 12px;
+    right: 84px;
+    width: auto;
+    transform: none;
+  }
+  .browse-timer-head {
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .browse-timer-bar i {
+    transition: none;
+  }
+}
+
 /* ----- Cửa sổ "Model của bạn" ----- */
 .game-model-dialog {
   width: min(640px, calc(100vw - 32px));

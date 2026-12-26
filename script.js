@@ -30,14 +30,14 @@ const VOUCHERS = [...SHOP_VOUCHERS];
 // Năm sau: đổi ADVENT_YEAR và ngày bắt đầu / hết hạn của các mã bí mật.
 const ADVENT_YEAR = 2026;
 const ADVENT = {
-  1:  { voucher: "XMAS1" },          2:  { tip: 1 },                  3:  { pick: "khan-len-soc" },
-  4:  { tip: 2 },                    5:  { voucher: "TUYETROI" },     6:  { pick: "ao-len-moc" },
+  1:  { voucher: "XMAS1" },          2:  { tip: 1 },                  3:  { pick: "khan-len-navy" },
+  4:  { tip: 2 },                    5:  { voucher: "TUYETROI" },     6:  { pick: "ao-len-tre-vai-kem" },
   7:  { tip: 3 },                    8:  { voucher: "THONGXANH" },    9:  { tip: 4 },
-  10: { pick: "tui-xach-do" },       11: { tip: 5 },                  12: { voucher: "SALE1212" },
-  13: { tip: 6 },                    14: { pick: "boots-da-nau" },    15: { voucher: "CHUONGBAC" },
-  16: { tip: 7 },                    17: { pick: "tat-hoa-tiet" },    18: { voucher: "PHUKIEN18" },
-  19: { tip: 8 },                    20: { pick: "dong-ho-day-da" },  21: { voucher: "TUANLOC" },
-  22: { tip: 9 },                    23: { pick: "cao-got-den" },     24: { voucher: "DEMTHANH" },
+  10: { pick: "tui-no-trang" },       11: { tip: 5 },                  12: { voucher: "SALE1212" },
+  13: { tip: 6 },                    14: { pick: "bot-co-ngan-kem" },    15: { voucher: "CHUONGBAC" },
+  16: { tip: 7 },                    17: { pick: "tat-vien-ren" },    18: { voucher: "PHUKIEN18" },
+  19: { tip: 8 },                    20: { pick: "dong-ho-day-manh" },  21: { voucher: "TUANLOC" },
+  22: { tip: 9 },                    23: { pick: "mary-jane-de-banh-mi" },     24: { voucher: "DEMTHANH" },
 };
 
 
